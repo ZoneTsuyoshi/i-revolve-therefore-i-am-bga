@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { FakeBgaAnimations, FakeBgaCards, FakeElement, FakeStock, installFakeDom } from './fake-dom.mjs';
 
 installFakeDom();
-const { buildBoard } = await import('../../src/modules/js/board/Board.js');
+const { buildBoard, placeFloating } = await import('../../src/modules/js/board/Board.js');
 const { CommonArea } = await import('../../src/modules/js/board/CommonArea.js');
 const { PlayerAreas } = await import('../../src/modules/js/board/PlayerAreas.js');
 const { createCardManagers } = await import('../../src/modules/js/cards/managers.js');
@@ -109,7 +109,7 @@ test('setup: 手札・自己構成済み・横向き・下のカード・自我�
   // 手札と自己構成済みはレール（上端の線 + 線の上のラベル）。丸いタブはない
   assert.equal(mine.area.querySelectorAll('.ir-zone-tab').length + theirs.area.querySelectorAll('.ir-zone-tab').length, 0, '丸いタブは廃止');
   assert.equal(mine.area.querySelector('.ir-zone-hand')?.hasClass('ir-rail'), true);
-  assert.deepEqual(mine.area.querySelectorAll('.ir-rail-label').map((l) => l.textContent), ['Hand', 'Constructed']);
+  assert.deepEqual(mine.area.querySelectorAll('.ir-rail-label').map((l) => l.textContent), ['Hand', 'Your constructed cards']);
   assert.deepEqual(theirs.area.querySelectorAll('.ir-rail-label').map((l) => l.textContent), ['Constructed'], '他プレイヤーは手札のレールを出さない');
   assert.equal(mine.area.querySelector('.ir-rail-label')?.getAttribute('title'), null, 'ラベルに title は付けない');
   assert.equal(mine.handWarn?.hidden, true, '上限以内なら警告の SVG も隠す');
@@ -121,6 +121,33 @@ test('setup: 手札・自己構成済み・横向き・下のカード・自我�
   assert.equal(theirs.ownedGoals.hidden, false);
   assert.equal(stockOf(areas, P2).hand, null);
   assert.equal(stockOf(areas, P2).under, null);
+});
+
+test('配置の付け替え（013 §3.5.1）: DOM は #ir-players > [自分の領域, .ir-mine-built, #ir-others]。xl だけ自分の自己構成済みが .ir-mine-built にあり、wide で戻る。要素は作り直さない', async () => {
+  const { board, areas } = build();
+  areas.setup(/** @type {any} */ (gamedatas()));
+  await areas.ready;
+  const mine = /** @type {any} */ (board.playerAreas.get(P1));
+  const theirs = /** @type {any} */ (board.playerAreas.get(P2));
+  assert.deepEqual(board.players.children.map((c) => c.id || c.className), [mine.area.id, 'ir-mine-built', 'ir-others']);
+  assert.equal(theirs.area.parentElement, board.others, '他プレイヤーは #ir-others の中');
+  assert.equal(mine.area.parentElement, board.players, '自分は #ir-players の直下');
+  const zone = mine.composedZone;
+  const composed = mine.composed;
+  const cardEls = composed.querySelectorAll('.ir-card');
+  assert.equal(zone.parentElement, mine.area, '初期（wide）は自分の領域の中');
+  placeFloating(board, 'xl');
+  assert.equal(zone.parentElement, board.mineBuilt, 'xl は全幅の行へ');
+  assert.equal(composed.parentElement, zone, '中の Stock の要素は同じ親のまま');
+  assert.equal(theirs.composedZone.parentElement, theirs.area, '他プレイヤーは動かさない');
+  assert.deepEqual(composed.querySelectorAll('.ir-card'), cardEls, 'カードの要素は作り直さない');
+  assert.equal(board.mineBuilt.dataset.color, 'red', '左端の線は名前の行と同じプレイヤー色');
+  placeFloating(board, 'wide');
+  assert.equal(zone.parentElement, mine.area, 'wide で領域の中へ戻る');
+  assert.equal(mine.area.children[mine.area.children.length - 1], zone, '領域の末尾（手札のレールの後）');
+  placeFloating(board, 'narrow');
+  assert.equal(zone.parentElement, mine.area);
+  assert.equal(board.mineBuilt.children.length, 0);
 });
 
 test('setup: 空・欠けた gamedatas、観戦者でも例外を出さない', async () => {

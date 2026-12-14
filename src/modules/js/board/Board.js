@@ -9,8 +9,8 @@
  *     #ir-cloister              … 4 × 4 グリッドの環（12 部屋 ir-room[data-pos]）
  *       #ir-cloister-center     … xl・wide・medium は ir-open、narrow は ir-piles
  *     #ir-slot-open-below       … narrow では ir-open がここ
- *   #ir-common                  … ir-spirit-track、ir-enh-pile、ir-goals
- *   #ir-players                 … ir-player-area[data-player]（自分が先頭）
+ *   #ir-common                  … ir-spirit-track、ir-common-lower（ir-goals と ir-enh-pile を 1 つの 2 列の格子にする。013 V-2）
+ *   #ir-players                 … ir-mine（自分の領域）、ir-mine-built（xl だけ自分の自己構成済みがここへ来る）、#ir-others（他プレイヤーの ir-player-area）
  *
  * ir-piles と ir-open は DOM ノードを付け替えるだけで作り直さない（Stock が壊れない）。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
@@ -45,6 +45,8 @@ const OPEN_SLOTS = 6;
  * @property {HTMLElement} enhPile
  * @property {HTMLElement} goals
  * @property {HTMLElement} players
+ * @property {HTMLElement} others `#ir-others`（他プレイヤーの領域。013 §3.5.1）
+ * @property {HTMLElement} mineBuilt `.ir-mine-built`（xl で自分の自己構成済みのレールを置く行。ほかの配置では空）
  * @property {Map<number, PlayerAreaRefs>} playerAreas プレイヤー ID → 領域
  * @property {number[]} playerOrder 表示順
  */
@@ -62,6 +64,7 @@ const OPEN_SLOTS = 6;
  * @property {HTMLElement | null} handInfo 自分の領域だけ。警告の文字（N / 8）
  * @property {HTMLElement | null} under 自分の領域だけ。I08 の下のカード（中身）
  * @property {HTMLElement} composed 自己構成済みエリア
+ * @property {HTMLElement} composedZone 自己構成済みのレール（`.ir-zone-composed`。xl の自分だけ `.ir-mine-built` へ付け替える）
  * @property {HTMLElement} meeple 名前の行のミープル（プレイヤー色。PlayerAreas がスプライトを描く）
  * @property {HTMLElement} score 名前の行の「N / 20」
  */
@@ -133,8 +136,9 @@ export function buildBoard(host, { players = {}, playerOrder = [], me = null } =
     const enhPile = slot('ir-slot-l ir-enh-pile', {}, 'ir-enh-pile');
     const goals = el('div', { id: 'ir-goals', class: 'ir-goals ir-stock-l', attrs: { 'aria-label': _('Goal cards') } });
     const common = el('div', { id: 'ir-common', class: 'ir-common' }, [
-        el('div', { class: 'ir-common-spirit' }, [spiritTrack, enhPile]),
-        goals,
+        spiritTrack,
+        // 目標カードと強化自我の山は 1 つの 2 列の格子（goals は display: contents で、スロットが格子の項目になる）
+        el('div', { class: 'ir-common-lower' }, [goals, enhPile]),
     ]);
 
     const slotPilesTop = el('div', { id: 'ir-slot-piles-top', class: 'ir-slot-host' });
@@ -143,12 +147,18 @@ export function buildBoard(host, { players = {}, playerOrder = [], me = null } =
 
     const order = orderPlayers(playerOrder, players, me);
     const playersEl = el('div', { id: 'ir-players', class: 'ir-players' });
+    const others = el('div', { id: 'ir-others', class: 'ir-others' });
+    const mineBuilt = el('div', { class: 'ir-mine-built', data: { color: '' } });
     const playerAreas = new Map();
     for (const playerId of order) {
         const refs = buildPlayerArea(playerId, players[playerId] ?? {}, playerId === me);
         playerAreas.set(playerId, refs);
-        playersEl.append(refs.area);
+        (playerId === me ? playersEl : others).append(refs.area);
+        if (playerId === me) {
+            mineBuilt.dataset.color = colorName(players[playerId]?.color);
+        }
     }
+    playersEl.append(mineBuilt, others);
 
     const root = el('div', { id: 'ir-root', class: 'ir-root', data: { layout: 'wide' } }, [
         main,
@@ -160,7 +170,7 @@ export function buildBoard(host, { players = {}, playerOrder = [], me = null } =
     /** @type {BoardRefs} */
     const refs = {
         root, cloister, center, slotPilesTop, slotOpenBelow, rooms, roomFloors, roomCards, piles, pileSlots, open, openSlots,
-        spiritTrack, enhPile, goals, players: playersEl, playerAreas, playerOrder: order,
+        spiritTrack, enhPile, goals, players: playersEl, others, mineBuilt, playerAreas, playerOrder: order,
     };
     // bga-cards の Stock は置き場が document に付いていないと例外を出す。Layout が付け替えるより前に Stock を作るので、先に既定の置き場所へ付ける。
     placeFloating(refs, 'wide');
@@ -183,7 +193,7 @@ function buildPlayerArea(playerId, player, mine) {
     const tokens = el('div', { class: 'ir-tokens', attrs: { role: 'group', 'aria-label': _('Tokens') } });
     const ownedGoals = el('div', { class: 'ir-owned-goals ir-stock-l', attrs: { 'aria-label': _('Claimed Goal cards') } });
     ownedGoals.hidden = true;
-    const hand = mine ? el('div', { class: 'ir-hand ir-stock-mp', attrs: { 'aria-label': _('Your hand') } }) : null;
+    const hand = mine ? el('div', { class: 'ir-hand ir-stock-mh', attrs: { 'aria-label': _('Your hand') } }) : null;
     const handInfo = mine ? el('span', { class: 'ir-hand-info' }) : null;
     // 手札の上限超過の警告: SVG の「!」と N / 8（CSS の content の記号は使わない。011 §1.1）
     const handWarn = handInfo === null ? null : el('span', { class: 'ir-hand-warn' }, [createSymbol('warn'), handInfo]);
@@ -199,7 +209,13 @@ function buildPlayerArea(playerId, player, mine) {
     const score = el('span', { class: 'ir-player-score', attrs: { ...tipAttrs(_('Construction Score')), 'aria-label': _('Construction Score') } }, ['0 / 20']);
     // レールの上端の線に載るラベル（文字そのものが名前。title は付けない）。手札は警告が横に並ぶ
     const handTitle = el('div', { class: 'ir-rail-title' }, [el('span', { class: 'ir-rail-label' }, [_('Hand')]), ...(handWarn === null ? [] : [handWarn])]);
-    const composedTitle = el('div', { class: 'ir-rail-title' }, [el('span', { class: 'ir-rail-label' }, [_('Constructed')])]);
+    // 自分の自己構成済みは xl で領域の外（全幅の行）へ移るので、同じ持ち主の部品だと分かるラベルにする（013 §3.5.1）
+    const composedTitle = el('div', { class: 'ir-rail-title' }, [el('span', { class: 'ir-rail-label' }, [mine ? _('Your constructed cards') : _('Constructed')])]);
+    const composedZone = el('div', { class: 'ir-rail ir-zone ir-zone-composed', attrs: { role: 'group', 'aria-label': _('Constructed') } }, [
+        composedTitle,
+        composed,
+        ...(under === null ? [] : [under]),
+    ]);
     const area = el('section', {
         id: `ir-player-area-${playerId}`,
         class: `ir-player-area${mine ? ' ir-mine' : ''}`,
@@ -209,13 +225,9 @@ function buildPlayerArea(playerId, player, mine) {
         el('div', { class: 'ir-player-top' }, [ego, enhEgo, ownedGoals, tokens]),
         // 手札と自己構成済みは、レールのラベルと薄いマットの色合いで分ける（作者指示。010 No.3、011 §1.2）
         ...(hand === null || handActions === null ? [] : [el('div', { class: 'ir-rail ir-zone ir-zone-hand', attrs: { role: 'group', 'aria-label': _('Hand') } }, [handTitle, handActions, hand])]),
-        el('div', { class: 'ir-rail ir-zone ir-zone-composed', attrs: { role: 'group', 'aria-label': _('Constructed') } }, [
-            composedTitle,
-            composed,
-            ...(under === null ? [] : [under]),
-        ]),
+        composedZone,
     ]);
-    return { area, ego, enhEgo, tokens, ownedGoals, hand, handActions, handWarn, handInfo, under, composed, meeple, score };
+    return { area, ego, enhEgo, tokens, ownedGoals, hand, handActions, handWarn, handInfo, under, composed, composedZone, meeple, score };
 }
 
 /**
@@ -225,11 +237,31 @@ function buildPlayerArea(playerId, player, mine) {
  * @param {import('../ui/layout-math.js').LayoutName} layout
  */
 export function placeFloating(refs, layout) {
+    placeMineBuilt(refs, layout);
     if (layout === 'narrow') {
         refs.center.append(refs.piles);
         refs.slotOpenBelow.append(refs.open);
     } else {
         refs.slotPilesTop.append(refs.piles);
         refs.center.append(refs.open);
+    }
+}
+
+/**
+ * xl だけ、自分の自己構成済みのレールを全幅の行（`.ir-mine-built`）へ移し、ほかの配置では自分の領域の末尾へ戻す（013 §3.5.1）。
+ * 要素は作り直さず、親を `append` 1 回で付け替えるだけ（bga-cards の Stock が参照する要素はそのまま。途中で外さない）。
+ * @param {BoardRefs} refs
+ * @param {import('../ui/layout-math.js').LayoutName} layout
+ */
+export function placeMineBuilt(refs, layout) {
+    for (const area of refs.playerAreas.values()) {
+        if (area.hand === null) {
+            continue;
+        }
+        if (layout === 'xl') {
+            refs.mineBuilt.append(area.composedZone);
+        } else {
+            area.area.append(area.composedZone);
+        }
     }
 }

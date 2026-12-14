@@ -731,7 +731,10 @@ export class CommonArea {
             cardEl.querySelector('.ir-goal-badge')?.remove();
             const status = this.objectiveStatus.get(String(card.id));
             if (status !== undefined) {
-                const text = _('Now: X = ${x} → ${points} pts').replace('${x}', String(status.x)).replace('${points}', String(status.points));
+                // 短い 1 行（013 §3.8）。X の意味はツールチップ。獲得できるときは文字で示す（色だけにしない）
+                const text = status.claimable === true
+                    ? _('Claimable: +${points} pts').replace('${points}', String(status.points))
+                    : _('${x} now → ${points} pts').replace('${x}', String(status.x)).replace('${points}', String(status.points));
                 cardEl.append(el('span', { class: 'ir-goal-badge' }, [text]));
             }
         }
