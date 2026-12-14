@@ -28,6 +28,7 @@
     "build:cards": "node scripts/build-card-data.mjs",
     "check:cards": "node scripts/check-card-data.mjs",
     "preview": "node scripts/preview/serve.mjs",
+    "preview:faces": "node scripts/preview/shoot-faces.mjs",
     "preview:shots": "node scripts/preview/shoot.mjs",
     "preview:fixtures": "sh scripts/preview/dump-fixtures.sh"
   },

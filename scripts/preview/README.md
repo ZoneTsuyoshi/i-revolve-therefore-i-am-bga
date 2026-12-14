@@ -26,6 +26,17 @@ npm run preview:fixtures # 固定データを本物のサーバーのコード�
 - 配置の検証: 撮影のたびに、配置（`data-layout`）、環の下端と見える高さ（`xl` / `wide` で `W` が下限 160 より大きいとき、環が収まるか）、盤面の左右の余白 8px、画面の外へはみ出す要素を数えて出力する（警告のみ。010 §11.1）。
 - 操作の記録: `performAction` は `console.log` され、`window.__irActions` に積まれる。
 
+## 効果の式の一覧（`faces.html`。仕様書 014）
+
+カードの面ができるまでの、全カードの効果の式の一覧。`npm run preview` で起動して `/scripts/preview/faces.html` を開く（引数: `w`・`lw`・`fw` = 想い出・横長・床の幅 px、`only` = icons / mem / land / floor、`from`・`count` = 想い出カードの範囲）。想い出カードは幅 99・128・176 px の紙の面の大きさ（想起効果の欄はベージュ）、横長カードは 118・160 px の欄の大きさ、床は 150・89 px で並べ、はみ出し・アイコンの高さ・数字の大きさ・名前の 1 行の収まりを測って警告を出す。
+
+```bash
+npm run preview:faces                    # 等倍（DPR 1）と 2 倍で撮影。scripts/preview/out/faces/<part>-dpr<1|2>.png。警告があれば一覧を出す
+npm run preview:faces -- --dpr 1 --part mem --strict
+```
+
+- 原稿の絵の部品（歯車・稲妻・足跡・筆など。別の担当が `icons.ai` から UI スプライトへ切り出している最中）は、まだ UI スプライトに無いので、試作 `build/design-notes/mock/i/*.png`（Git 管理外）を `out/mock-icons/` に写して代用する（`prepare-faces-placeholders.mjs`。試作が無ければ空のまま）。UI スプライトに入ったら `faces.js` の `MOCK` を外す。
+
 ## 固定データ
 
 `fixtures/*.json` は `{ preview, gamedatas }`。`gamedatas` は `getAllDatas` と同じ形、`preview` は自分の ID、入る状態（名前・args・自分がアクティブか）、`steps`（状態に入った後の操作。`{ click: セレクター }`）、`replay`（`setup` の後に呼ぶ `notif_*`）を持つ。`catalog.json` は全場面で共通の `gamedatas.catalog`。
