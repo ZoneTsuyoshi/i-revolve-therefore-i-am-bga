@@ -128,6 +128,7 @@ git fetch --prune && git pull --ff-only origin main
 - BGA Studio のプロジェクト名は **`irevolvethereforeiam`**（作成済み・変更不可。BGA のプロジェクト名には英字しか使えない。rule-questions Q-01）。PHP の名前空間は **`Bga\Games\IRevolveThereforeIAm`**（Studio の初期ファイルで確認。仕様書 003 §4.1）。
 - カード画像は、原稿（Illustrator）から日本語の文字だけを消した「文字なしの面」に差し替え、カード名・効果文などの英語を BGA の翻訳できる HTML の文字として重ねる（2026-12-14 に変更。仕様書 012、rule-questions Q-16・Q-47）。画面上でホバーなしで読めるよう、床・想い出などの面の配置とアイコンの大きさは BGA 用に組み直す（作者の指示 2026-12-14）。絵・アイコンの図案の生成・補完・描き変えはしない。全文はツールチップで補う。
 - UI 文言は英語を原文とし、BGA の翻訳機構で日本語化する（BGA の標準作法）。
+- UI を変えるときの決まり（暗い卓に部品を直接置く、核となる情報はホバーなしで読める、使わないもの、確認の道具）は [docs/development/ui-conventions.md](docs/development/ui-conventions.md)。
 - BGA のフレームワークのクラス（`Table`、`GameState` など）を継承するクラスに独自のメソッドを足すときは、名前に接頭辞 **`ir`** を付ける（例: `irSendNotifications`。仕様書 003 §4.3）。フレームワークに同名のメソッドがあると Studio で致命的エラーになり、開発用スタブ（`_ide_helper.php`）が古いため PHPStan では検出できない（姉妹プロジェクトで 2026-10-15 に `sendNotifications` で発生）。
 
 ## CI/CD
