@@ -1,0 +1,212 @@
+"""日本語の文字と図の場所を、原稿の redaction で無地にする面（自我・強化自我・目標・精神・強化自我の裏。仕様書 012 §6〜§9）。
+
+消すのは「矩形に完全に覆われた図形・文字」だけ（地・枠・パネルは残る）。絵・図案は描き変えない。
+"""
+import json
+from PIL import Image
+import os
+
+from compose import LAND_SIZE, finish, PPP, SS
+from pdfio import CENTER, Source, data_dir, redacted_doc, trim_clip
+import residue
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def layout():
+    with open(os.path.join(HERE, 'data', 'layout.json'), encoding='utf-8') as f:
+        return json.load(f)
+
+
+def rects_for(kind, key, lay):
+    """カードごとに、消す矩形（出力の px）のリスト。"""
+    L = lay[kind]
+    if kind == 'ego':
+        return [L['erase']['name'], L['erase']['body']]
+    if kind == 'enhanced':
+        return [L['erase']['name'], L['erase']['body']]
+    if kind == 'objective':
+        return [L['erase']['condition'], L['erase']['score']]
+    if kind == 'erev':
+        return [L['erase']]
+    if kind == 'spirit':
+        n = key[1]
+        title = L['titleErase']['left' if n in '45' else 'center']
+        return [title, L['panels']['cost'], L['panels']['bonus']]
+    raise ValueError(kind)
+
+
+def ground_do(src, rot, ppp=0.4):
+    """地（カード全面を覆う最初の Do）の範囲。redaction で消し切れない残りかす（画像・影・ぼかしの組）を、
+    その範囲だけ地に戻すために使う（仕様書 012 §1: 単色・原稿の地の塗り直し。絵は描き変えない）。"""
+    import numpy as np
+    clip = trim_clip(*CENTER)
+    for st, en, n in src.dos:
+        d = src.doc_with(stream=src.range_stream(st, en))
+        im = src.render(clip, ppp, doc=d, rot=rot, alpha=True)
+        d.close()
+        if (np.asarray(im.getchannel('A')) > 200).mean() > 0.95:
+            return st, en
+    return None
+
+
+def restore_ground(im, src, rot, rects, size, ring=24):
+    """矩形の範囲を、地だけを描いた画像で置き換える。さらに矩形のすぐ外の輪（ring px）で、矩形の縁に接している
+    小さな「地と違う塊」（矩形をまたいでいた影・縁の消し残り）も地に戻す。輪の外の縁に接する大きな塊（シルエットなど）は残す。"""
+    import numpy as np
+    from PIL import ImageFilter
+    from icons import label
+    g = ground_do(src, rot)
+    if g is None:
+        return im, 0
+    clip = trim_clip(*CENTER)
+    ground = src.render(clip, PPP * SS, doc=src.doc_with(stream=src.range_stream(*g)), rot=rot, alpha=True)
+    k = im.width / size[0]
+    cleaned = 0
+    for x0, y0, x1, y1 in rects:
+        box = (int(x0 * k), int(y0 * k), int(x1 * k), int(y1 * k))
+        im.paste(ground.crop(box), box[:2])
+        r = int(ring * k)
+        ob = (max(0, box[0] - r), max(0, box[1] - r), min(im.width, box[2] + r), min(im.height, box[3] + r))
+        a = np.asarray(im.crop(ob).convert('RGB'), int)
+        b = np.asarray(ground.crop(ob).convert('RGB'), int)
+        diff = np.abs(a - b).sum(-1) > 40
+        inner = np.zeros_like(diff)
+        inner[box[1] - ob[1]:box[3] - ob[1], box[0] - ob[0]:box[2] - ob[0]] = True
+        ringmask = diff & ~inner
+        lab, n = label(ringmask, join=False)
+        h, w = ringmask.shape
+        for i in range(1, n + 1):
+            ys, xs = np.nonzero(lab == i)
+            touches_outer = (xs.min() == 0 and ob[0] > 0) or (ys.min() == 0 and ob[1] > 0) \
+                or (xs.max() == w - 1 and ob[2] < im.width) or (ys.max() == h - 1 and ob[3] < im.height)
+            gx, gy = xs + ob[0], ys + ob[1]
+            touches_inner = bool(((gx >= box[0] - 3) & (gx <= box[2] + 3) & (gy >= box[1] - 3) & (gy <= box[3] + 3)).any())
+            if touches_inner and not touches_outer and len(xs) < 3000 * k * k:
+                mi = Image.fromarray(((lab == i) * 255).astype('uint8')).filter(ImageFilter.MaxFilter(2 * int(2 * k) + 1))
+                cur = im.crop(ob)
+                cur.paste(ground.crop(ob), (0, 0), mi)
+                im.paste(cur, ob[:2])
+                cleaned += 1
+    return im, cleaned
+
+
+def objective_ground(data, table, lay, path):
+    """目標カード 7 枚で地（黒と淡い黄、背景の宝石）は共通なので、文と図を redaction で消した描画を 7 枚ぶん作り、
+    画素ごとの最頻値で、カードごとに違う残り（トークン・影など）の無い地を復元する（補完・生成ではなく、7 枚の描画の中央値）。"""
+    import numpy as np
+    e = lay['objective']['erase']
+    rects = [e['condition'], e['score']]
+    ims = []
+    for key, ent in sorted(table['objective'].items()):
+        src = Source(os.path.join(data, 'illustrator', ent['ai']))
+        # 図形は消さず（宝石の面は矩形に完全に入る小さな多角形で、消すと欠ける）、生きた文字だけを消す。
+        # 図は 7 枚で位置が違うので、画素ごとの中央値で消える
+        d = redacted_doc(src, rects, LAND_SIZE, ent['rot'], drop_enclosed=False, graphics=0)
+        ims.append(np.asarray(src.render(trim_clip(*CENTER), PPP * SS, doc=d, rot=ent['rot'], alpha=True)))
+    st = np.stack(ims)  # (7, H, W, 4)
+    # 画素ごとの最頻値: 地・宝石は 7 枚で同じ値、図は枚ごとに違う値。図が重なる画素でも、7 枚のうち同じ値が最も多いものを選ぶ
+    packed = (st[..., 0].astype(np.uint32) << 24) | (st[..., 1].astype(np.uint32) << 16) | (st[..., 2].astype(np.uint32) << 8) | st[..., 3]
+    counts = np.stack([(packed == packed[i]).sum(0) for i in range(len(ims))])  # (7, H, W)
+    best = counts.argmax(0)
+    mode = np.take_along_axis(st, best[None, ..., None], axis=0)[0]
+    med = np.median(st, axis=0).astype('uint8')
+    # 同じ値が 2 枚以上無い画素（全部違う）は中央値
+    mode = np.where((counts.max(0) >= 2)[..., None], mode, med).astype('uint8')
+    Image.fromarray(mode, 'RGBA').save(path)
+    return path
+
+
+def paste_median(im, ground_path, rects, size):
+    g = Image.open(ground_path).convert('RGBA')
+    k = im.width / size[0]
+    for x0, y0, x1, y1 in rects:
+        box = (int(x0 * k), int(y0 * k), int(x1 * k), int(y1 * k))
+        im.paste(g.crop(box), box[:2])
+    return im
+
+
+def draw_panels(im, lay, size):
+    """精神カードの COST・BONUS の欄を、原稿と同じ様式（白い面・細い線・見出しの下の線）で大きく描き直す。"""
+    from PIL import ImageDraw
+    S = lay['spirit']
+    st = S['panelStyle']
+    k = im.width / size[0]
+    sc = 4
+    for name in ('cost', 'bonus'):
+        x0, y0, x1, y1 = [round(v * k) for v in S['panels'][name]]
+        w, h = x1 - x0, y1 - y0
+        m = Image.new('L', (w * sc, h * sc), 0)
+        rad = round(st['radius'] * k * sc)
+        ImageDraw.Draw(m).rounded_rectangle((0, 0, w * sc - 1, h * sc - 1), rad, fill=int(255 * st['alpha']))
+        fill = Image.new('RGBA', (w * sc, h * sc), tuple(st['fill']) + (255,))
+        fill.putalpha(m)
+        lw = max(1, round(st['lineWidth'] * k * sc))
+        line = tuple(st['line']) + (255,)
+        ov = Image.new('RGBA', (w * sc, h * sc), (0, 0, 0, 0))
+        od = ImageDraw.Draw(ov)
+        od.rounded_rectangle((0, 0, w * sc - 1, h * sc - 1), rad, outline=line, width=lw)
+        hy = round(h * sc * st['headingFraction'])
+        od.line((0, hy, w * sc - 1, hy), fill=line, width=lw)
+        fill.alpha_composite(ov)
+        fill = fill.resize((w, h), Image.LANCZOS)
+        im.alpha_composite(fill, dest=(x0, y0))
+    return im
+
+
+def flatten(im, rects, size, is_ground):
+    """矩形の中で、地（単色に近い面）でない画素を、その矩形の地の中央値の色で塗り直す（残りかす用。
+    redaction で消せない影つきの画像・グラデーションが残ったときの最後の手段。単色の地の塗り直しだけ）。"""
+    import numpy as np
+    from PIL import Image, ImageFilter
+    k = im.width / size[0]
+    a = np.array(im)
+    for x0, y0, x1, y1 in rects:
+        bx0, by0, bx1, by1 = int(x0 * k), int(y0 * k), int(x1 * k), int(y1 * k)
+        sub = a[by0:by1, bx0:bx1, :3].astype(int)
+        g = is_ground(sub)
+        if g.sum() == 0:
+            continue
+        color = np.median(sub[g], axis=0)
+        bad = Image.fromarray(((~g) * 255).astype('uint8')).filter(ImageFilter.MaxFilter(2 * int(3 * k) + 1))
+        bad = np.asarray(bad) > 0
+        sub2 = a[by0:by1, bx0:bx1, :3]
+        sub2[bad] = color
+    return Image.fromarray(a)
+
+
+def _ground_black(px):
+    # 黒の地。宝石の半透明の面（灰色）は残し、色のついた残り（緑・青の小さなアイコンの影など）だけを地でないとみなす
+    return (px.sum(-1) < 3 * 100) & ((px.max(-1) - px.min(-1)) < 30)
+
+
+def _ground_yellow(px):
+    # 淡い黄の地（宝石の面の明暗を含む）。青み・赤みの強い残りだけを地でないとみなす
+    r, g, b = px[..., 0], px[..., 1], px[..., 2]
+    return (r > 170) & (g > 170) & (b < r - 20) & (abs(r - g) < 40)
+
+
+def build(kind, key, entry, lay, data=None, grade=None, objective_ground_path=None):
+    data = data or data_dir()
+    src = Source(os.path.join(data, 'illustrator', entry['ai']))
+    rects = rects_for(kind, key, lay)
+    d = redacted_doc(src, rects, LAND_SIZE, entry['rot'])
+    ppp = PPP * SS
+    im = src.render(trim_clip(*CENTER), ppp, doc=d, rot=entry['rot'], alpha=True)
+    info = dict(liveText=residue.live_text_residue(d))
+    if kind in ('ego', 'enhanced'):
+        im, info['ringCleaned'] = restore_ground(im, src, entry['rot'], rects[1:], LAND_SIZE)
+    if kind == 'objective':
+        e = lay['objective']['erase']
+        im = paste_median(im, objective_ground_path, [e['condition'], e['score']], LAND_SIZE)
+        # 7 枚で共通に残る小さな色つきの残り（地でない画素）を、その矩形の地の色で塗り直す
+        im = flatten(im, [e['condition']], LAND_SIZE, _ground_black)
+        im = flatten(im, [e['score']], LAND_SIZE, _ground_yellow)
+    if kind == 'spirit':
+        im = draw_panels(im, lay, LAND_SIZE)
+    out = finish(im, LAND_SIZE, grade)
+    # 字のような塊の検査。精神は欄を描き直すので、欄の中の道の絵は検査から除く（欄は白い面）
+    n, found = residue.glyph_like_components(out, rects)
+    info['glyphLike'] = n
+    info['glyphAt'] = found[:4]
+    return out, info

@@ -1,0 +1,407 @@
+{
+  "version": 1,
+  "_comment": "文字なしの面の配置と、HTML を重ねる領域の定数（仕様書 012 §4〜§8）。座標は出力画像の画素（想い出 722x1006、横長 1007x723）。generate が card-regions.js を作り、check:card-regions が再計算して一致を検査する。",
+  "sizes": {
+    "memory": [
+      722,
+      1006
+    ],
+    "land": [
+      1007,
+      723
+    ]
+  },
+  "ego": {
+    "erase": {
+      "name": [
+        470,
+        24,
+        910,
+        112
+      ],
+      "body": [
+        458,
+        140,
+        970,
+        700
+      ]
+    },
+    "regions": {
+      "name": [
+        485,
+        38,
+        895,
+        113
+      ],
+      "textLeft": 455,
+      "textRight": 965,
+      "textTop": 146,
+      "figureBottom": 690
+    },
+    "textBottom": {
+      "I01": 292,
+      "I02": 258,
+      "I03": 378,
+      "I04": 390,
+      "I05": 281,
+      "I06": 303,
+      "I07": 387,
+      "I08": 359
+    },
+    "figureGap": 12,
+    "cleanBand": [
+      420,
+      140,
+      458,
+      700
+    ]
+  },
+  "enhanced": {
+    "erase": {
+      "name": [
+        470,
+        580,
+        910,
+        660
+      ],
+      "body": [
+        440,
+        140,
+        970,
+        540
+      ]
+    },
+    "regions": {
+      "name": [
+        485,
+        578,
+        895,
+        660
+      ],
+      "text": [
+        455,
+        146,
+        965,
+        252
+      ],
+      "figure": [
+        455,
+        258,
+        965,
+        540
+      ]
+    },
+    "cleanBand": [
+      400,
+      140,
+      440,
+      540
+    ]
+  },
+  "objective": {
+    "erase": {
+      "condition": [
+        92,
+        245,
+        402,
+        636
+      ],
+      "score": [
+        612,
+        245,
+        942,
+        462
+      ]
+    },
+    "regions": {
+      "condition": [
+        92,
+        245,
+        402,
+        440
+      ],
+      "conditionFigure": [
+        92,
+        440,
+        402,
+        636
+      ],
+      "x": [
+        612,
+        245,
+        942,
+        347
+      ],
+      "xFigure": [
+        612,
+        355,
+        942,
+        462
+      ]
+    }
+  },
+  "spirit": {
+    "_comment": "精神カード（仕様書 012 §8）。COST と BONUS の欄を大きく描き直す（作者の指示 2026-12-14: 幅 118〜137 px で錠前 16〜18 px・数字 12 px が収まる）。欄の中の見出し・錠前・×N・ボーナスの絵は焼かず、画面で重ねる。座標は 1007x723 の画素。",
+    "titleErase": {
+      "left": [
+        60,
+        28,
+        235,
+        84
+      ],
+      "center": [
+        415,
+        30,
+        590,
+        88
+      ]
+    },
+    "titleRegions": {
+      "left": [
+        60,
+        28,
+        235,
+        84
+      ],
+      "center": [
+        415,
+        30,
+        590,
+        88
+      ]
+    },
+    "panels": {
+      "cost": [
+        20,
+        354,
+        524,
+        701
+      ],
+      "bonus": [
+        544,
+        354,
+        987,
+        701
+      ]
+    },
+    "panelStyle": {
+      "fill": [
+        255,
+        255,
+        255
+      ],
+      "alpha": 0.92,
+      "line": [
+        90,
+        90,
+        90
+      ],
+      "lineWidth": 2,
+      "radius": 14,
+      "headingFraction": 0.2
+    },
+    "tileIcon": "tile_enhanced_ego"
+  },
+  "erev": {
+    "erase": [
+      70,
+      262,
+      930,
+      464
+    ],
+    "region": [
+      80,
+      270,
+      925,
+      456
+    ]
+  },
+  "floor": {
+    "_comment": "床カード（仕様書 012 §5）。W = 床カードの幅 1007 px。上半分は印刷のまま、下半分は大理石の上にパネルを作り直す。比は W に対する割合。",
+    "splitY": 361,
+    "panel": {
+      "left": 0.012,
+      "right": 0.012,
+      "bottom": 0.012,
+      "height": 0.352,
+      "radius": 0.04,
+      "white": 0.87
+    },
+    "column": {
+      "width": 0.218,
+      "color": [
+        243,
+        234,
+        210
+      ],
+      "line": [
+        194,
+        154,
+        58
+      ],
+      "lineWidth": 0.006
+    },
+    "lv2BodyRight": 0.23,
+    "lv2Keys": [
+      "F01",
+      "F04",
+      "F07",
+      "F10"
+    ],
+    "regions": {
+      "name": {
+        "top": 0.012,
+        "height": 0.1
+      },
+      "iconSize": {
+        "lv1": 0.215,
+        "lv2": 0.19,
+        "three": 0.145
+      },
+      "digit": {
+        "lv1": 0.115,
+        "lv2": 0.1,
+        "three": 0.092
+      }
+    }
+  },
+  "memory": {
+    "_comment": "想い出カード（仕様書 012 §4。案 A が暫定、案 B に切り替えられる）。W = 722 px。紙の面は無地（名前・文・想起・No.・I/II は HTML）。",
+    "variant": "A",
+    "effectCards": [
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99
+    ],
+    "A": {
+      "frame": {
+        "left": 0.04,
+        "top": 0.04,
+        "column": 0.72,
+        "widthEffect": 0.72,
+        "heightEffect": 0.56,
+        "widthNone": 0.72,
+        "heightNone": 0.72
+      },
+      "energy": {
+        "left": 0.01,
+        "top": 0.01,
+        "width": 0.21
+      },
+      "score": {
+        "right": 0.02,
+        "top": 0.02,
+        "width": 0.19
+      },
+      "keys": {
+        "right": 0.02,
+        "width": 0.19,
+        "top": 0.32,
+        "height": 0.33,
+        "gap": 0.01
+      },
+      "paper": {
+        "left": 0.04,
+        "width": 0.72,
+        "topEffect": 0.62,
+        "topNone": 0.78,
+        "bottom": 0.03
+      }
+    },
+    "B": {
+      "frame": {
+        "left": 0.04,
+        "top": 0.04,
+        "column": 0.72,
+        "widthEffect": 0.56,
+        "heightEffect": 0.56,
+        "widthNone": 0.72,
+        "heightNone": 0.72
+      },
+      "energy": {
+        "left": 0.01,
+        "top": 0.01,
+        "width": 0.21
+      },
+      "score": {
+        "right": 0.02,
+        "top": 0.02,
+        "width": 0.19
+      },
+      "keys": {
+        "right": 0.02,
+        "width": 0.19,
+        "top": 0.32,
+        "height": 0.33,
+        "gap": 0.01
+      },
+      "paper": {
+        "left": 0.04,
+        "width": 0.72,
+        "topEffect": 0.62,
+        "topNone": 0.78,
+        "bottom": 0.03
+      }
+    },
+    "regions": {
+      "nameHeight": 0.19,
+      "recallHeight": 0.155,
+      "recallBottom": 0.012,
+      "textPad": 0.024,
+      "levelW": 0.14,
+      "levelH": 0.12,
+      "noW": 0.22,
+      "noH": 0.07,
+      "edge": 0.03
+    }
+  },
+  "residue": {
+    "_comment": "残りかす検査の許容（仕様書 012 §3.2）。glyphLike = 消した範囲の字のような暗い塊の数。強化自我は下のパズルの継ぎ目の線が範囲に入る（5 枚とも同じ位置の 2 つ）。",
+    "glyphLikeMax": {
+      "ego": 0,
+      "enhanced": 2,
+      "objective": 0,
+      "spirit": 0,
+      "erev": 0
+    }
+  }
+}
