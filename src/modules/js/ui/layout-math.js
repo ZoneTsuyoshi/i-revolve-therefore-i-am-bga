@@ -19,8 +19,24 @@ export const ROOM_W_MIN_BY_HEIGHT = 160;
 export const CARD_W_MAX = 128;
 /** プレイヤーの領域のカード幅 wp の下限（px。wide・medium） */
 export const PLAYER_CARD_W_MIN = 104;
-/** 横長カード幅 c の上限（px。narrow） */
-export const LAND_W_MAX = 149;
+/** 手札のカード幅 wh（013 §3.5.2）: xl は 176 の 3 列、wide は最大 190 の 5 列、medium は最大 176 の 4 列、narrow は 3 列 */
+export const HAND_W_XL = 176;
+export const HAND_W_WIDE_MAX = 190;
+export const HAND_W_MEDIUM_MAX = 176;
+/** xl の右の列（自分の領域）の幅 P_x = 3 × 176 + 2g + AREA_CHROME（013 §3.5.3。旧 548） */
+export const XL_PLAYER_COL = 3 * HAND_W_XL + 2 * 8 + 12;
+/** wide の自分の領域の最大幅（px） */
+export const WIDE_MINE_MAX = 1240;
+/** 目標カード・強化自我の山（共通の格子。2 列）の幅 c（V-2。新しい面でアイコンが 18px に届く幅 137px 以上） */
+export const GOAL_W_XL = 160;
+export const GOAL_W_XL_LARGE = 176;
+export const GOAL_W_WIDE = 160;
+export const GOAL_W_MEDIUM = 150;
+export const GOAL_W_NARROW_MAX = 160;
+/** 精神トラック 1 枚の幅 cs の上限（px。medium・narrow） */
+export const SPIRIT_W_MAX = 190;
+/** この Wc 以上の xl は大きい c・cs を使う */
+export const XL_LARGE_FROM = 2000;
 /** 環と山札の行の高さ Hb(W) = 4.586 W + 4g の係数（013 §3.3。扉の張り出しを 0.3 W → 0.22 W にしたぶん、旧 4.906 から縮んだ） */
 export const RING_H_RATIO = 4.586;
 /** 部屋の裏向き想い出カード（扉）の幅 / W（013 §3.3。扉が床カードの下半分を覆わない大きさ。紙は 0.71） */
@@ -57,8 +73,21 @@ export function playerColumnWidth(wp, gap) {
 }
 
 /**
- * 幅から求める W（xl は 6.1 W + 7g + P_x、wide は 6.1 W + 5g + 16、medium・narrow は 4 W + 3g）。
- * xl は右の列（プレイヤーの領域。幅 P_x）を除いた幅で環と共通の列が収まる W（013 §3.5.3）。
+ * 共通の列（目標と強化自我の山の 2 列の格子。幅 2c + g）の c。xl は Wc が大きいとき 176、wide は 160（V-2）。
+ * @param {'xl' | 'wide'} layout
+ * @param {number} rootW
+ * @returns {number}
+ */
+function commonGoalWidth(layout, rootW) {
+  if (layout === 'xl') {
+    return rootW >= XL_LARGE_FROM ? GOAL_W_XL_LARGE : GOAL_W_XL;
+  }
+  return GOAL_W_WIDE;
+}
+
+/**
+ * 幅から求める W。xl は右の列（幅 P_x = 556）と共通の列（2c + g）を除いた幅に環（4 W + 3g）が収まる W、
+ * wide は共通の列の左右に 16 の余白を取って収まる W、medium・narrow は 4 W + 3g（013 §3.5.3。V-2 で共通の列の幅を c から求める式に変えた）。
  * @param {LayoutName} layout
  * @param {number} rootW
  * @param {number} gap
@@ -66,10 +95,12 @@ export function playerColumnWidth(wp, gap) {
  */
 function roomWidthByWidth(layout, rootW, gap) {
   if (layout === 'xl') {
-    return Math.min(ROOM_W_MAX, Math.floor((rootW - 7 * gap - playerColumnWidth(CARD_W_MAX, gap)) / 6.1));
+    const common = 2 * commonGoalWidth('xl', rootW) + gap;
+    return Math.min(ROOM_W_MAX, Math.floor((rootW - XL_PLAYER_COL - 2 * gap - 3 * gap - common) / 4));
   }
   if (layout === 'wide') {
-    return Math.min(ROOM_W_MAX, Math.floor((rootW - 5 * gap - 16) / 6.1));
+    const common = 2 * commonGoalWidth('wide', rootW) + gap;
+    return Math.min(ROOM_W_MAX, Math.floor((rootW - 16 - 4 * gap - common) / 4));
   }
   if (layout === 'medium') {
     return Math.min(ROOM_W_MAX, Math.floor((rootW - 3 * gap) / 4));
@@ -113,7 +144,12 @@ export function layoutOf(rootW, _viewHeight = Infinity) {
  * @property {number} roomW 部屋（床カード）の幅 W
  * @property {number} cardW 標準カード幅 w（環の中の場札・山札）
  * @property {number} playerCardW プレイヤーの領域のカード幅 wp（手札・自己構成済み）
- * @property {number} landW 横長カード幅 c（精神・目標・自我）
+ * @property {number} landW 横長カード幅 c（共通の列の目標と強化自我の山）
+ * @property {number} spiritW 精神トラック 1 枚の幅 cs
+ * @property {number} myLandW 自分の自我・獲得した目標の幅 cm（手札の幅 wh と同じ）
+ * @property {number} otherLandW 他プレイヤーの自我・獲得した目標の幅 cp
+ * @property {number} handCardW 手札のカード幅 wh
+ * @property {number} mineW 自分の領域の幅（xl は P_x、wide は min(Wc, 1240)、それ以外は Wc）
  * @property {number} roomCardW 部屋の裏向き想い出カードの幅（扉。0.415 W）
  */
 
@@ -142,8 +178,35 @@ export function computeSizes(rootWidth, viewHeight = Infinity, forceLayout) {
   } else {
     playerCardW = Math.min(CARD_W_MAX, Math.max(Math.floor(0.6 * roomW), PLAYER_CARD_W_MIN));
   }
-  const landW = layout === 'narrow' ? Math.min(LAND_W_MAX, Math.floor((rootW - 2 * gap) / 3)) : Math.floor(0.7 * roomW);
-  return { layout, rootW, viewHeight: hv, gap, roomW, cardW, playerCardW, landW, roomCardW: Math.round(roomW * ROOM_CARD_RATIO * 10) / 10 };
+  const mineW = layout === 'xl' ? XL_PLAYER_COL : layout === 'wide' ? Math.min(rootW, WIDE_MINE_MAX) : rootW;
+  let handCardW;
+  if (layout === 'xl') {
+    handCardW = HAND_W_XL;
+  } else if (layout === 'wide') {
+    handCardW = Math.min(HAND_W_WIDE_MAX, Math.floor((mineW - AREA_CHROME - 4 * gap) / 5));
+  } else if (layout === 'medium') {
+    handCardW = Math.min(HAND_W_MEDIUM_MAX, Math.floor((mineW - AREA_CHROME - 3 * gap) / 4));
+  } else {
+    handCardW = Math.floor((mineW - AREA_CHROME - 2 * gap) / 3);
+  }
+  let landW;
+  let spiritW;
+  if (layout === 'xl' || layout === 'wide') {
+    landW = commonGoalWidth(layout, rootW);
+    spiritW = Math.round(0.9 * landW);
+  } else if (layout === 'medium') {
+    landW = GOAL_W_MEDIUM;
+    spiritW = GOAL_W_MEDIUM;
+  } else {
+    landW = Math.min(GOAL_W_NARROW_MAX, Math.floor((rootW - gap) / 2));
+    spiritW = Math.min(SPIRIT_W_MAX, Math.floor(rootW / 2));
+  }
+  const myLandW = handCardW;
+  const otherLandW = layout === 'narrow' ? handCardW : Math.min(landW, Math.floor((playerColumnWidth(playerCardW, gap) - 2 * gap) / 3));
+  return {
+    layout, rootW, viewHeight: hv, gap, roomW, cardW, playerCardW, landW, spiritW, myLandW, otherLandW, handCardW, mineW,
+    roomCardW: Math.round(roomW * ROOM_CARD_RATIO * 10) / 10,
+  };
 }
 
 /**

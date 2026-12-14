@@ -60,8 +60,19 @@ export class Layout {
         style.setProperty('--ir-wd', `${sizes.layout === 'narrow' ? Math.floor(0.7 * sizes.roomW) : sizes.cardW}px`);
         style.setProperty('--ir-wp', `${sizes.playerCardW}px`);
         style.setProperty('--ir-c', `${sizes.landW}px`);
+        style.setProperty('--ir-cs', `${sizes.spiritW}px`);
+        style.setProperty('--ir-cm', `${sizes.myLandW}px`);
+        style.setProperty('--ir-cp', `${sizes.otherLandW}px`);
+        style.setProperty('--ir-wh', `${sizes.handCardW}px`);
+        style.setProperty('--ir-pm', `${sizes.mineW}px`);
         style.setProperty('--ir-room-card-w', `${sizes.roomCardW}px`);
         this.root.dataset.layout = sizes.layout;
+        // 山札・捨札の札 `Lv1 Discard 15` が 1 行に収まらない幅（カード幅 104 未満）では、短い形 `Lv1 15` にする（V-2）
+        if (sizes.cardW < 104) {
+            this.root.dataset.pileShort = '1';
+        } else {
+            delete this.root.dataset.pileShort;
+        }
         if (this.layout !== sizes.layout) {
             this.layout = sizes.layout;
             this.onLayoutChange?.(sizes.layout);

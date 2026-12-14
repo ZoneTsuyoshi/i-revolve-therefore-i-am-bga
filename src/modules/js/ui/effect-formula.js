@@ -59,7 +59,8 @@ export const ICON_SPEC = {
     // 人格のいない部屋（灰色の人格に×。I05）
     no_meeple: ink('meeple_gray', 0.95, { overlay: 'cross' }),
     energy: raster('icon_energy', 93 / 98, 0.92),
-    energy_free: raster('icon_energy_free', 1, 0.92),
+    // 塊（エネルギー）に太い × を SVG で重ねる（16〜20px でも崩れない。V-2。スプライトの icon_energy_free は × が細く、小さいとつぶれる）
+    energy_free: raster('icon_energy', 93 / 98, 0.92, { overlay: 'cross' }),
     score: raster('icon_score', 62 / 98),
     wisdom: raster('key_wisdom', 44 / 98),
     will: raster('key_will', 32 / 98),
