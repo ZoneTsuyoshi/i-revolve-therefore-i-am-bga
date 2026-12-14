@@ -2,8 +2,8 @@
 
 仕様書 013 §3.9 の用語の統一（V-1）で、翻訳の原文（JS の `_()`、PHP の `clienttranslate()`、`gameoptions.jsonc`・`stats.jsonc` の英語）が変わった。BGA の翻訳は英語の原文をキーにするので、**下の「旧」の文字列に付いていた日本語訳は外れる**。作者が Studio の翻訳ツールで「新」の文字列に日本語訳を付け直す（作者の作業）。
 
-- 旧（消えた原文）: 111 件
-- 新（増えた原文）: 104 件
+- 旧（消えた原文）: 115 件
+- 新（増えた原文）: 110 件
 - 新旧の対応は、同じ文の用語だけを直したもの（`compose` → `Construct` など）が大半。ステータスバーの支払いの文は §3.6 で作り直した（`Locks: …`・`keys …`・`Need: …` → `Pay the locks: …`・`Pay the keys: …`・`All locks are paid (…)`・`All keys are paid`）。
 - 目標カードの英語名は `ui/texts.js` と `php/Material/TranslatableNames.php`・`php/Flow/Notification.php` の両方で変えた（Omni-Move Key Goal ほか）。
 
@@ -26,19 +26,19 @@
 - `Recall ${card}: cards to discard: ${count}`
 - `Cards to discard: ${count}`
 - `${you} may swap a card in your hand with the Memory card of a room without a personality (same level)`
-- `${you} have no card you can Construct`
-- `${you} must choose a card to Construct`
-- `Instead of Constructing, swap a constructed card with a Memory card in your hand`
+- `${you} have no card you can construct`
+- `${you} must choose a card to construct`
+- `Instead of constructing, swap a constructed card with a Memory card in your hand`
 - `Construct ${card}: energy ${paid} / ${need}`
 - `Construct ${card}: no energy needed`
 - `Extra payment: put up to ${max} more cards from your hand under the constructed card (1 point each)`
 - `Claim Goal: ${name} (+${points})`
 - `${you} must choose an Initial Ego card`
 - `${you} must place your personality in a corner room`
-- `${you} may Construct or Psychoanalyze`
-- `You already Constructed in the Construction phase`
+- `${you} may construct or psychoanalyze`
+- `You already constructed in the Construction phase`
 - `You have no Construction token`
-- `There is no card you can Construct`
+- `There is no card you can construct`
 - `Construction token (${count})`
 - `Psychoanalysis token (${count})`
 - `Use a Construction token`
@@ -48,7 +48,13 @@
 - `Pay the keys: ${keys}`
 - `All locks are paid (${total})`
 - `Pay the locks: ${paid} of ${total} paid. Still needed: ${keys}`
+- `This step could not be displayed`
+- `Reload the screen`
 - `Face-down Memory card`
+- `When you psychoanalyze a Mind Track card {spirit} that has no Psychic Light {light} on it, gain 1 Psychic Light {light}`
+- `When you psychoanalyze, the 1st/2nd/3rd/4th/5th use of Psychic Light {light} costs only 1/1/2/2/3 {light}`
+- `When you psychoanalyze, treat all Wisdom keys {wisdom} as Wild keys {wild}`
+- `When you psychoanalyze, reduce the Psychoanalysis cost by 1`
 - `Omni-Move Key Goal`
 - `Level 2 Constructed Goal`
 - `Single-Engine Goal`
@@ -69,7 +75,7 @@
 - `A card with the same name is already constructed`
 - `That card cannot be constructed now (not in hand, same name already constructed, or wrong level)`
 - `The Psychic Light uses must be a count`
-- `There is no card you can Construct, so the token cannot be used`
+- `There is no card you can construct, so the token cannot be used`
 - `You cannot pay for a Psychoanalysis, so the token cannot be used`
 - `You need to discard at least two cards worth to gain Psychic Light`
 - `${player_name} chooses an Initial Ego card`
@@ -79,7 +85,7 @@
 - `a Construction instead of the floor action`
 - `${player_name} draws Memory cards (${count})`
 - `${player_name} takes Memory cards (${count}) from the open cards`
-- `${player_name} Constructs ${card_name}`
+- `${player_name} constructs ${card_name}`
 - `${player_name} obtains the Enhanced Ego ${ego_name}`
 - `${player_name} exchanges Memory cards (${count})`
 - `${player_name} reduces Construction energy`
@@ -97,10 +103,10 @@
 - `${player_name} swaps the Memory cards of ${room_a} and ${room_b}`
 - `${actplayer} must perform a Psychoanalysis`
 - `${you} must perform a Psychoanalysis`
-- `${actplayer} must Construct a Memory card`
-- `${you} must Construct a Memory card`
-- `${actplayer} may Construct, Psychoanalyze, or end the Construction phase`
-- `${you} may Construct, Psychoanalyze, or end the Construction phase`
+- `${actplayer} must construct a Memory card`
+- `${you} must construct a Memory card`
+- `${actplayer} may construct, psychoanalyze, or end the Construction phase`
+- `${you} may construct, psychoanalyze, or end the Construction phase`
 - `The route must follow the Cloister clockwise`
 - `You do not have enough Psychic Light or Omni-Move Keys`
 - `${actplayer} must choose an Initial Ego card`
@@ -157,6 +163,10 @@
 - `Locks: ${paid} / ${total}`
 - `Need: ${keys}`
 - `Face-down memory card`
+- `When you Psychoanalyze a Mind Track card {spirit} that has no Psychic Light {light} on it, gain 1 Psychic Light {light}`
+- `When you Psychoanalyze, the 1st/2nd/3rd/4th/5th use of Psychic Light {light} costs only 1/1/2/2/3 {light}`
+- `When you Psychoanalyze, treat all Wisdom keys {wisdom} as Wild keys {wild}`
+- `When you Psychoanalyze, reduce the Psychoanalysis cost by 1`
 - `Wild Move Key Goal`
 - `Level 2 Composed Goal`
 - `Single Engine Goal`
