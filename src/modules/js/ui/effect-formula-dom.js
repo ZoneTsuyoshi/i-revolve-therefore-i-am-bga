@@ -5,14 +5,13 @@
  * 画像の部品（原稿から切り出して UI スプライトに入れたもの）が読めないときは、空けておく（キーの名前は出さない。014 エッジケース）。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
-import { hasUiSprite, paintUiSprite } from '../cards/card-face.js';
+import { hasUiSprite, paintUiSprite } from '../cards/ui-sprite.js';
 import { buildSvgIcon, EFFECT_ICONS, OVERLAYS } from './effect-icons.js';
 import { ICON_SPEC, parseFormula } from './effect-formula.js';
 
 /**
  * @typedef {object} FormulaContext
- * @property {import('../cards/card-face.js').ImgUrl} imgUrl 画像ファイル名 → URL（BGA では `bga.images.getImgUrl`）
- * @property {(spriteKey: string) => HTMLElement | undefined} [placeholder] 部品の代用（プレビューが、UI スプライトにまだ無い・差し替え前の原稿の絵に、試作の画像を当てる。渡して要素が返れば UI スプライトより優先する。本番では渡さない）
+ * @property {import('../cards/ui-sprite.js').ImgUrl} imgUrl 画像ファイル名 → URL（BGA では `bga.images.getImgUrl`）
  */
 
 /**
@@ -30,11 +29,7 @@ function createRasterIcon(spec, ctx) {
     }
     const inner = document.createElement('span');
     inner.className = 'ir-fx-img';
-    const stand = ctx.placeholder?.(spec.sprite);
-    if (stand !== undefined) {
-        inner.style.aspectRatio = String(spec.aspect);
-        inner.append(stand);
-    } else if (hasUiSprite(spec.sprite)) {
+    if (hasUiSprite(spec.sprite)) {
         paintUiSprite(inner, spec.sprite, ctx.imgUrl);
     } else {
         inner.style.aspectRatio = String(spec.aspect);

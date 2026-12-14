@@ -177,6 +177,8 @@ export const EFFECT_ICONS = {
         ],
     },
     // ---- 数え方・条件 ----
+    // 「ALT」の語と矢印（床の ALT。ふつうの床アクションの代わりに、という意味）。矢印は原稿の icon_alt と同じ向き・形（軸 + 二重の矢じり風）
+    alt: { w: 60, nodes: [text(30, 19, 'ALT', 20), path('M3 37H50', { stroke: INK, 'stroke-width': 4.5, 'stroke-linecap': 'round' }), arrowhead(59, 37, 0, 8)] },
     first: { w: 48, nodes: [['circle', { cx: 24, cy: 24, r: 21, fill: '#fff', ...LINE }], text(24, 31, '1st', 19)] },
     tier_up: {
         w: 58,

@@ -44,22 +44,22 @@ test('keyKind / isLandscapeKey: スプライトのキーの種類', () => {
   assert.equal(isLandscapeKey('O001'), true);
 });
 
-test('想い出カード: 見出しは「No.N 英語名」、数値の行、効果の種類と効果文、想起効果', () => {
+test('想い出カード: 名前・数値は面に出るので外す。鍵・錠前の行、効果の種類と効果文、想起効果', () => {
   const plain = describeCard('M001', ctx());
-  assert.equal(plain?.title, 'No.1 Abandoned Idea');
-  assert.equal(plain?.subtitle, 'Level 1');
-  assert.deepEqual(plain?.stats, ['Energy: {energy} 2', 'Score: {score} 1', 'Keys: {wisdom}', 'Lock: {lock_wisdom}']);
-  assert.deepEqual(plain?.sections, [{ label: 'Recall', text: 'Draw 1 Memory card from the deck {draw}' }]);
+  // 名前・レベル・エネルギー・スコアは面に出るので外す（012 §12）
+  assert.equal(plain?.title, '');
+  assert.equal(plain?.subtitle, undefined);
+  assert.deepEqual(plain?.stats, ['Keys: {wisdom}', 'Lock: {lock_wisdom}']);
+  assert.deepEqual(plain?.sections, [{ label: 'Recall', text: 'Draw 1 Memory card from the deck {draw}', tone: 'recall' }]);
   assert.equal(plain?.landscape, false);
 
   const effect = describeCard('M062', ctx());
-  assert.equal(effect?.title, 'No.62 Self-Contradiction');
+  assert.equal(effect?.title, '');
   assert.equal(effect?.sections[0].label, 'Activated');
   assert.match(effect?.sections[0].text ?? '', /recall effect twice/);
   assert.equal(effect?.sections[1].label, 'Recall');
 
   const lv2 = describeCard('M098', ctx());
-  assert.equal(lv2?.subtitle, 'Level 2');
   assert.ok(lv2?.stats.includes('Keys: {emotion}{emotion}'));
   assert.ok(lv2?.stats.includes('Lock: {lock_emotion}{lock_emotion}'));
   assert.equal(lv2?.sections[0].label, 'Held');
@@ -67,7 +67,7 @@ test('想い出カード: 見出しは「No.N 英語名」、数値の行、効�
 
 test('想い出カード: カタログが無くても名前と効果文は出る（落ちない）', () => {
   const bare = describeCard('M062', { texts, catalog: indexCatalog(undefined) });
-  assert.equal(bare?.title, 'No.62 Self-Contradiction');
+  assert.equal(bare?.title, '');
   assert.deepEqual(bare?.stats, []);
   assert.equal(bare?.sections.length, 1);
   assert.equal(bare?.sections[0].label, undefined);
@@ -87,14 +87,12 @@ test('裏向きの想い出カード: 錠前（レベル 2 は 2 つ）と移動
 
 test('床カード: 部屋名、レベル、周遊ボーナス、床アクション、同じ部屋の裏向きカードの錠前', () => {
   const corner = describeCard('F01', ctx({ roomLock: 'Rev2B' }));
-  assert.equal(corner?.title, 'DEMETER');
-  assert.equal(corner?.subtitle, 'Level 2 room');
+  assert.equal(corner?.title, '');
   assert.deepEqual(corner?.stats, ['Tour bonus: {token_analysis} Psychoanalysis token']);
   assert.deepEqual(corner?.sections[0], { label: 'Floor action', text: 'Draw 3 Memory cards {draw}' });
   assert.equal(corner?.sections[1].label, 'Face-down Memory card');
   assert.match(corner?.sections[1].text ?? '', /Move cost: 2 × Wisdom key/);
   const plain = describeCard('F02', ctx());
-  assert.equal(plain?.subtitle, 'Level 1 room');
   assert.deepEqual(plain?.stats, []);
   assert.equal(plain?.sections.length, 1);
   assert.equal(plain?.landscape, true);
@@ -102,7 +100,7 @@ test('床カード: 部屋名、レベル、周遊ボーナス、床アクショ
 
 test('精神カード: 階層、コスト、心光の有無、ボーナス', () => {
   const tier2 = describeCard('R2', ctx({ spiritHasLight: () => true }));
-  assert.equal(tier2?.title, 'Tier 2');
+  assert.equal(tier2?.title, '');
   assert.deepEqual(tier2?.stats, ['Cost: {lock_wisdom}{lock_emotion}{lock_will}', 'Psychic Light: {light}']);
   assert.equal(tier2?.sections[0].label, 'Bonus');
   const taken = describeCard('R2', ctx({ spiritHasLight: () => false }));
@@ -114,7 +112,7 @@ test('精神カード: 階層、コスト、心光の有無、ボーナス', () 
 
 test('自我カード: 初期自我は種類なし、強化自我は種類つき', () => {
   const initial = describeCard('I05', ctx());
-  assert.equal(initial?.title, 'Entrepreneur');
+  assert.equal(initial?.title, '');
   assert.equal(initial?.subtitle, 'Initial Ego');
   assert.equal(initial?.sections[0].label, undefined);
   const enhanced = describeCard('E03', ctx());

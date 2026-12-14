@@ -15,6 +15,7 @@ import { CommonArea } from './board/CommonArea.js';
 import { PlayerAreas } from './board/PlayerAreas.js';
 import { PlayerPanels } from './board/PlayerPanels.js';
 import { recallFromGamedatas } from './board/view-model.js';
+import { setFaceContext } from './cards/face-context.js';
 import { createCardManagers } from './cards/managers.js';
 import { CommonNotifications } from './notifications.js';
 import { PlayerNotifications } from './player-notifications.js';
@@ -89,6 +90,8 @@ export class Game {
         // 英語のカード文（`_()` は setup 以降に呼ぶ。003 §7.1）。カードの下の英語名（Card captions）にも使う
         const texts = buildCardTexts();
         this.texts = texts;
+        // カードの面の上の層（名前・数字・式。012）が引く文字とカタログ。カードを描く前に入れる
+        setFaceContext({ texts, catalog: /** @type {any} */ (gamedatas)?.catalog });
         this.cards = createCardManagers({
             BgaCards,
             BgaAnimations,
