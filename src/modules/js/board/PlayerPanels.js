@@ -195,7 +195,7 @@ export class PlayerPanels {
         const keys = KEY_KINDS.map(({ kind, sprite }) => item(`key${kind}`, keyTitle(kind), sprite));
         // 2 行まで（010 §4）。トークンと精神階層は領域・精神トラックにあるのでここには出さない
         const root = el('div', { class: 'ir-pp', data: { player: playerId } }, [
-            row(item('score', _('Construction score'), 'icon_score'), item('hand', _('Hand (cards)'), null, 'ir-hand-icon')),
+            row(item('score', _('Construction Score'), 'icon_score'), item('hand', _('Hand (cards)'), null, 'ir-hand-icon')),
             row(...keys),
             this.navButton(playerId),
         ]);

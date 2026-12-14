@@ -38,7 +38,7 @@ export class SetupEgoPickState extends ActionState {
   }
 
   draw() {
-    this.bga.statusBar.setTitle(_('${you} must choose an initial ego card'));
+    this.bga.statusBar.setTitle(_('${you} must choose an Initial Ego card'));
     this.button(_('Confirm'), () => {
       if (this.selected !== null) {
         this.send('actPickInitialEgo', { egoId: this.selected });
@@ -75,7 +75,7 @@ export class SetupMeeplePlaceState extends ActionState {
   }
 
   draw() {
-    this.bga.statusBar.setTitle(_('${you} must place your persona in a corner room'));
+    this.bga.statusBar.setTitle(_('${you} must place your personality in a corner room'));
     this.pickRooms(this.corners, (pos) => {
       this.chosen = this.chosen === pos ? null : pos;
       this.render();

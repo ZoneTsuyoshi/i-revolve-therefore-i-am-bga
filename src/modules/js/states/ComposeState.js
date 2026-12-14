@@ -115,7 +115,7 @@ export class ComposeState extends ActionState {
    */
   drawChoose(board) {
     const ids = composableIds(board);
-    this.bga.statusBar.setTitle(ids.length === 0 ? _('${you} have no card you can compose') : _('${you} must choose a card to compose'));
+    this.bga.statusBar.setTitle(ids.length === 0 ? _('${you} have no card you can Construct') : _('${you} must choose a card to Construct'));
     this.pickHand({
       ids,
       mode: 'single',
@@ -135,7 +135,7 @@ export class ComposeState extends ActionState {
         this.architectTableauId = null;
         this.architectHandId = null;
         this.render();
-      }, { color: 'secondary', tooltip: _('Instead of composing, swap a constructed card with a Memory card in your hand') });
+      }, { color: 'secondary', tooltip: _('Instead of Constructing, swap a constructed card with a Memory card in your hand') });
     }
   }
 
@@ -153,8 +153,8 @@ export class ComposeState extends ActionState {
     const unused = this.unusedText(solution);
     const rest = unused === '' ? '' : `. ${_('Unused: ${items}').replace('${items}', escapeHtml(unused))}`;
     const head = board.paysEnergy
-      ? _('Compose ${card}: energy ${paid} / ${need}').replace('${paid}', String(solution.paid)).replace('${need}', String(solution.need))
-      : _('Compose ${card}: no energy needed');
+      ? _('Construct ${card}: energy ${paid} / ${need}').replace('${paid}', String(solution.paid)).replace('${need}', String(solution.need))
+      : _('Construct ${card}: no energy needed');
     setTitleHtml(this.bga, head + rest, { card: this.nameHtml(cardId) });
     playerAreas?.markHandSubject(cardId === null ? [] : [cardId]);
 
@@ -206,7 +206,7 @@ export class ComposeState extends ActionState {
         this.render();
       }, {
         color: 'secondary',
-        tooltip: _('Extra payment: put up to ${max} more cards from your hand under the composed card (1 point each)').replace('${max}', String(board.extraMax)),
+        tooltip: _('Extra payment: put up to ${max} more cards from your hand under the constructed card (1 point each)').replace('${max}', String(board.extraMax)),
       });
     }
     this.button(_('Change card'), () => {

@@ -124,13 +124,13 @@ class Move extends GameState
     private function irMessage(string $reason): string
     {
         return match ($reason) {
-            MoveViolation::INVALID_ROUTE => clienttranslate('The route must follow the corridor clockwise'),
+            MoveViolation::INVALID_ROUTE => clienttranslate('The route must follow the Cloister clockwise'),
             MoveViolation::MUST_MOVE => clienttranslate('You must move at least one room'),
             MoveViolation::LOCK_COUNT => clienttranslate('Each room must be paid for with exactly as many keys as it has locks'),
             MoveViolation::KEY_MISMATCH => clienttranslate('That key does not fit the lock'),
             MoveViolation::BAD_CARD => clienttranslate('You cannot use that card for payment'),
             MoveViolation::SPLIT_CARD => clienttranslate('A card with several keys can only pay for consecutive rooms'),
-            MoveViolation::NOT_ENOUGH_RESOURCES => clienttranslate('You do not have enough inner light or wild move keys'),
+            MoveViolation::NOT_ENOUGH_RESOURCES => clienttranslate('You do not have enough Psychic Light or Omni-Move Keys'),
             default => clienttranslate('Invalid move'),
         };
     }

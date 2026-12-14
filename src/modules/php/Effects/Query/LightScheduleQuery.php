@@ -65,7 +65,7 @@ final class LightScheduleQuery
     {
         $expected = $this->totalLights($player, $context, $uses);
         if ($lightsPaid !== $expected) {
-            throw new EffectViolation(clienttranslate('The inner light payment does not match the number of uses'));
+            throw new EffectViolation(clienttranslate('The Psychic Light payment does not match the number of uses'));
         }
     }
 }

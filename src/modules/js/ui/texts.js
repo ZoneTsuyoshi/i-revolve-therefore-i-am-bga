@@ -335,17 +335,17 @@ export function buildCardTexts() {
 
             // ---- 目標カード 7 枚（O001〜O007。002 §10）。得点表は catalog の scoreTable から組む ----
             O001: {
-                name: _('Wild Move Key Goal'),
+                name: _('Omni-Move Key Goal'),
                 condition: _('Enter 6 or more rooms in a single turn'),
                 x: _('Number of Omni-Move Key tokens {wildkey}'),
             },
             O002: {
-                name: _('Level 2 Composed Goal'),
+                name: _('Level 2 Constructed Goal'),
                 condition: _('Have constructed 2 or more level 2 Memory cards'),
                 x: _('Number of level 2 Memory cards you have constructed'),
             },
             O003: {
-                name: _('Single Engine Goal'),
+                name: _('Single-Engine Goal'),
                 condition: _('The most common key type among your constructed cards appears 4 or more times (the highest of Will {will}, Wisdom {wisdom}, and Emotion {emotion} is 4 or more)'),
                 x: _('Number of keys of the most common type among your constructed cards'),
             },
@@ -355,17 +355,17 @@ export function buildCardTexts() {
                 x: _('Number of cards in your hand'),
             },
             O005: {
-                name: _('Light Goal'),
+                name: _('Psychic Light Goal'),
                 condition: _('Gain 4 or more Psychic Light {light} in a single turn'),
                 x: _('Number of Psychic Light {light} you hold'),
             },
             O006: {
-                name: _('Analysis Floor Goal'),
+                name: _('Psychoanalysis Floor Goal'),
                 condition: _('Perform Psychoanalysis 2 or more times in a single turn'),
                 x: _('Your Mind Track tier'),
             },
             O007: {
-                name: _('Multi Engine Goal'),
+                name: _('Multi-Engine Goal'),
                 condition: _('Your constructed cards include all of Wisdom {wisdom}, Will {will}, Emotion {emotion}, and Wild {wild} keys'),
                 x: _('Number of sets of Wisdom {wisdom}, Will {will}, and Emotion {emotion} keys'),
             },

@@ -6,10 +6,12 @@
  */
 import { SelectionController, clearRooms, paintRooms } from '../cards/selection.js';
 import { int } from '../ui/dom.js';
+import { addButton } from '../ui/buttons.js';
 import { Tips } from '../ui/Tips.js';
 import { sortButtons } from './action-bar-model.js';
 import { toIds } from './choice-model.js';
 import { FreeActionsUi } from './FreeActionsUi.js';
+import { runGuarded, showRenderError } from './render-guard.js';
 
 /**
  * 状態クラスが盤面に触るための参照（Game.js が setup のあとで渡す）。
@@ -118,8 +120,19 @@ export class ActionState {
   draw() {
   }
 
-  /** 今の計画に合わせて、画面を作り直す */
+  /**
+   * 今の計画に合わせて、画面を作り直す。本体の `renderAll` は例外から保護される（013 §3.10）。派生クラスは `render` を上書きしない（`draw` を上書きする）。
+   */
   render() {
+    runGuarded(() => this.renderAll(), () => this.recoverFromRenderError());
+  }
+
+  /** 描画の途中の例外のあと: 状態を保ったまま理由と [Reload the screen] を出す（本体は描き直さない） */
+  recoverFromRenderError() {
+    showRenderError(this.bga, () => this.clearUi(), () => this.onEnteringState(this.args, this.active), addButton);
+  }
+
+  renderAll() {
     if (!this.active) {
       return;
     }
@@ -152,7 +165,7 @@ export class ActionState {
    */
   button(label, onClick, params = {}) {
     if (this.queue === null) {
-      this.bga.statusBar.addActionButton(label, onClick, params);
+      addButton(this.bga, label, onClick, params);
     } else {
       this.queue.push({ label, onClick, params });
     }
@@ -163,7 +176,7 @@ export class ActionState {
     const queue = this.queue ?? [];
     this.queue = null;
     for (const { label, onClick, params } of sortButtons(queue)) {
-      this.bga.statusBar.addActionButton(label, onClick, params);
+      addButton(this.bga, label, onClick, params);
     }
   }
 

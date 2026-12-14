@@ -40,8 +40,8 @@ class Analysis extends GameState
             $game,
             id: StateId::ANALYSIS,
             type: StateType::ACTIVE_PLAYER,
-            description: clienttranslate('${actplayer} must perform an analysis'),
-            descriptionMyTurn: clienttranslate('${you} must perform an analysis'),
+            description: clienttranslate('${actplayer} must perform a Psychoanalysis'),
+            descriptionMyTurn: clienttranslate('${you} must perform a Psychoanalysis'),
             transitions: [
                 Transition::DONE => StateId::EFFECT_RESOLVE,
                 Transition::GAME_END => StateId::GAME_END,

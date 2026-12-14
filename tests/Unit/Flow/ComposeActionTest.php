@@ -155,7 +155,7 @@ final class ComposeActionTest extends TestCase
         $this->assertRejected($target, ['discard' => 'x'], 'list');
         $this->assertRejected($target, ['light' => -1], 'count');
         $this->assertRejected($target, ['extra' => [$a]], 'extra cards');
-        $this->assertRejected($other, [], 'cannot be composed');
+        $this->assertRejected($other, [], 'cannot be constructed');
     }
 
     /** 001 §9-2 b / UT-17: 心光の行使。X 回目は X 個で 1 エネルギー分（1・3 個で 1・2 エネルギー）。 */
@@ -165,7 +165,7 @@ final class ComposeActionTest extends TestCase
         $this->fx->tokens(self::P, light: 2);
         $this->begin();
 
-        $this->assertRejected($target, ['light' => 2], 'Not enough inner light'); // 2 エネルギー分 = 1 + 2 = 3 個
+        $this->assertRejected($target, ['light' => 2], 'Not enough Psychic Light'); // 2 エネルギー分 = 1 + 2 = 3 個
 
         $this->fx->tokens(self::P, light: 3);
         $notices = $this->compose($target, ['light' => 2]);
@@ -342,7 +342,7 @@ final class ComposeActionTest extends TestCase
         $this->begin();
 
         self::assertSame([$other], $this->fx->kit->composePlanner->candidates(self::P, \Bga\Games\IRevolveThereforeIAm\Material\ComposeContext::PHASE));
-        $this->assertRejected($duplicate, [], 'cannot be composed');
+        $this->assertRejected($duplicate, [], 'cannot be constructed');
     }
 
     /** UT-31 / CD-12: 自己構成フェイズの自己構成は 1 回だけ（Q-02）。 */
@@ -395,7 +395,7 @@ final class ComposeActionTest extends TestCase
             $this->fx->kit->construct->useComposeToken(self::P);
             self::fail('no token');
         } catch (EffectViolation $e) {
-            self::assertStringContainsString('no compose token', $e->getMessage());
+            self::assertStringContainsString('no Construction token', $e->getMessage());
         }
         $this->fx->players->setToken(self::P, 'player_compose_tok', 1);
         try {

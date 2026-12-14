@@ -95,7 +95,7 @@ final class AnalysisAction
     {
         $pending = $this->frames->current(Op::ANALYZE, $player);
         if ($pending->context === 'TOKEN' && $this->players->analysisTokens($player) < 1) {
-            throw new EffectViolation(clienttranslate('You have no analysis token'));
+            throw new EffectViolation(clienttranslate('You have no Psychoanalysis token'));
         }
         $plan = $this->planner->plan($player, $pending->discount, $destination, $payment);
         $name = ($this->nameOf)($player);

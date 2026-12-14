@@ -71,7 +71,7 @@ final class FreeActionService
         }
         $light = intdiv($this->weight($cardIds), 2);
         if ($light < 1) {
-            throw new EffectViolation(clienttranslate('You need to discard at least two cards worth to gain inner light'));
+            throw new EffectViolation(clienttranslate('You need to discard at least two cards worth to gain Psychic Light'));
         }
         $name = ($this->nameOf)($player);
         foreach ($cardIds as $id) {

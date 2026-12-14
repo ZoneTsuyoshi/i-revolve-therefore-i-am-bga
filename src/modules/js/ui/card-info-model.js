@@ -334,7 +334,7 @@ function describeBack(key) {
         return null;
     }
     return {
-        title: _('Face-down memory card'),
+        title: _('Face-down Memory card'),
         subtitle: fmt(_('Level ${level}'), { level: lock.level }),
         stats: [`${_('Lock')}: ${lock.icons}`],
         sections: [{ text: lockCostText(lock) }],
@@ -366,7 +366,7 @@ function describeFloor(key, ctx) {
     }
     const lock = ctx.roomLock === null || ctx.roomLock === undefined ? null : describeLock(ctx.roomLock);
     if (lock !== null) {
-        sections.push({ label: _('Face-down memory card'), text: `${lock.icons} ${lockCostText(lock)}`.trim() });
+        sections.push({ label: _('Face-down Memory card'), text: `${lock.icons} ${lockCostText(lock)}`.trim() });
     }
     return {
         title: text.name,

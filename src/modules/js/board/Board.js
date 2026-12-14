@@ -112,7 +112,7 @@ export function buildBoard(host, { players = {}, playerOrder = [], me = null } =
     });
 
     const openSlots = Array.from({ length: OPEN_SLOTS }, (_unused, i) => slot('ir-slot-m ir-open-slot', { slot: i }));
-    const open = el('div', { id: 'ir-open', class: 'ir-open', attrs: { 'aria-label': _('Open memory cards') } }, openSlots);
+    const open = el('div', { id: 'ir-open', class: 'ir-open', attrs: { 'aria-label': _('Open cards') } }, openSlots);
 
     /** @type {Record<string, HTMLElement>} */
     const pileSlots = {};
@@ -126,12 +126,12 @@ export function buildBoard(host, { players = {}, playerOrder = [], me = null } =
     const center = el('div', { id: 'ir-cloister-center', class: 'ir-cloister-center' });
     const cloister = el('div', { id: 'ir-cloister', class: 'ir-cloister' }, [...rooms.values(), center]);
 
-    const spiritTrack = el('div', { id: 'ir-spirit-track', class: 'ir-spirit-track', attrs: { 'aria-label': _('Spirit track') } },
+    const spiritTrack = el('div', { id: 'ir-spirit-track', class: 'ir-spirit-track', attrs: { 'aria-label': _('Mind Track') } },
         Object.entries(SPIRIT_SLOTS).sort((a, b) => Number(b[0]) - Number(a[0])).map(([tier, count]) =>
             el('div', { class: 'ir-spirit-tier', data: { tier } },
                 Array.from({ length: count }, (_unused, i) => slot('ir-slot-l ir-spirit-slot', { tier, slot: i })))));
     const enhPile = slot('ir-slot-l ir-enh-pile', {}, 'ir-enh-pile');
-    const goals = el('div', { id: 'ir-goals', class: 'ir-goals ir-stock-l', attrs: { 'aria-label': _('Objective cards') } });
+    const goals = el('div', { id: 'ir-goals', class: 'ir-goals ir-stock-l', attrs: { 'aria-label': _('Goal cards') } });
     const common = el('div', { id: 'ir-common', class: 'ir-common' }, [
         el('div', { class: 'ir-common-spirit' }, [spiritTrack, enhPile]),
         goals,
@@ -181,7 +181,7 @@ function buildPlayerArea(playerId, player, mine) {
     const enhEgo = slot('ir-slot-l ir-enh-ego');
     enhEgo.hidden = true;
     const tokens = el('div', { class: 'ir-tokens', attrs: { role: 'group', 'aria-label': _('Tokens') } });
-    const ownedGoals = el('div', { class: 'ir-owned-goals ir-stock-l', attrs: { 'aria-label': _('Claimed objective cards') } });
+    const ownedGoals = el('div', { class: 'ir-owned-goals ir-stock-l', attrs: { 'aria-label': _('Claimed Goal cards') } });
     ownedGoals.hidden = true;
     const hand = mine ? el('div', { class: 'ir-hand ir-stock-mp', attrs: { 'aria-label': _('Your hand') } }) : null;
     const handInfo = mine ? el('span', { class: 'ir-hand-info' }) : null;
@@ -192,11 +192,11 @@ function buildPlayerArea(playerId, player, mine) {
         handWarn.hidden = true;
     }
     const handActions = mine ? el('div', { class: 'ir-rail-actions' }) : null;
-    const under = mine ? el('div', { class: 'ir-under ir-stock-mp', attrs: { 'aria-label': _('Cards under a composed card') } }) : null;
-    const composed = el('div', { class: 'ir-composed ir-stock-mp', attrs: { 'aria-label': _('Composed cards') } });
+    const under = mine ? el('div', { class: 'ir-under ir-stock-mp', attrs: { 'aria-label': _('Cards under a constructed card') } }) : null;
+    const composed = el('div', { class: 'ir-composed ir-stock-mp', attrs: { 'aria-label': _('Constructed cards') } });
     const meeple = el('span', { class: 'ir-player-meeple', attrs: { 'aria-hidden': 'true' } });
     const name = el('span', { class: 'ir-player-name' }, [player.name ?? '']);
-    const score = el('span', { class: 'ir-player-score', attrs: { ...tipAttrs(_('Construction score')), 'aria-label': _('Construction score') } }, ['0 / 20']);
+    const score = el('span', { class: 'ir-player-score', attrs: { ...tipAttrs(_('Construction Score')), 'aria-label': _('Construction Score') } }, ['0 / 20']);
     // レールの上端の線に載るラベル（文字そのものが名前。title は付けない）。手札は警告が横に並ぶ
     const handTitle = el('div', { class: 'ir-rail-title' }, [el('span', { class: 'ir-rail-label' }, [_('Hand')]), ...(handWarn === null ? [] : [handWarn])]);
     const composedTitle = el('div', { class: 'ir-rail-title' }, [el('span', { class: 'ir-rail-label' }, [_('Constructed')])]);

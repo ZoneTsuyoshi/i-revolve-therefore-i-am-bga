@@ -30,8 +30,8 @@ class SetupMeeplePlace extends GameState
             $game,
             id: StateId::SETUP_MEEPLE_PLACE,
             type: StateType::ACTIVE_PLAYER,
-            description: clienttranslate('${actplayer} must place their persona in a corner room'),
-            descriptionMyTurn: clienttranslate('${you} must place your persona in a corner room'),
+            description: clienttranslate('${actplayer} must place their personality in a corner room'),
+            descriptionMyTurn: clienttranslate('${you} must place your personality in a corner room'),
             transitions: [
                 Transition::PLACED => StateId::SETUP_MEEPLE_NEXT,
             ],
@@ -54,7 +54,7 @@ class SetupMeeplePlace extends GameState
         $seats = $this->game->irSeatOrder();
         $placement = $this->game->irPersonaPlacement();
         if (!in_array($pos, $placement->freeCorners($seats), true)) {
-            throw new UserException(clienttranslate('You cannot place your persona there'));
+            throw new UserException(clienttranslate('You cannot place your personality there'));
         }
         $roomName = $placement->place($seats, $activePlayerId, $pos);
         $this->game->irSend(Notification::personaPlaced(

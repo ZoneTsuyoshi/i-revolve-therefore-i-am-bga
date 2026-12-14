@@ -85,7 +85,7 @@ final class ObjectiveFlowTest extends TestCase
 
         self::assertSame(['objectiveClaimed'], self::types($notices));
         self::assertSame(
-            ['player_id' => self::P, 'player_name' => 'P11', 'obj_id' => 1, 'objective_name' => 'Wild Move Key Goal', 'points' => 2, 'i18n' => ['objective_name']],
+            ['player_id' => self::P, 'player_name' => 'P11', 'obj_id' => 1, 'objective_name' => 'Omni-Move Key Goal', 'points' => 2, 'i18n' => ['objective_name']],
             $notices[0]->args,
         );
         self::assertSame(self::P, $this->ownerOf(1));

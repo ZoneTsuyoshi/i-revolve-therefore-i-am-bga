@@ -35,8 +35,8 @@ class Compose extends GameState
             $game,
             id: StateId::COMPOSE,
             type: StateType::ACTIVE_PLAYER,
-            description: clienttranslate('${actplayer} must compose a memory card'),
-            descriptionMyTurn: clienttranslate('${you} must compose a memory card'),
+            description: clienttranslate('${actplayer} must Construct a Memory card'),
+            descriptionMyTurn: clienttranslate('${you} must Construct a Memory card'),
             transitions: [
                 Transition::DONE => StateId::EFFECT_RESOLVE,
                 Transition::GAME_END => StateId::GAME_END,

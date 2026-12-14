@@ -5,6 +5,7 @@
  */
 import { claimableObjectives, canUseFreeActions, discardLightGain, toIds } from './choice-model.js';
 import { claimView } from './action-bar-model.js';
+import { addButton } from '../ui/buttons.js';
 import { setTip } from '../ui/dom.js';
 
 /**
@@ -49,7 +50,7 @@ export class FreeActionsUi {
 
   /**
    * ターンプレイヤーだけに、フリーアクションを足す（010 §2.4）。手札を捨てて心光を得るのは手札のレールの右端の BGA 標準のボタン（`destination`。011 §8）、
-   * 目標の獲得は共通の場の獲得できる目標カードを押して選び、青の「Claim goal」で確定する（獲得できる目標がなければ何も出さない）。
+   * 目標の獲得は共通の場の獲得できる目標カードを押して選び、青の「Claim Goal」で確定する（獲得できる目標がなければ何も出さない）。
    */
   add() {
     const host = this.host;
@@ -60,12 +61,14 @@ export class FreeActionsUi {
     const destination = host.getDeps().playerAreas?.handActionsElement();
     if (destination !== null && destination !== undefined) {
       // 色は secondary（白）。title・tooltip は付けない（説明は U-18 の data-ir-tip。検査 4 に掛けない）
-      this.discardButton = host.bga.statusBar.addActionButton(_('Discard 2 for Psychic Light'), () => {
+      this.discardButton = /** @type {HTMLElement | null} */ (addButton(host.bga, _('Discard 2 for Psychic Light'), () => {
         this.discardMode = true;
         this.discardSelected = [];
         host.render();
-      }, { color: 'secondary', destination });
-      setTip(this.discardButton, _('Discard Memory cards from your hand. Every 2 cards\' worth gives 1 Psychic Light (a level 2 card counts as 2)'));
+      }, { color: 'secondary', destination }));
+      if (this.discardButton !== null) {
+        setTip(this.discardButton, _('Discard Memory cards from your hand. Every 2 cards\' worth gives 1 Psychic Light (a level 2 card counts as 2)'));
+      }
     }
     this.setClaimListener(true);
     this.addClaimUi();
@@ -82,7 +85,7 @@ export class FreeActionsUi {
     }
   }
 
-  /** 獲得できる目標カードを「選べる」で光らせ、選んだものの「Claim goal」ボタンを出す */
+  /** 獲得できる目標カードを「選べる」で光らせ、選んだものの「Claim Goal」ボタンを出す */
   addClaimUi() {
     const { common, texts, playerAreas } = this.host.getDeps();
     const view = claimView(claimableObjectives(common?.objectiveStatus ?? new Map()), this.claimSelected);
@@ -104,7 +107,7 @@ export class FreeActionsUi {
     const goal = view.selected;
     if (goal !== null) {
       const name = texts?.cards[goal.key]?.name ?? goal.key;
-      const label = _('Claim goal: ${name} (+${points})').replace('${name}', name).replace('${points}', String(goal.points));
+      const label = _('Claim Goal: ${name} (+${points})').replace('${name}', name).replace('${points}', String(goal.points));
       this.host.button(label, () => {
         this.host.send('actClaimObjective', { objectiveId: goal.id });
       });

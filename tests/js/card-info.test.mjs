@@ -77,7 +77,7 @@ test('想い出カード: カタログが無くても名前と効果文は出る
 
 test('裏向きの想い出カード: 錠前（レベル 2 は 2 つ）と移動コスト', () => {
   const back = describeCard('Rev2F', ctx());
-  assert.equal(back?.title, 'Face-down memory card');
+  assert.equal(back?.title, 'Face-down Memory card');
   assert.equal(back?.subtitle, 'Level 2');
   assert.deepEqual(back?.stats, ['Lock: {lock_will}{lock_will}']);
   assert.deepEqual(back?.sections, [{ text: 'Move cost: 2 × Will key' }]);
@@ -91,7 +91,7 @@ test('床カード: 部屋名、レベル、周遊ボーナス、床アクショ
   assert.equal(corner?.subtitle, 'Level 2 room');
   assert.deepEqual(corner?.stats, ['Tour bonus: {token_analysis} Psychoanalysis token']);
   assert.deepEqual(corner?.sections[0], { label: 'Floor action', text: 'Draw 3 Memory cards {draw}' });
-  assert.equal(corner?.sections[1].label, 'Face-down memory card');
+  assert.equal(corner?.sections[1].label, 'Face-down Memory card');
   assert.match(corner?.sections[1].text ?? '', /Move cost: 2 × Wisdom key/);
   const plain = describeCard('F02', ctx());
   assert.equal(plain?.subtitle, 'Level 1 room');
@@ -147,7 +147,7 @@ test('captionOf: 想い出は「No.N 英語名」、他は名前。裏面・不�
   assert.equal(captionOf('F07', texts), 'HESTIA');
   assert.equal(captionOf('I01', texts), 'Maestro');
   assert.equal(captionOf('R3A', texts), 'Tier 3');
-  assert.equal(captionOf('O002', texts), 'Level 2 Composed Goal');
+  assert.equal(captionOf('O002', texts), 'Level 2 Constructed Goal');
   assert.equal(captionOf('Rev1B', texts), undefined);
   assert.equal(captionOf('', texts), undefined);
 });

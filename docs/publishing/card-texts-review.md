@@ -319,13 +319,13 @@
 | E03 | 照れ屋な | Shy |
 | E04 | 気まぐれな | Capricious |
 | E05 | 真面目な | Earnest |
-| O001 | 万能移動鍵の目標 | Wild Move Key Goal |
-| O002 | Lv2自己構成の目標 | Level 2 Composed Goal |
-| O003 | 同一エンジンの目標 | Single Engine Goal |
+| O001 | 万能移動鍵の目標 | Omni-Move Key Goal |
+| O002 | Lv2自己構成の目標 | Level 2 Constructed Goal |
+| O003 | 同一エンジンの目標 | Single-Engine Goal |
 | O004 | 手札の目標 | Hand Goal |
-| O005 | 心光の目標 | Light Goal |
-| O006 | 精神分析階層の目標 | Analysis Floor Goal |
-| O007 | 多種エンジンの目標 | Multi Engine Goal |
+| O005 | 心光の目標 | Psychic Light Goal |
+| O006 | 精神分析階層の目標 | Psychoanalysis Floor Goal |
+| O007 | 多種エンジンの目標 | Multi-Engine Goal |
 | R1A | 第一階層 | Tier 1 |
 | R2 | 第二階層 | Tier 2 |
 | R3A | 第三階層 | Tier 3 |

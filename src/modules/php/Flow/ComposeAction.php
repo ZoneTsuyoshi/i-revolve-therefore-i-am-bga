@@ -134,10 +134,10 @@ final class ComposeAction
         $pending = $this->frames->current(Op::COMPOSE, $player);
         $context = ComposeContext::from($pending->context);
         if ($context === ComposeContext::TOKEN && $this->players->composeTokens($player) < 1) {
-            throw new EffectViolation(clienttranslate('You have no compose token'));
+            throw new EffectViolation(clienttranslate('You have no Construction token'));
         }
         if ($context === ComposeContext::PHASE && $this->globals->turnContext()->phaseComposeUsed) {
-            throw new EffectViolation(clienttranslate('You already composed in the compose phase'));
+            throw new EffectViolation(clienttranslate('You already Constructed in the Construction phase'));
         }
         $plan = $this->planner->plan($player, $context, $pending->discount, $cardId, $payment);
         $name = ($this->nameOf)($player);
@@ -207,10 +207,10 @@ final class ComposeAction
         $pending = $this->frames->current(Op::COMPOSE, $player);
         $context = ComposeContext::from($pending->context);
         if ($context === ComposeContext::TOKEN && $this->players->composeTokens($player) < 1) {
-            throw new EffectViolation(clienttranslate('You have no compose token'));
+            throw new EffectViolation(clienttranslate('You have no Construction token'));
         }
         if ($context === ComposeContext::PHASE && $this->globals->turnContext()->phaseComposeUsed) {
-            throw new EffectViolation(clienttranslate('You already composed in the compose phase'));
+            throw new EffectViolation(clienttranslate('You already Constructed in the Construction phase'));
         }
         if (!$this->energy->architectSubstituteAllowed($player, $tableauCardId, $newCardId, $context)) {
             throw new EffectViolation(clienttranslate('That substitution is not allowed'));
@@ -218,7 +218,7 @@ final class ComposeAction
         $newType = $this->view->cardType($newCardId);
         foreach ($this->view->tableauIds($player) as $otherId) {
             if ($otherId !== $tableauCardId && $this->view->cardType($otherId) === $newType) {
-                throw new EffectViolation(clienttranslate('A card with the same name is already composed'));
+                throw new EffectViolation(clienttranslate('A card with the same name is already constructed'));
             }
         }
         $notices = [];

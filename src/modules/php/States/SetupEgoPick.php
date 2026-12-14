@@ -30,8 +30,8 @@ class SetupEgoPick extends GameState
             $game,
             id: StateId::SETUP_EGO_PICK,
             type: StateType::ACTIVE_PLAYER,
-            description: clienttranslate('${actplayer} must choose an initial ego card'),
-            descriptionMyTurn: clienttranslate('${you} must choose an initial ego card'),
+            description: clienttranslate('${actplayer} must choose an Initial Ego card'),
+            descriptionMyTurn: clienttranslate('${you} must choose an Initial Ego card'),
             transitions: [
                 Transition::PICKED => StateId::SETUP_EGO_DRAFT_NEXT,
             ],
@@ -59,7 +59,7 @@ class SetupEgoPick extends GameState
     {
         $draft = $this->game->irEgoDraft();
         if (!in_array($egoId, $draft->candidates(), true)) {
-            throw new UserException(clienttranslate('This initial ego card cannot be chosen'));
+            throw new UserException(clienttranslate('This Initial Ego card cannot be chosen'));
         }
         $packSize = $draft->pick($this->game->irSeatOrder(), $activePlayerId, $egoId);
         $this->game->irSend(Notification::initialEgoPicked(
