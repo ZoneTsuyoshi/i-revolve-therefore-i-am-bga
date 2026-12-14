@@ -9,7 +9,7 @@ import { showTokenUseButton } from './action-bar-model.js';
 import { discardExcessReady, floorOptionKey, plainText } from './choice-model.js';
 
 /**
- * 60: 自己構成フェイズの窓。自己構成（フェイズに 1 回）・自己構成トークン・精神分析トークンを任意の順に使い、「End construct phase」で終える。
+ * 60: 自己構成フェイズの窓。自己構成（フェイズに 1 回）・自己構成トークン・精神分析トークンを任意の順に使い、「End Construction phase」で終える。
  * 使えないものは無効にする（args の可否どおり。空撃ち不可）。トークンが 0 個の使用ボタンは出さず、領域のトークンを押しても使える。フリーアクションも出る。
  */
 export class ConstructState extends ActionState {
@@ -17,25 +17,25 @@ export class ConstructState extends ActionState {
     const a = obj(this.args);
     const composeTokens = int(a.composeTokens);
     const analysisTokens = int(a.analysisTokens);
-    this.bga.statusBar.setTitle(_('${you} may compose or analyze'));
+    this.bga.statusBar.setTitle(_('${you} may construct or psychoanalyze'));
     this.button(_('Construct a card'), () => this.send('actStartCompose'), {
       disabled: a.phaseComposeUsed === true,
-      tooltip: a.phaseComposeUsed === true ? _('You already composed in the compose phase') : undefined,
+      tooltip: a.phaseComposeUsed === true ? _('You already constructed in the Construction phase') : undefined,
     });
     // トークンが 0 個なら使用ボタンを出さない（010 §2.3）。1 個以上で使えないときは灰。領域のトークンを押しても同じ操作になる（§2.4）
-    const composeReason = composeTokens < 1 ? _('You have no construct token') : _('There is no card you can compose');
+    const composeReason = composeTokens < 1 ? _('You have no Construction token') : _('There is no card you can construct');
     const analysisReason = analysisTokens < 1 ? _('You have no psychoanalysis token') : _('You cannot pay for any psychoanalysis now');
     const canCompose = a.canComposeToken === true;
     const canAnalysis = a.canAnalysisToken === true;
     if (showTokenUseButton(composeTokens)) {
-      this.button(_('Use construct token (${count})').replace('${count}', String(composeTokens)), () => this.send('actUseComposeToken'), {
+      this.button(_('Construction token (${count})').replace('${count}', String(composeTokens)), () => this.send('actUseComposeToken'), {
         color: 'secondary',
         disabled: !canCompose,
         tooltip: canCompose ? undefined : composeReason,
       });
     }
     if (showTokenUseButton(analysisTokens)) {
-      this.button(_('Use psychoanalysis token (${count})').replace('${count}', String(analysisTokens)), () => this.send('actUseAnalysisToken'), {
+      this.button(_('Psychoanalysis token (${count})').replace('${count}', String(analysisTokens)), () => this.send('actUseAnalysisToken'), {
         color: 'secondary',
         disabled: !canAnalysis,
         tooltip: canAnalysis ? undefined : analysisReason,
@@ -44,14 +44,14 @@ export class ConstructState extends ActionState {
     this.getDeps().playerAreas?.pickTokens({
       compose: {
         canAdd: canCompose, count: 0, plus: false, onAdd: () => this.send('actUseComposeToken'),
-        tooltip: canCompose ? _('Use a construct token') : composeReason,
+        tooltip: canCompose ? _('Use a Construction token') : composeReason,
       },
       analysis: {
         canAdd: canAnalysis, count: 0, plus: false, onAdd: () => this.send('actUseAnalysisToken'),
         tooltip: canAnalysis ? _('Use a psychoanalysis token') : analysisReason,
       },
     });
-    this.button(_('End construct phase'), () => this.send('actEndConstruct'), { color: 'alert' });
+    this.button(_('End Construction phase'), () => this.send('actEndConstruct'), { color: 'alert' });
   }
 }
 
@@ -125,7 +125,7 @@ export class HandLimitState extends ActionState {
 
   draw() {
     const excess = this.excess();
-    this.bga.statusBar.setTitle(_('${you} must discard ${count} card(s) down to the hand limit'), { count: excess });
+    this.bga.statusBar.setTitle(_('${you} must discard down to the hand limit (cards to discard: ${count})'), { count: excess });
     this.pickHand({
       ids: this.getDeps().playerAreas?.handData.keys() ?? [],
       mode: 'multiple',

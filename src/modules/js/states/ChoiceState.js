@@ -160,14 +160,14 @@ export class ChoiceState extends ActionState {
     switch (choice.kind) {
       case KIND.PICK_FIELD_CARD: {
         const count = pickCount(choice).exact ?? 1;
-        this.title(_('Recall ${card}: ${you} must take ${count} open card(s)'), _('${you} must take ${count} open card(s)'), { count });
+        this.title(_('Recall ${card}: open cards to take: ${count}'), _('Open cards to take: ${count}'), { count });
         this.chooseField(toIds(list(data.candidates)));
         this.confirmButton(pickReady(choice, this.field), () => answer.cards(this.field));
         break;
       }
       case KIND.PICK_DISCARD: {
         const count = pickCount(choice).exact ?? 1;
-        this.title(_('Recall ${card}: ${you} must discard ${count} card(s)'), _('${you} must discard ${count} card(s) from your hand'), { count });
+        this.title(_('Recall ${card}: cards to discard: ${count}'), _('Cards to discard: ${count}'), { count });
         this.chooseHand(handIds(), 'multiple');
         this.confirmButton(pickReady(choice, this.hand), () => answer.cards(this.hand));
         break;
@@ -295,7 +295,7 @@ export class ChoiceState extends ActionState {
     const playerAreas = this.getDeps().playerAreas;
     const rooms = toIds(list(choice.data.rooms));
     const levelOf = (/** @type {number} */ id) => playerAreas?.handLevel(id) ?? 1;
-    this.bga.statusBar.setTitle(_('${you} may swap a card in your hand with the Memory card of a room without a persona (same level)'));
+    this.bga.statusBar.setTitle(_('${you} may swap a card in your hand with the Memory card of a room without a personality (same level)'));
     const room = this.rooms.length > 0 ? this.rooms[0] : null;
     const handChosen = this.hand.length > 0 ? this.hand[0] : null;
     this.chooseHand(entrepreneurHand([...(playerAreas?.handData.keys() ?? [])], levelOf, room), 'single');
@@ -311,7 +311,7 @@ export class ChoiceState extends ActionState {
    * @param {import('./choice-model.js').Choice} choice
    */
   drawSpiritBranch(choice) {
-    this.bga.statusBar.setTitle(_('${you} must choose a spirit card to advance to'));
+    this.bga.statusBar.setTitle(_('${you} must choose a Mind Track card to advance to'));
     const catalog = list(this.getDeps().catalog?.spirit).map(obj);
     const candidates = list(choice.data.candidates).map(String);
     // 精神トラックの候補のカードを押しても選べる（ボタンも残す。010 §2.4）

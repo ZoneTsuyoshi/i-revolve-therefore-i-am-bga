@@ -7,7 +7,7 @@
  * 2. 払うものをまとめて選ぶ: 自己構成済みカード・手札をクリックで選択のオン・オフ（鍵は順不同）、心光・万能移動鍵は領域のトークンを押して数量
  * 3. 選んだ資源は規則を守って各部屋の錠前に自動で割り当てられる（`solveMovePayment`）。ステータスバーに充足・不足・余りが出る
  * 4. 全部の錠前が払えたら「Confirm move」（割り当ての結果を `{rooms, payments}` にして送る）。Reset はない（010 §2.3）
- * ターンプレイヤーには、手札のレールの「Discard 2 for Psychic Light」（BGA 標準のボタン）と、獲得できる目標（青の「Claim goal」）のフリーアクションも出す（006 §6.2。FreeActionsUi.js）。
+ * ターンプレイヤーには、手札のレールの「Discard 2 for Psychic Light」（BGA 標準のボタン）と、獲得できる目標（青の「Claim Goal」）のフリーアクションも出す（006 §6.2。FreeActionsUi.js）。
  * 払える移動が無いときは「Stay」で空の経路を送る（Q-38）。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
@@ -19,8 +19,10 @@ import { FreeActionsUi } from './FreeActionsUi.js';
 import { CLASS_UNDO, clearRooms, paintRooms } from '../cards/selection.js';
 import { int } from '../ui/dom.js';
 import { iconHtmlOf, setTitleHtml } from '../ui/status-title.js';
+import { addButton } from '../ui/buttons.js';
 import { Tips } from '../ui/Tips.js';
 import { cardLabel, neededText, quantityTokenPick, statusText } from './payment-ui.js';
+import { runGuarded, showRenderError } from './render-guard.js';
 
 /**
  * @typedef {object} MoveDeps
@@ -52,6 +54,8 @@ export class MoveState {
     /** @type {import('./move-plan.js').MoveSolution | null} */
     this.solution = null;
     this.active = false;
+    /** @type {unknown} 状態に入ったときの args（回復のための再入場に使う） */
+    this.args = null;
     /** @type {Array<[HTMLElement, () => void]>} */
     this.listeners = [];
     /** @type {number | null} ターンプレイヤー（args の turnPlayer。フリーアクションを出すか決める） */
@@ -85,7 +89,7 @@ export class MoveState {
    */
   button(label, onClick, params = {}) {
     if (this.queue === null) {
-      this.bga.statusBar.addActionButton(label, onClick, params);
+      addButton(this.bga, label, onClick, params);
     } else {
       this.queue.push({ label, onClick, params });
     }
@@ -96,7 +100,7 @@ export class MoveState {
     const queue = this.queue ?? [];
     this.queue = null;
     for (const { label, onClick, params } of sortButtons(queue)) {
-      this.bga.statusBar.addActionButton(label, onClick, params);
+      addButton(this.bga, label, onClick, params);
     }
   }
 
@@ -125,6 +129,7 @@ export class MoveState {
    */
   onEnteringState(args, isCurrentPlayerActive) {
     Tips.dismiss();
+    this.args = args;
     if (this.active) {
       this.snapshot();
     }
@@ -184,8 +189,22 @@ export class MoveState {
     }
   }
 
-  /** 経路・選択の今の形に合わせて、画面（部屋・カード・ボタン・タイトル）を作り直す */
+  /** 経路・選択の今の形に合わせて、画面（部屋・カード・ボタン・タイトル）を作り直す。本体の `renderAll` は例外から保護される（013 §3.10） */
   render() {
+    runGuarded(() => this.renderAll(), () => this.recoverFromRenderError());
+  }
+
+  /** 描画の途中の例外のあと: 状態を保ったまま理由と [Reload the screen] を出す */
+  recoverFromRenderError() {
+    showRenderError(this.bga, () => {
+      this.queue = null;
+      this.bga.statusBar.removeActionButtons();
+      this.clearMarks();
+      this.getDeps().playerAreas?.clearSelection();
+    }, () => this.onEnteringState(this.args, this.active), addButton);
+  }
+
+  renderAll() {
     const board = this.board;
     if (!this.active || board === null) {
       return;

@@ -134,7 +134,7 @@ final class EffectEngine
     {
         $pending = $frame->pending ?? throw new EffectViolation(clienttranslate('No pending choice'));
         if ($pending->isAction()) {
-            throw new EffectViolation(clienttranslate('Use cancelAction() for a compose or analysis action'));
+            throw new EffectViolation(clienttranslate('Use cancelAction() for a Construction or Psychoanalysis action'));
         }
         if ($pending->kind !== null && !$pending->kind->skippable()) {
             throw new EffectViolation(clienttranslate('This choice cannot be skipped'));
@@ -215,7 +215,7 @@ final class EffectEngine
     {
         $pending = $frame->pending;
         if ($pending === null || !$pending->isAction()) {
-            throw new EffectViolation(clienttranslate('No compose or analysis action is pending'));
+            throw new EffectViolation(clienttranslate('No Construction or Psychoanalysis action is pending'));
         }
 
         return $pending;
@@ -225,7 +225,7 @@ final class EffectEngine
     {
         $pending = $frame->pending ?? throw new EffectViolation(clienttranslate('No pending choice'));
         if ($pending->isAction()) {
-            throw new EffectViolation(clienttranslate('A compose or analysis action is pending'));
+            throw new EffectViolation(clienttranslate('A Construction or Psychoanalysis action is pending'));
         }
         $steps = $this->spec($frame->specId)->steps();
         $step = $steps[$pending->step];

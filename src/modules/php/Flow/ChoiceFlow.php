@@ -184,7 +184,7 @@ final class ChoiceFlow
         }
         $choice = ChoiceRequest::fromArray($head->choice);
         if ($choice->isAction()) {
-            throw new EffectViolation(clienttranslate('A compose or analysis action is pending, not a choice'));
+            throw new EffectViolation(clienttranslate('A Construction or Psychoanalysis action is pending, not a choice'));
         }
         if ($choice->owner !== $player) {
             throw new EffectViolation(clienttranslate('It is not your choice'));

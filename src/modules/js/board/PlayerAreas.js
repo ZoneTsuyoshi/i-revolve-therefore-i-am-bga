@@ -69,7 +69,7 @@ function tokenTitle(kind) {
         case 'light': return _('Psychic Light');
         case 'wildUp': return _('Omni-Move Key');
         case 'wildUsed': return _('Omni-Move Key (used)');
-        case 'compose': return _('Construct token');
+        case 'compose': return _('Construction token');
         case 'analysis': return _('Psychoanalysis token');
         default: return '';
     }
@@ -445,7 +445,7 @@ export class PlayerAreas {
             }
             element.querySelector('.ir-energy-badge')?.remove();
             if (card.energy !== card.printed) {
-                element.append(el('span', { class: 'ir-energy-badge', attrs: tipAttrs(_('Current composition energy')) }, [`E${card.energy}`]));
+                element.append(el('span', { class: 'ir-energy-badge', attrs: tipAttrs(_('Current Construction energy')) }, [`E${card.energy}`]));
             }
         }
     }

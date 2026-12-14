@@ -511,7 +511,7 @@ function describePayment(board, item, tr) {
     default: {
       const card = (item.src === SRC.HAND ? board.hand : board.tableau).get(item.card ?? -1);
       const kind = card === undefined ? '' : tr(lockName(card.keys[item.key ?? 0] ?? ''));
-      return `${item.src === SRC.HAND ? tr('Hand') : tr('Composed')} #${item.card} ${kind}`.trim();
+      return `${item.src === SRC.HAND ? tr('Hand') : tr('Constructed')} #${item.card} ${kind}`.trim();
     }
   }
 }

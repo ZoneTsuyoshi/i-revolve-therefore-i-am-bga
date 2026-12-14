@@ -114,14 +114,14 @@ final class ComposePlanner
     public function plan(int $player, ComposeContext $context, int $discount, int $cardId, array $payment): ComposePlan
     {
         if (!in_array($cardId, $this->candidates($player, $context), true)) {
-            throw new EffectViolation(clienttranslate('That card cannot be composed now (not in hand, same name already composed, or wrong level)'));
+            throw new EffectViolation(clienttranslate('That card cannot be constructed now (not in hand, same name already constructed, or wrong level)'));
         }
         $extra = $this->ids($payment['extra'] ?? [], 'extra');
         $discard = $this->ids($payment['discard'] ?? [], 'discard');
         $taps = $this->ids($payment['tap'] ?? [], 'tap');
         $uses = $payment['light'] ?? 0;
         if (!is_int($uses) || $uses < 0) {
-            throw new EffectViolation(clienttranslate('The inner light uses must be a count'));
+            throw new EffectViolation(clienttranslate('The Psychic Light uses must be a count'));
         }
         if (count($extra) > $this->energy->extraPayMax($player)) {
             throw new EffectViolation(clienttranslate('You cannot pay that many extra cards'));
@@ -149,7 +149,7 @@ final class ComposePlanner
         }
         $lights = $this->light->totalLights($player, ActionContext::COMPOSE, $uses);
         if ($lights > $this->players->light($player)) {
-            throw new EffectViolation(clienttranslate('Not enough inner light'));
+            throw new EffectViolation(clienttranslate('Not enough Psychic Light'));
         }
 
         return new ComposePlan($cardId, $discard, $uses, $lights, $taps, $need, $extra);

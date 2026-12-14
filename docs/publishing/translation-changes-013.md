@@ -1,0 +1,239 @@
+# 013 用語の統一で原文が変わった文字列（日本語訳の入れ直し）
+
+仕様書 013 §3.9 の用語の統一（V-1）で、翻訳の原文（JS の `_()`、PHP の `clienttranslate()`、`gameoptions.jsonc`・`stats.jsonc` の英語）が変わった。BGA の翻訳は英語の原文をキーにするので、**下の「旧」の文字列に付いていた日本語訳は外れる**。作者が Studio の翻訳ツールで「新」の文字列に日本語訳を付け直す（作者の作業）。
+
+- 旧（消えた原文）: 115 件
+- 新（増えた原文）: 110 件
+- 新旧の対応は、同じ文の用語だけを直したもの（`compose` → `Construct` など）が大半。ステータスバーの支払いの文は §3.6 で作り直した（`Locks: …`・`keys …`・`Need: …` → `Pay the locks: …`・`Pay the keys: …`・`All locks are paid (…)`・`All keys are paid`）。
+- 目標カードの英語名は `ui/texts.js` と `php/Material/TranslatableNames.php`・`php/Flow/Notification.php` の両方で変えた（Omni-Move Key Goal ほか）。
+
+## 新（日本語訳が必要）
+
+- `Floor cards are placed in the Cloister in ID order (Level 2 floors in the corners)`
+- `Floor cards are placed in the Cloister at random (Level 2 floors in the corners)`
+- `Open cards`
+- `Mind Track`
+- `Goal cards`
+- `Claimed Goal cards`
+- `Cards under a constructed card`
+- `Constructed cards`
+- `Enhanced Ego deck`
+- `Current Construction energy`
+- `${you} must choose a Mind Track card to advance to`
+- `Psychoanalyze to Tier ${tier}${branch}: ${status}`
+- `Recall ${card}: open cards to take: ${count}`
+- `Open cards to take: ${count}`
+- `Recall ${card}: cards to discard: ${count}`
+- `Cards to discard: ${count}`
+- `${you} may swap a card in your hand with the Memory card of a room without a personality (same level)`
+- `${you} have no card you can construct`
+- `${you} must choose a card to construct`
+- `Instead of constructing, swap a constructed card with a Memory card in your hand`
+- `Construct ${card}: energy ${paid} / ${need}`
+- `Construct ${card}: no energy needed`
+- `Extra payment: put up to ${max} more cards from your hand under the constructed card (1 point each)`
+- `Claim Goal: ${name} (+${points})`
+- `${you} must choose an Initial Ego card`
+- `${you} must place your personality in a corner room`
+- `${you} may construct or psychoanalyze`
+- `You already constructed in the Construction phase`
+- `You have no Construction token`
+- `There is no card you can construct`
+- `Construction token (${count})`
+- `Psychoanalysis token (${count})`
+- `Use a Construction token`
+- `End Construction phase`
+- `${you} must discard down to the hand limit (cards to discard: ${count})`
+- `All keys are paid`
+- `Pay the keys: ${keys}`
+- `All locks are paid (${total})`
+- `Pay the locks: ${paid} of ${total} paid. Still needed: ${keys}`
+- `This step could not be displayed`
+- `Reload the screen`
+- `Face-down Memory card`
+- `When you psychoanalyze a Mind Track card {spirit} that has no Psychic Light {light} on it, gain 1 Psychic Light {light}`
+- `When you psychoanalyze, the 1st/2nd/3rd/4th/5th use of Psychic Light {light} costs only 1/1/2/2/3 {light}`
+- `When you psychoanalyze, treat all Wisdom keys {wisdom} as Wild keys {wild}`
+- `When you psychoanalyze, reduce the Psychoanalysis cost by 1`
+- `Omni-Move Key Goal`
+- `Level 2 Constructed Goal`
+- `Single-Engine Goal`
+- `Psychic Light Goal`
+- `Psychoanalysis Floor Goal`
+- `Multi-Engine Goal`
+- `Use cancelAction() for a Construction or Psychoanalysis action`
+- `No Construction or Psychoanalysis action is pending`
+- `A Construction or Psychoanalysis action is pending`
+- `Choose one of the Mind Track cards on the next tier`
+- `Choose one of the Enhanced Ego cards in the deck`
+- `The Psychic Light payment does not match the number of uses`
+- `Not enough Psychic Light or Omni-Move Keys on this route`
+- `You have no Psychoanalysis token`
+- `You can only advance to a Mind Track card on the next tier`
+- `Not enough Psychic Light`
+- `A Construction or Psychoanalysis action is pending, not a choice`
+- `A card with the same name is already constructed`
+- `That card cannot be constructed now (not in hand, same name already constructed, or wrong level)`
+- `The Psychic Light uses must be a count`
+- `There is no card you can construct, so the token cannot be used`
+- `You cannot pay for a Psychoanalysis, so the token cannot be used`
+- `You need to discard at least two cards worth to gain Psychic Light`
+- `${player_name} chooses an Initial Ego card`
+- `All players reveal their Initial Ego cards`
+- `${player_name} places their personality in ${room_name}`
+- `a Psychoanalysis instead of the floor action`
+- `a Construction instead of the floor action`
+- `${player_name} draws Memory cards (${count})`
+- `${player_name} takes Memory cards (${count}) from the open cards`
+- `${player_name} constructs ${card_name}`
+- `${player_name} obtains the Enhanced Ego ${ego_name}`
+- `${player_name} exchanges Memory cards (${count})`
+- `${player_name} reduces Construction energy`
+- `${player_name} discards Memory cards (${count}) for Psychic Light`
+- `${player_name} discards Memory cards (${count}) (hand limit)`
+- `${player_name} discards Memory cards (${count})`
+- `The level ${level} Memory deck has run out`
+- `The Memory deck ran out. Everyone loses`
+- `Construct`
+- `Personality placement`
+- `${player_name} puts Memory cards (${count}) under ${card_name}`
+- `${player_name} places Memory cards (${count}) under ${room_name}`
+- `${player_name} takes Memory cards (${count}) from under ${room_name}`
+- `${player_name} swaps a Memory card in hand with the one in ${room_name}`
+- `${player_name} swaps the Memory cards of ${room_a} and ${room_b}`
+- `${actplayer} must perform a Psychoanalysis`
+- `${you} must perform a Psychoanalysis`
+- `${actplayer} must construct a Memory card`
+- `${you} must construct a Memory card`
+- `${actplayer} may construct, psychoanalyze, or end the Construction phase`
+- `${you} may construct, psychoanalyze, or end the Construction phase`
+- `The route must follow the Cloister clockwise`
+- `You do not have enough Psychic Light or Omni-Move Keys`
+- `${actplayer} must choose an Initial Ego card`
+- `This Initial Ego card cannot be chosen`
+- `${actplayer} must place their personality in a corner room`
+- `You cannot place your personality there`
+- `Score: Memory cards`
+- `Memory cards constructed`
+- `Psychoanalyses performed`
+- `Cards discarded for Psychic Light`
+- `Construction tokens used`
+- `Psychoanalysis tokens used`
+
+## 旧（日本語訳が外れる）
+
+- `Floor cards are placed in the corridor in ID order (Level 2 floors in the corners)`
+- `Floor cards are placed in the corridor at random (Level 2 floors in the corners)`
+- `Open memory cards`
+- `Spirit track`
+- `Objective cards`
+- `Claimed objective cards`
+- `Cards under a composed card`
+- `Composed cards`
+- `Construction score`
+- `Enhanced ego deck`
+- `Construct token`
+- `Current composition energy`
+- `${you} must choose a spirit card to advance to`
+- `Tier ${tier} ${branch}: ${status}`
+- `Recall ${card}: ${you} must take ${count} open card(s)`
+- `${you} must take ${count} open card(s)`
+- `Recall ${card}: ${you} must discard ${count} card(s)`
+- `${you} must discard ${count} card(s) from your hand`
+- `${you} may swap a card in your hand with the Memory card of a room without a persona (same level)`
+- `${you} have no card you can compose`
+- `${you} must choose a card to compose`
+- `Instead of composing, swap a constructed card with a Memory card in your hand`
+- `Compose ${card}: energy ${paid} / ${need}`
+- `Compose ${card}: no energy needed`
+- `Extra payment: put up to ${max} more cards from your hand under the composed card (1 point each)`
+- `Claim goal: ${name} (+${points})`
+- `${you} must choose an initial ego card`
+- `${you} must place your persona in a corner room`
+- `${you} may compose or analyze`
+- `You already composed in the compose phase`
+- `You have no construct token`
+- `There is no card you can compose`
+- `Use construct token (${count})`
+- `Use psychoanalysis token (${count})`
+- `Use a construct token`
+- `End construct phase`
+- `${you} must discard ${count} card(s) down to the hand limit`
+- `keys ${paid} / ${total}`
+- `Locks: ${paid} / ${total}`
+- `Need: ${keys}`
+- `Face-down memory card`
+- `When you Psychoanalyze a Mind Track card {spirit} that has no Psychic Light {light} on it, gain 1 Psychic Light {light}`
+- `When you Psychoanalyze, the 1st/2nd/3rd/4th/5th use of Psychic Light {light} costs only 1/1/2/2/3 {light}`
+- `When you Psychoanalyze, treat all Wisdom keys {wisdom} as Wild keys {wild}`
+- `When you Psychoanalyze, reduce the Psychoanalysis cost by 1`
+- `Wild Move Key Goal`
+- `Level 2 Composed Goal`
+- `Single Engine Goal`
+- `Light Goal`
+- `Analysis Floor Goal`
+- `Multi Engine Goal`
+- `Use cancelAction() for a compose or analysis action`
+- `No compose or analysis action is pending`
+- `A compose or analysis action is pending`
+- `Choose one of the spirit cards on the next tier`
+- `Choose one of the enhanced ego cards in the deck`
+- `The inner light payment does not match the number of uses`
+- `Not enough inner light or wild move keys on this route`
+- `You have no analysis token`
+- `You can only advance to a spirit card on the next tier`
+- `Not enough inner light`
+- `A compose or analysis action is pending, not a choice`
+- `You have no compose token`
+- `A card with the same name is already composed`
+- `That card cannot be composed now (not in hand, same name already composed, or wrong level)`
+- `The inner light uses must be a count`
+- `There is no card you can compose, so the token cannot be used`
+- `You cannot pay for an analysis, so the token cannot be used`
+- `You need to discard at least two cards worth to gain inner light`
+- `${player_name} chooses an initial ego card`
+- `All players reveal their initial ego cards`
+- `${player_name} places their persona in ${room_name}`
+- `an analysis instead of the floor action`
+- `a composition instead of the floor action`
+- `${player_name} draws ${count} memory card(s)`
+- `${player_name} takes ${count} memory card(s) from the open cards`
+- `${player_name} composes ${card_name}`
+- `${player_name} obtains the enhanced ego ${ego_name}`
+- `${player_name} exchanges ${count} memory card(s)`
+- `${player_name} reduces composition energy`
+- `${player_name} discards ${count} memory card(s) for inner light`
+- `${player_name} discards ${count} memory card(s) (hand limit)`
+- `${player_name} discards ${count} memory card(s)`
+- `inner light`
+- `wild move key`
+- `compose token`
+- `analysis token`
+- `The level ${level} memory deck has run out`
+- `The memory deck ran out. Everyone loses`
+- `Compose`
+- `Persona placement`
+- `${player_name} puts ${count} memory card(s) under ${card_name}`
+- `${player_name} places ${count} memory card(s) under ${room_name}`
+- `${player_name} takes ${count} memory card(s) from under ${room_name}`
+- `${player_name} swaps a memory card in hand with the one in ${room_name}`
+- `${player_name} swaps the memory cards of ${room_a} and ${room_b}`
+- `${actplayer} must perform an analysis`
+- `${you} must perform an analysis`
+- `${actplayer} must compose a memory card`
+- `${you} must compose a memory card`
+- `${actplayer} may compose, analyze, or end the compose phase`
+- `${you} may compose, analyze, or end the compose phase`
+- `The route must follow the corridor clockwise`
+- `You do not have enough inner light or wild move keys`
+- `${actplayer} must choose an initial ego card`
+- `This initial ego card cannot be chosen`
+- `${actplayer} must place their persona in a corner room`
+- `You cannot place your persona there`
+- `Composition score`
+- `Score: memory cards`
+- `Memory cards composed`
+- `Analyses performed`
+- `Cards discarded for inner light`
+- `Compose tokens used`
+- `Analysis tokens used`

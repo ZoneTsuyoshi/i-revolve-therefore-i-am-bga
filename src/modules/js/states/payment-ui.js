@@ -50,7 +50,7 @@ export function cardLabel(deps, src, id) {
 const KEY_ICONS = /** @type {Record<string, string>} */ ({ WISDOM: 'wisdom', WILL: 'will', EMOTION: 'emotion', WILD: 'wild' });
 
 /**
- * 足りない鍵の文言（`2 {wisdom} 1 {will}`。鍵はアイコンの記法で、`textToHtml` が画像にする。011 §3.4）。
+ * 足りない鍵の文言（`2 {wisdom} + 2 {emotion}`。鍵はアイコンの記法で、`textToHtml` が画像にする。013 §3.6）。
  * @param {Record<string, number>} needed 鍵の種類 → 個数
  * @returns {string}
  */
@@ -58,19 +58,25 @@ export function neededText(needed) {
   return ['WISDOM', 'WILL', 'EMOTION', 'WILD']
     .filter((type) => (needed[type] ?? 0) > 0)
     .map((type) => `${needed[type]} {${KEY_ICONS[type]}}`)
-    .join(' ');
+    .join(' + ');
 }
 
 /**
- * ステータスの文言（充足・不足・余り）を 1 つにつなぐ。空の部分は省く。ステータスバーの HTML として渡す（鍵はアイコン、文字は特殊文字を避ける）。
- * `Locks: 1 / 3. Need: 2 {wisdom}. Unused: Card A`（011 §3.4）。経路は盤面の順番の札で見えるので出さない。
+ * ステータスの文言を、状態ごとの 1 文にする（013 §3.6）。ステータスバーの HTML として渡す（鍵はアイコン、文字は特殊文字を避ける）。
+ * 移動: `Pay the locks: 1 of 3 paid. Still needed: 2 {wisdom}`、払い終えたら `All locks are paid (3)`。
+ * 精神分析（keys）: `Pay the keys: 2 {wisdom}`、払い終えたら `All keys are paid`。余りがあるときだけ `Unused: …` を足す。経路は盤面の順番の札で見えるので出さない。
  * @param {{ paid: number, total: number, needed: string, unused: string, keys?: boolean, iconHtml: (name: string) => string }} parts needed: `neededText` の記法。unused: 平文。keys: 精神分析のコストの鍵（既定は移動の錠前）
  * @returns {string}
  */
 export function statusText({ paid, total, needed, unused, keys = false, iconHtml }) {
-  const out = [(keys ? _('keys ${paid} / ${total}') : _('Locks: ${paid} / ${total}')).replace('${paid}', String(paid)).replace('${total}', String(total))];
-  if (needed !== '') {
-    out.push(_('Need: ${keys}').replace('${keys}', textToHtml(needed, iconHtml)));
+  const out = [];
+  const keysHtml = textToHtml(needed, iconHtml);
+  if (keys) {
+    out.push(needed === '' ? _('All keys are paid') : _('Pay the keys: ${keys}').replace('${keys}', keysHtml));
+  } else if (needed === '') {
+    out.push(_('All locks are paid (${total})').replace('${total}', String(total)));
+  } else {
+    out.push(_('Pay the locks: ${paid} of ${total} paid. Still needed: ${keys}').replace('${paid}', String(paid)).replace('${total}', String(total)).replace('${keys}', keysHtml));
   }
   if (unused !== '') {
     out.push(_('Unused: ${items}').replace('${items}', escapeHtml(unused)));

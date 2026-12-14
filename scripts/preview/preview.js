@@ -113,6 +113,12 @@ const bga = {
       /** @type {(event: Event) => unknown} */ callback,
       /** @type {{ color?: string, disabled?: boolean, tooltip?: string, id?: string, destination?: HTMLElement | string, title?: string }} */ options = {},
     ) {
+      // 本物の BGA は `classes` を split して、undefined で TypeError になる。同じ厳しさで例外を投げる（013 §3.10 N-14）
+      for (const [key, value] of Object.entries(options)) {
+        if (value === undefined) {
+          throw new TypeError(`addActionButton: options.${key} is undefined (use definedParams)`);
+        }
+      }
       const color = options.color ?? 'primary';
       const button = document.createElement('button');
       button.type = 'button';

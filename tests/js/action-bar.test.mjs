@@ -20,9 +20,9 @@ test('sortButtons: 青 → 白 → 赤。同じ色は追加順。色なしは青
     { label: 'Change card', params: { color: /** @type {const} */ ('secondary') } },
     { label: 'Confirm', params: {} },
     { label: 'Choose extra cards', params: { color: /** @type {const} */ ('secondary') } },
-    { label: 'Claim goal' },
+    { label: 'Claim Goal' },
   ]);
-  assert.deepEqual(sorted.map((b) => b.label), ['Confirm', 'Claim goal', 'Change card', 'Choose extra cards', 'Cancel']);
+  assert.deepEqual(sorted.map((b) => b.label), ['Confirm', 'Claim Goal', 'Change card', 'Choose extra cards', 'Cancel']);
 });
 
 test('lightLimit: 持っている数と行使回数の上限で止まる（N 回目は N 個）', () => {

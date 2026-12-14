@@ -6,12 +6,12 @@
     "values": {
       "1": {
         "name": "Fixed order (by ID)",
-        "description": "Floor cards are placed in the corridor in ID order (Level 2 floors in the corners)"
+        "description": "Floor cards are placed in the Cloister in ID order (Level 2 floors in the corners)"
       },
       "2": {
         "name": "Random",
         "tmdisplay": "Random floor layout",
-        "description": "Floor cards are placed in the corridor at random (Level 2 floors in the corners)"
+        "description": "Floor cards are placed in the Cloister at random (Level 2 floors in the corners)"
       }
     },
     "default": 1,

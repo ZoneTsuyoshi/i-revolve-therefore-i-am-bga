@@ -23,7 +23,7 @@ use Bga\Games\IRevolveThereforeIAm\Material\KeyType;
 /**
  * 95: 終局。勝者または全員敗北に応じてスコアを確定し、GameResult を返す（006 §9）。
  * 99 ではなく GameResult::individualRanking を返してゲームを終える（BGA の推奨）。
- * ゲーム中の player_score は 0 のままで、ここで勝者 1・他 0、全員敗北なら全員 0 を書く（001 §15、007 §7.1）。
+ * ゲーム中の BGA の得点は 0 のままで、ここで勝者 1・他 0、全員敗北なら全員 0 を書く（001 §15、007 §7.1）。
  */
 class GameEnd extends GameState
 {

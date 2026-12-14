@@ -141,7 +141,7 @@ final class AnalysisPlanner
     public function plan(int $player, int $discount, string $destination, array $payment): AnalysisPlan
     {
         if (!in_array($destination, $this->view->nextSpiritIds($player), true)) {
-            throw new EffectViolation(clienttranslate('You can only advance to a spirit card on the next tier'));
+            throw new EffectViolation(clienttranslate('You can only advance to a Mind Track card on the next tier'));
         }
         $card = AnalysisCards::get($destination);
         $removed = [];
@@ -213,7 +213,7 @@ final class AnalysisPlanner
         }
         $lights = $this->light->totalLights($player, ActionContext::ANALYSIS, $uses);
         if ($lights > $this->players->light($player)) {
-            throw new EffectViolation(clienttranslate('Not enough inner light'));
+            throw new EffectViolation(clienttranslate('Not enough Psychic Light'));
         }
 
         return new AnalysisPlan($destination, array_values($tapped), array_values($discarded), $uses, $lights);

@@ -58,3 +58,25 @@ test('paintRooms / clearRooms: 選べる部屋は can、経路は picked と順�
     assert.equal(room.dataset.order, undefined);
   }
 });
+
+// ---- 013 §3.6: 支払いの文 ----
+
+test('statusText: 移動は「払った数・足りない鍵」を 1 文で、払い終えたら「全部払った」', async () => {
+  globalThis._ = (/** @type {string} */ s) => s;
+  const { neededText, statusText } = await import('../../src/modules/js/states/payment-ui.js');
+  const iconHtml = (/** @type {string} */ name) => `<i ${name}>`;
+  assert.equal(neededText({ WISDOM: 2, EMOTION: 2 }), '2 {wisdom} + 2 {emotion}');
+  assert.equal(
+    statusText({ paid: 1, total: 5, needed: neededText({ WISDOM: 2, EMOTION: 2 }), unused: '', iconHtml }),
+    'Pay the locks: 1 of 5 paid. Still needed: 2 <i wisdom> + 2 <i emotion>',
+  );
+  assert.equal(statusText({ paid: 3, total: 3, needed: '', unused: 'Card A', iconHtml }), 'All locks are paid (3). Unused: Card A');
+});
+
+test('statusText: 精神分析は払う鍵だけを出す', async () => {
+  globalThis._ = (/** @type {string} */ s) => s;
+  const { statusText } = await import('../../src/modules/js/states/payment-ui.js');
+  const iconHtml = (/** @type {string} */ name) => `<i ${name}>`;
+  assert.equal(statusText({ paid: 0, total: 2, needed: '2 {will}', unused: '', keys: true, iconHtml }), 'Pay the keys: 2 <i will>');
+  assert.equal(statusText({ paid: 2, total: 2, needed: '', unused: '', keys: true, iconHtml }), 'All keys are paid');
+});

@@ -223,6 +223,7 @@
   - 手番でない・待ちの文は変えない。
 - ステータスバーに置く鍵は `.ir-i` の鍵（§3.1）で、数字と鍵の間に半角スペース 1 つ。鍵 1 つの見かけが高さ 20px 以上になること（検査 1）。
 - `tests/js/status-title.test.mjs` と `payment-plan` 系の単体テストに、新しい文を足す。
+- （V-1 で調整: `All ${total} locks are paid` は 1 個のとき `All 1 locks` になるので、数を括弧に出す `All locks are paid (${total})` にした。精神分析は見出しを `Psychoanalyze to Tier ${tier}${branch}: ${status}` とし、文は `Pay the keys: ${keys}`・払い終えたら `All keys are paid`（`${paid}` の数は鍵が数で見えるので出さない）。余り `Unused: …` は足す。`${keys}` の区切りは ` + `（`neededText`）。テストは `tests/js/status-title.test.mjs`）
 
 ### 3.7 中央の列（精神トラック・強化自我の山・目標）（H）
 
@@ -273,6 +274,7 @@
 | 床アクション | floor action | （そのまま） |
 | 周遊ボーナス | Tour bonus | （そのまま） |
 
+- **動詞は小文字**（V-1 で追記）: 文の途中の動詞は `construct` / `constructs` / `constructed` / `psychoanalyze`（英語版ルールブックの本文と同じ）。文頭とボタン・見出しだけ大文字始まり（`Construct a card`・`Psychoanalyze to Tier 2`）。名詞の用語は大文字のまま（`Construction phase`・`Construction token`・`Psychoanalysis`・`Psychic Light`・`Mind Track`・`Goal card`）。`${you} may Construct or Psychoanalyze` → `${you} may construct or psychoanalyze`、`You already Constructed in the Construction phase` → `You already constructed in the Construction phase`、`${player_name} Constructs …` → `${player_name} constructs …`。`check-terms.mjs` が文の途中の大文字の動詞を拾う。
 - **数に応じた語尾 `(s)` をやめる**: `open card(s)`・`card(s)`・`memory card(s)` は、数を文の外に出す。`${you} must take ${count} open card(s)` → **`Open cards to take: ${count}`**（ステータスバー: `Recall ${card}: open cards to take: ${count}` ではなく `Recall ${card}: take ${count} open cards` でもよいが、1 枚のとき `1 open cards` になるので使わない）。捨てる: **`Cards to discard: ${count}`**。通知（ログ）: `${player_name} draws ${count} Memory cards` は 1 枚でも `1 Memory cards` になるので、**`${player_name} draws Memory cards (${count})`** のように数を括弧に出す。
 - **名前の改名**（目標カードの英語名。`ui/texts.js:336-365` と `php/Flow/Notification.php:640-646` の両方を同時に変える。**カード名のずれはログのリンクを壊す**ので、テストで両者の一致を見る）:
 
@@ -336,6 +338,7 @@
 - `ActionState.render`（`:122-137`）と `MoveState` の描画（`render` に相当するメソッド）を、姉妹の `runGuarded` と同じ形で保護する: `try { … } catch (e) { console.error(e); this.bga.statusBar.setTitle(_('${you} cannot continue because of an error. Please reload the page'), …); }` ではなく、**状態を保ったままステータスバーに理由を出し、[Reset] 相当（今の状態の入り直し）のボタンを 1 つ出す**。ただし本ゲームは 010 で Reset を廃止した（010 §2.3）ので、ボタンは **`Reload the screen`（`this.onEnteringState` を再実行）** にする。例外は `console.error` に残す。
 - 状態クラスが `render` を上書きすることを禁じる構造のテスト（`draw()` を上書きする。姉妹の `tests/js/render-guard.test.mjs` に相当）。派生クラスが `refresh`・`render` を定義していないこと。
 - **プレビューの検査**: 全場面で `console.error` と `pageerror` が 0 件（今の `shoot.mjs` の検査を維持）。保護が働いた画面（`data-error`）は撮影で失敗にする。
+- （V-1 で調整: 入口は `ui/buttons.js` の `addButton`（`definedParams` を通して `addActionButton` を呼ぶ）の 1 つにした。`ActionState`・`MoveState`・`FreeActionsUi` はこれを呼ぶ。保護は `states/render-guard.js` の `runGuarded`・`showRenderError`。`ActionState.render` / `MoveState.render` が `renderAll` を包み、例外時は理由 `This step could not be displayed` と `Reload the screen`（状態へ入り直す）を出し、`<html>` に `data-ir-render-error` を付ける。保護は例外を `console.error` に出すので、`shoot.mjs` の既存の検査で失敗になる。構造のテストは `tests/js/render-guard.test.mjs`。用語の検査の単体テストは `scripts/lint/check-terms.test.mjs`（`npm run test:lint`）に置いた）
 
 #### (studio lint) Studio のコード検査の移植
 

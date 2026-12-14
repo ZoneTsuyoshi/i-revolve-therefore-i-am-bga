@@ -71,7 +71,7 @@ export class AnalysisState extends ActionState {
     if (!board.canAnalyze || board.destinations.length === 0) {
       bar.setTitle(_('${you} cannot pay for any psychoanalysis now'));
     } else if (destinationOf(board, this.destination) === undefined) {
-      bar.setTitle(_('${you} must choose a spirit card to advance to'));
+      bar.setTitle(_('${you} must choose a Mind Track card to advance to'));
       this.drawDestinations(board);
     } else {
       this.drawPayment(board);
@@ -130,7 +130,7 @@ export class AnalysisState extends ActionState {
     if (removed !== '') {
       status = `${_('Removed by the reduction: ${keys}').replace('${keys}', textToHtml(removed, iconHtml))}. ${status}`;
     }
-    setTitleHtml(this.bga, _('Tier ${tier} ${branch}: ${status}'), { tier: parts.tier, branch: parts.branch, status });
+    setTitleHtml(this.bga, _('Psychoanalyze to Tier ${tier}${branch}: ${status}'), { tier: parts.tier, branch: parts.branch, status });
 
     const free = (/** @type {Map<number, import('./analysis-plan.js').AnalysisCard>} */ cards) => [...cards.values()].filter((c) => !c.tapped && c.keys.length > 0).map((c) => c.id);
     const tableau = free(board.tableau);

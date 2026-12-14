@@ -74,6 +74,8 @@ PE 005 §1 を踏襲する。
 | S1 | 認証情報の混入 | 全履歴と作業ツリー | gitleaks | 流用（`title` のみ変更） | 1 |
 | S2 | 禁止ファイル・`src/` 衛生・改行コード | `git ls-files` | `scripts/lint/check-repo.mjs` | 流用し、検査を足す・外す | 1 |
 | R1 | `data/` が Git に入っていないこと | `git ls-files` と `.gitignore` | 同上（S2 の一部） | **読み替え**（PE は「変更禁止」） | 1 |
+| S4 | Studio のコード検査が拾う文字列（PHP の禁止関数 `exec` 等・非推奨の `_()`・`player_score`、CSS の `@import`。コメントも対象） | `git ls-files src` の `*.php`・`*.css` | `scripts/lint/check-studio.mjs`（`npm run lint:repo` から呼ぶ） | 姉妹 PE から流用（013 §3.10） | 1 |
+| T2 | 用語の統一（翻訳の対象の英語に禁止語が無いこと） | `src/` の `_()`・`clienttranslate()`・`*.jsonc` の英語 | `scripts/lint/check-terms.mjs`（`npm run lint:terms`） | 新規（013 §3.9） | 1 |
 | S3 | ドキュメントから `data/`・リポジトリ外へのリンク禁止 | 追跡している `*.md` | 同上 | 新規 | 1 |
 | P1 | PHP 構文 | `src` | php-parallel-lint | 流用（対象ディレクトリを `src` のみ） | 2 |
 | P2 | PHP 規約（PSR-12、行長 140） | 同上 | PHP_CodeSniffer | 流用（名前などを置換） | 2 |

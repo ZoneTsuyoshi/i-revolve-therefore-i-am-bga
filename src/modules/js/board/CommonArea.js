@@ -289,7 +289,7 @@ export class CommonArea {
             counter: COUNTER,
             thicknesses: DECK_THICKNESSES,
         });
-        this.labelPile(this.refs.enhPile, _('Enhanced ego deck'), count);
+        this.labelPile(this.refs.enhPile, _('Enhanced Ego deck'), count);
     }
 
     /** @param {import('./view-model.js').ObjectivesModel} model */
@@ -644,7 +644,7 @@ export class CommonArea {
     setEnhCount(count) {
         this.enhCount = Math.max(0, count);
         this.enhDeck?.setCardNumber(this.enhCount, this.enhCount > 0 ? { id: 'enh-top', key: 'Erev' } : undefined);
-        this.labelPile(this.refs.enhPile, _('Enhanced ego deck'), this.enhCount);
+        this.labelPile(this.refs.enhPile, _('Enhanced Ego deck'), this.enhCount);
     }
 
     /**

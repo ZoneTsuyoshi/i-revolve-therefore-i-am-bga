@@ -199,7 +199,7 @@ final class AnalysisActionTest extends TestCase
         $this->fx->tokens(self::P, light: 3);
         $this->begin();
         $this->fx->tokens(self::P, light: 2);
-        $this->assertRejected('R1A', self::pay([], self::light('WISDOM'), self::light('WISDOM')), 'Not enough inner light'); // 1 + 2 = 3
+        $this->assertRejected('R1A', self::pay([], self::light('WISDOM'), self::light('WISDOM')), 'Not enough Psychic Light'); // 1 + 2 = 3
 
         $this->fx->tokens(self::P, light: 3);
         $notices = $this->analyze('R1A', self::pay([], self::light('WISDOM'), self::light('WISDOM')));

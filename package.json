@@ -6,11 +6,12 @@
     "node": "^22.13.0 || >=24"
   },
   "scripts": {
-    "lint": "npm run lint:md && npm run lint:repo && npm run lint:js && npm run lint:strict && npm run lint:prefix && npm run lint:css && npm run lint:types && npm run lint:assets && npm run check:cards && npm run check:sprites",
+    "lint": "npm run lint:md && npm run lint:repo && npm run lint:terms && npm run lint:js && npm run lint:strict && npm run lint:prefix && npm run lint:css && npm run lint:types && npm run lint:assets && npm run check:cards && npm run check:sprites",
     "lint:md": "markdownlint-cli2",
     "lint:links": "lychee --config lychee.toml \"./**/*.md\"",
-    "lint:repo": "node scripts/lint/check-repo.mjs",
+    "lint:repo": "node scripts/lint/check-repo.mjs && node scripts/lint/check-studio.mjs",
     "lint:js": "eslint .",
+    "lint:terms": "node scripts/lint/check-terms.mjs",
     "lint:strict": "node scripts/lint/check-strict-types.mjs",
     "lint:prefix": "node scripts/lint/check-method-prefix.mjs",
     "lint:css": "stylelint \"src/**/*.css\" --allow-empty-input",

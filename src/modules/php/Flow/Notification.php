@@ -26,7 +26,7 @@ final class Notification
      */
     public static function initialEgoPicked(int $playerId, string $playerName, int $packSize, string $egoId): Notice
     {
-        return new Notice('initialEgoPicked', clienttranslate('${player_name} chooses an initial ego card'), [
+        return new Notice('initialEgoPicked', clienttranslate('${player_name} chooses an Initial Ego card'), [
             'player_id' => $playerId,
             'player_name' => $playerName,
             'pack_size' => $packSize,
@@ -41,7 +41,7 @@ final class Notification
      */
     public static function initialEgosRevealed(array $egos): Notice
     {
-        return new Notice('initialEgosRevealed', clienttranslate('All players reveal their initial ego cards'), [
+        return new Notice('initialEgosRevealed', clienttranslate('All players reveal their Initial Ego cards'), [
             'egos' => $egos,
         ]);
     }
@@ -51,7 +51,7 @@ final class Notification
      */
     public static function personaPlaced(int $playerId, string $playerName, int $pos, string $roomName): Notice
     {
-        return new Notice('personaPlaced', clienttranslate('${player_name} places their persona in ${room_name}'), [
+        return new Notice('personaPlaced', clienttranslate('${player_name} places their personality in ${room_name}'), [
             'player_id' => $playerId,
             'player_name' => $playerName,
             'pos' => $pos,
@@ -212,7 +212,7 @@ final class Notification
      */
     public static function alternativeName(string $kind): string
     {
-        return $kind === 'ALT_ANALYSIS' ? clienttranslate('an analysis instead of the floor action') : clienttranslate('a composition instead of the floor action');
+        return $kind === 'ALT_ANALYSIS' ? clienttranslate('a Psychoanalysis instead of the floor action') : clienttranslate('a Construction instead of the floor action');
     }
 
     /**
@@ -259,7 +259,7 @@ final class Notification
         array $decks,
         int $handCount,
     ): Notice {
-        return new Notice('cardsDrawn', clienttranslate('${player_name} draws ${count} memory card(s)'), [
+        return new Notice('cardsDrawn', clienttranslate('${player_name} draws Memory cards (${count})'), [
             'player_id' => $playerId,
             'player_name' => $playerName,
             'count' => count($cards),
@@ -285,7 +285,7 @@ final class Notification
         int $handCount,
         string $reason,
     ): Notice {
-        return new Notice('cardsGained', clienttranslate('${player_name} takes ${count} memory card(s) from the open cards'), [
+        return new Notice('cardsGained', clienttranslate('${player_name} takes Memory cards (${count}) from the open cards'), [
             'player_id' => $playerId,
             'player_name' => $playerName,
             'cards' => $cards,
@@ -337,7 +337,7 @@ final class Notification
         int $tableauCount,
         int $handCount,
     ): Notice {
-        return new Notice('cardComposed', clienttranslate('${player_name} composes ${card_name}'), [
+        return new Notice('cardComposed', clienttranslate('${player_name} constructs ${card_name}'), [
             'player_id' => $playerId,
             'player_name' => $playerName,
             'card' => $card,
@@ -384,7 +384,7 @@ final class Notification
      */
     public static function enhancedEgoObtained(int $playerId, string $playerName, string $egoId, string $egoName, int $deckCount): Notice
     {
-        return new Notice('enhancedEgoObtained', clienttranslate('${player_name} obtains the enhanced ego ${ego_name}'), [
+        return new Notice('enhancedEgoObtained', clienttranslate('${player_name} obtains the Enhanced Ego ${ego_name}'), [
             'player_id' => $playerId,
             'player_name' => $playerName,
             'ego_id' => $egoId,
@@ -401,7 +401,7 @@ final class Notification
      */
     public static function cardsExchanged(int $playerId, string $playerName, string $kind, array $pairs, int $handCount): Notice
     {
-        return new Notice('cardsExchanged', clienttranslate('${player_name} exchanges ${count} memory card(s)'), [
+        return new Notice('cardsExchanged', clienttranslate('${player_name} exchanges Memory cards (${count})'), [
             'player_id' => $playerId,
             'player_name' => $playerName,
             'kind' => $kind,
@@ -430,7 +430,7 @@ final class Notification
      */
     public static function composeDiscountChanged(int $playerId, string $playerName, int $turnDiscount, int $nextDiscount): Notice
     {
-        return new Notice('composeDiscountChanged', clienttranslate('${player_name} reduces composition energy'), [
+        return new Notice('composeDiscountChanged', clienttranslate('${player_name} reduces Construction energy'), [
             'player_id' => $playerId,
             'player_name' => $playerName,
             'turn_compose_discount' => $turnDiscount,
@@ -453,9 +453,9 @@ final class Notification
         int $handCount,
     ): Notice {
         $message = match ($reason) {
-            'LIGHT' => clienttranslate('${player_name} discards ${count} memory card(s) for inner light'),
-            'HAND_LIMIT' => clienttranslate('${player_name} discards ${count} memory card(s) (hand limit)'),
-            'EFFECT', 'FLOOR' => clienttranslate('${player_name} discards ${count} memory card(s)'),
+            'LIGHT' => clienttranslate('${player_name} discards Memory cards (${count}) for Psychic Light'),
+            'HAND_LIMIT' => clienttranslate('${player_name} discards Memory cards (${count}) (hand limit)'),
+            'EFFECT', 'FLOOR' => clienttranslate('${player_name} discards Memory cards (${count})'),
             default => '',
         };
 
@@ -521,10 +521,10 @@ final class Notification
     public static function tokenName(string $key): string
     {
         return match ($key) {
-            'light' => clienttranslate('inner light'),
-            'wild_up' => clienttranslate('wild move key'),
-            'compose' => clienttranslate('compose token'),
-            'analysis' => clienttranslate('analysis token'),
+            'light' => clienttranslate('Psychic Light'),
+            'wild_up' => clienttranslate('Omni-Move Key'),
+            'compose' => clienttranslate('Construction token'),
+            'analysis' => clienttranslate('Psychoanalysis token'),
             default => throw new \InvalidArgumentException("unknown token key: $key"),
         };
     }
@@ -618,7 +618,7 @@ final class Notification
      */
     public static function deckOut(int $level): Notice
     {
-        return new Notice('deckOut', clienttranslate('The level ${level} memory deck has run out'), ['level' => $level]);
+        return new Notice('deckOut', clienttranslate('The level ${level} Memory deck has run out'), ['level' => $level]);
     }
 
     /**
@@ -637,13 +637,13 @@ final class Notification
     public static function objectiveName(string $objectiveId): string
     {
         return match ($objectiveId) {
-            'O001' => clienttranslate('Wild Move Key Goal'),
-            'O002' => clienttranslate('Level 2 Composed Goal'),
-            'O003' => clienttranslate('Single Engine Goal'),
+            'O001' => clienttranslate('Omni-Move Key Goal'),
+            'O002' => clienttranslate('Level 2 Constructed Goal'),
+            'O003' => clienttranslate('Single-Engine Goal'),
             'O004' => clienttranslate('Hand Goal'),
-            'O005' => clienttranslate('Light Goal'),
-            'O006' => clienttranslate('Analysis Floor Goal'),
-            'O007' => clienttranslate('Multi Engine Goal'),
+            'O005' => clienttranslate('Psychic Light Goal'),
+            'O006' => clienttranslate('Psychoanalysis Floor Goal'),
+            'O007' => clienttranslate('Multi-Engine Goal'),
             default => throw new \InvalidArgumentException("unknown objective: $objectiveId"),
         };
     }
@@ -692,7 +692,7 @@ final class Notification
             return new Notice(
                 'gameEnded',
                 $reason === 'DECK_OUT'
-                    ? clienttranslate('The memory deck ran out. Everyone loses')
+                    ? clienttranslate('The Memory deck ran out. Everyone loses')
                     : clienttranslate('The game ends. Everyone loses'),
                 $args,
             );
@@ -717,12 +717,12 @@ final class Notification
             GamePhase::Move => clienttranslate('Move'),
             GamePhase::Recall => clienttranslate('Recall'),
             GamePhase::Floor => clienttranslate('Floor action'),
-            GamePhase::Construct => clienttranslate('Compose'),
+            GamePhase::Construct => clienttranslate('Construct'),
             GamePhase::Cleanup => clienttranslate('Cleanup'),
             GamePhase::TurnStart => clienttranslate('Turn start'),
             GamePhase::TurnEnd => clienttranslate('Turn end'),
             GamePhase::SetupEgo => clienttranslate('Initial ego draft'),
-            GamePhase::SetupPersona => clienttranslate('Persona placement'),
+            GamePhase::SetupPersona => clienttranslate('Personality placement'),
             GamePhase::End => clienttranslate('Game end'),
         };
     }
@@ -734,7 +734,7 @@ final class Notification
      */
     public static function cardsAttached(int $playerId, string $playerName, int $hostId, string $hostName, array $cards, int $handCount): Notice
     {
-        return new Notice('cardsAttached', clienttranslate('${player_name} puts ${count} memory card(s) under ${card_name}'), [
+        return new Notice('cardsAttached', clienttranslate('${player_name} puts Memory cards (${count}) under ${card_name}'), [
             'player_id' => $playerId,
             'player_name' => $playerName,
             'host_id' => $hostId,
@@ -753,7 +753,7 @@ final class Notification
      */
     public static function cardsPlacedUnderFloor(int $playerId, string $playerName, int $pos, string $roomName, array $cards, int $handCount): Notice
     {
-        return new Notice('cardsPlacedUnderFloor', clienttranslate('${player_name} places ${count} memory card(s) under ${room_name}'), [
+        return new Notice('cardsPlacedUnderFloor', clienttranslate('${player_name} places Memory cards (${count}) under ${room_name}'), [
             'player_id' => $playerId,
             'player_name' => $playerName,
             'pos' => $pos,
@@ -772,7 +772,7 @@ final class Notification
      */
     public static function cardsGainedFromFloor(int $playerId, string $playerName, int $pos, string $roomName, array $cards, int $handCount): Notice
     {
-        return new Notice('cardsGained', clienttranslate('${player_name} takes ${count} memory card(s) from under ${room_name}'), [
+        return new Notice('cardsGained', clienttranslate('${player_name} takes Memory cards (${count}) from under ${room_name}'), [
             'player_id' => $playerId,
             'player_name' => $playerName,
             'cards' => $cards,
@@ -801,7 +801,7 @@ final class Notification
         array $handCard,
         string $back,
     ): Notice {
-        return new Notice('roomCardSwappedWithHand', clienttranslate('${player_name} swaps a memory card in hand with the one in ${room_name}'), [
+        return new Notice('roomCardSwappedWithHand', clienttranslate('${player_name} swaps a Memory card in hand with the one in ${room_name}'), [
             'player_id' => $playerId,
             'player_name' => $playerName,
             'pos' => $pos,
@@ -831,7 +831,7 @@ final class Notification
     ): Notice {
         $message = $kind === 'FLOOR'
             ? clienttranslate('${player_name} swaps the floors of ${room_a} and ${room_b}')
-            : clienttranslate('${player_name} swaps the memory cards of ${room_a} and ${room_b}');
+            : clienttranslate('${player_name} swaps the Memory cards of ${room_a} and ${room_b}');
 
         return new Notice('roomsSwapped', $message, [
             'player_id' => $playerId,
