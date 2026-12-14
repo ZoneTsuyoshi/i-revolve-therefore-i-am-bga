@@ -115,7 +115,7 @@ export class ComposeState extends ActionState {
    */
   drawChoose(board) {
     const ids = composableIds(board);
-    this.bga.statusBar.setTitle(ids.length === 0 ? _('${you} have no card you can Construct') : _('${you} must choose a card to Construct'));
+    this.bga.statusBar.setTitle(ids.length === 0 ? _('${you} have no card you can construct') : _('${you} must choose a card to construct'));
     this.pickHand({
       ids,
       mode: 'single',
@@ -135,7 +135,7 @@ export class ComposeState extends ActionState {
         this.architectTableauId = null;
         this.architectHandId = null;
         this.render();
-      }, { color: 'secondary', tooltip: _('Instead of Constructing, swap a constructed card with a Memory card in your hand') });
+      }, { color: 'secondary', tooltip: _('Instead of constructing, swap a constructed card with a Memory card in your hand') });
     }
   }
 

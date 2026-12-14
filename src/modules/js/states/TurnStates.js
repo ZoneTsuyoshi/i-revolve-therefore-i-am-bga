@@ -17,13 +17,13 @@ export class ConstructState extends ActionState {
     const a = obj(this.args);
     const composeTokens = int(a.composeTokens);
     const analysisTokens = int(a.analysisTokens);
-    this.bga.statusBar.setTitle(_('${you} may Construct or Psychoanalyze'));
+    this.bga.statusBar.setTitle(_('${you} may construct or psychoanalyze'));
     this.button(_('Construct a card'), () => this.send('actStartCompose'), {
       disabled: a.phaseComposeUsed === true,
-      tooltip: a.phaseComposeUsed === true ? _('You already Constructed in the Construction phase') : undefined,
+      tooltip: a.phaseComposeUsed === true ? _('You already constructed in the Construction phase') : undefined,
     });
     // トークンが 0 個なら使用ボタンを出さない（010 §2.3）。1 個以上で使えないときは灰。領域のトークンを押しても同じ操作になる（§2.4）
-    const composeReason = composeTokens < 1 ? _('You have no Construction token') : _('There is no card you can Construct');
+    const composeReason = composeTokens < 1 ? _('You have no Construction token') : _('There is no card you can construct');
     const analysisReason = analysisTokens < 1 ? _('You have no psychoanalysis token') : _('You cannot pay for any psychoanalysis now');
     const canCompose = a.canComposeToken === true;
     const canAnalysis = a.canAnalysisToken === true;

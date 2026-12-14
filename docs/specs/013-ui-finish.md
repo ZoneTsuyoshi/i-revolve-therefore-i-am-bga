@@ -274,6 +274,7 @@
 | 床アクション | floor action | （そのまま） |
 | 周遊ボーナス | Tour bonus | （そのまま） |
 
+- **動詞は小文字**（V-1 で追記）: 文の途中の動詞は `construct` / `constructs` / `constructed` / `psychoanalyze`（英語版ルールブックの本文と同じ）。文頭とボタン・見出しだけ大文字始まり（`Construct a card`・`Psychoanalyze to Tier 2`）。名詞の用語は大文字のまま（`Construction phase`・`Construction token`・`Psychoanalysis`・`Psychic Light`・`Mind Track`・`Goal card`）。`${you} may Construct or Psychoanalyze` → `${you} may construct or psychoanalyze`、`You already Constructed in the Construction phase` → `You already constructed in the Construction phase`、`${player_name} Constructs …` → `${player_name} constructs …`。`check-terms.mjs` が文の途中の大文字の動詞を拾う。
 - **数に応じた語尾 `(s)` をやめる**: `open card(s)`・`card(s)`・`memory card(s)` は、数を文の外に出す。`${you} must take ${count} open card(s)` → **`Open cards to take: ${count}`**（ステータスバー: `Recall ${card}: open cards to take: ${count}` ではなく `Recall ${card}: take ${count} open cards` でもよいが、1 枚のとき `1 open cards` になるので使わない）。捨てる: **`Cards to discard: ${count}`**。通知（ログ）: `${player_name} draws ${count} Memory cards` は 1 枚でも `1 Memory cards` になるので、**`${player_name} draws Memory cards (${count})`** のように数を括弧に出す。
 - **名前の改名**（目標カードの英語名。`ui/texts.js:336-365` と `php/Flow/Notification.php:640-646` の両方を同時に変える。**カード名のずれはログのリンクを壊す**ので、テストで両者の一致を見る）:
 

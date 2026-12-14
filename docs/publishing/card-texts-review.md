@@ -34,7 +34,7 @@
 2. **万能鍵と万能移動鍵**: 万能鍵は Wild key、万能移動鍵トークンは Omni-Move Key token（紹介文の案）にしたため、名前が似ず別物として読めます。一方、目標カード O001 の名前案（002）は Wild Move Key Goal です。Omni-Move Key Goal に揃えるか。
 3. **目標カードの名前案の不揃い**: 002 の名前案は Level 2 Composed Goal、Light Goal、Analysis Floor Goal など、本文の用語（Construction、Psychic Light、Psychoanalysis、Mind Track）とずれています。本文の用語に揃えるか、002 の案のままか。
 4. **場札**: open cards としました（Memory deck に対して、表向きに並ぶカード）。紹介文の案に無いので、別の呼び方があれば。 → **回答（2026-11-27）: このままでよい**（英語版ルールブックの用語集の確認。[rulebook-en.md](rulebook-en.md) 6 節 No. 7）
-5. **M058（観測前夜）**: 「[心光]が配置されていない[精神]を精神分析したとき」を "When you Psychoanalyze a Mind Track card that has no Psychic Light on it" としました。「その精神カードに進んだとき」の意味で合っているか。
+5. **M058（観測前夜）**: 「[心光]が配置されていない[精神]を精神分析したとき」を "When you psychoanalyze a Mind Track card that has no Psychic Light on it" としました。「その精神カードに進んだとき」の意味で合っているか。
 6. **M064・M065・M066**: 原文（`card.csv`）は「…入る場合、[移動コスト]-1」です（作者の裁定。Q-70）。英語は "the move cost of that room is reduced by 1" としました。
 7. **M069（希望の篝火）**: 原文は「4歩以上」ですが、M067・M068 と同じ意味（Q-35）なので "4 or more rooms" にそろえました。
 8. **M061（没頭する刻）**: 鍵の並びは印刷どおり Will, Wisdom, Emotion の順です。
@@ -55,8 +55,8 @@
 | M055 記憶の目録 | ターン開始時、回廊上の2箇所のレベル1の[床]を入れ替えてもよい | At the start of your turn, you may swap 2 level 1 floor cards {floor} on the cloister |
 | M056 正義の境界線 | ターン開始時、回廊上の2箇所のレベル1の[床]を入れ替えてもよい | At the start of your turn, you may swap 2 level 1 floor cards {floor} on the cloister |
 | M057 封印された選択肢 | ターン開始時、回廊上の2箇所のレベル1の[床]を入れ替えてもよい | At the start of your turn, you may swap 2 level 1 floor cards {floor} on the cloister |
-| M058 観測前夜 | [心光]が配置されていない[精神]を精神分析したとき、[心光]+1 | When you Psychoanalyze a Mind Track card {spirit} that has no Psychic Light {light} on it, gain 1 Psychic Light {light} |
-| M059 矛盾した公理 | 精神分析時、1/2/3/4/5回目の心光の行使では[心光]を1/1/2/2/3個支払えばよい | When you Psychoanalyze, the 1st/2nd/3rd/4th/5th use of Psychic Light {light} costs only 1/1/2/2/3 {light} |
+| M058 観測前夜 | [心光]が配置されていない[精神]を精神分析したとき、[心光]+1 | When you psychoanalyze a Mind Track card {spirit} that has no Psychic Light {light} on it, gain 1 Psychic Light {light} |
+| M059 矛盾した公理 | 精神分析時、1/2/3/4/5回目の心光の行使では[心光]を1/1/2/2/3個支払えばよい | When you psychoanalyze, the 1st/2nd/3rd/4th/5th use of Psychic Light {light} costs only 1/1/2/2/3 {light} |
 | M060 あの日の残像 | レベル2の想い出カードを自己構成するとき、[エネルギー]-1 | When you construct a level 2 Memory card, reduce its energy {energy} by 1 |
 | M061 没頭する刻 | 移動フェイズで移動コストとして3種類全ての鍵([意志鍵]、[知恵鍵]、[感情鍵])を使用していれば、移動フェイズの終了時に[山札]+1 | If you paid move costs with all 3 types of key (Will {will}, Wisdom {wisdom}, Emotion {emotion}) in the Move phase, draw 1 Memory card {draw} at the end of the Move phase |
 | M062 自己矛盾 | 他の人格がいる部屋で移動フェイズを終えたとき、想起効果を2回発動できる | When you end the Move phase in a room with another personality, you can activate the recall effect twice |
@@ -85,7 +85,7 @@
 | M088 知識の方舟 | 精神分析階層を1つ上げる。ただし、この効果で第五階層に上げることはできない | Move up 1 Mind Track tier. This effect cannot take you to tier 5 |
 | M089 好きぴ | 自己構成エネルギーを支払わずにレベル1想い出カードを1枚自己構成してもよい | You may construct 1 level 1 Memory card without paying energy {energy} |
 | M090 絆の糸 | 自己構成済みカード3枚につき[万能移動鍵]+1 | For every 3 constructed cards, gain 1 Omni-Move Key token {wildkey} |
-| M094 知識の迷宮 | 精神分析時、[知恵鍵]は全て[万能鍵]として扱う | When you Psychoanalyze, treat all Wisdom keys {wisdom} as Wild keys {wild} |
+| M094 知識の迷宮 | 精神分析時、[知恵鍵]は全て[万能鍵]として扱う | When you psychoanalyze, treat all Wisdom keys {wisdom} as Wild keys {wild} |
 | M095 歓喜の残滓 | 自己構成時、[感情鍵]を持つこのターン未使用の自己構成済みカードを好きな枚数横向きにする。X枚横向きにしたら[エネルギー]-X | When you construct, turn sideways any number of your constructed cards that have an Emotion key {emotion} and have not been used this turn. If you turn X cards, reduce energy {energy} by X |
 | M096 存在の多面性 | 移動フェイズ中、[意志鍵]は全て[万能鍵]として扱う | During the Move phase, treat all Will keys {will} as Wild keys {wild} |
 | M097 文字の恩恵 | 自己構成済みの[知恵鍵]1つにつき、[心光]+1 | For each Wisdom key {wisdom} on your constructed cards, gain 1 Psychic Light {light} |
@@ -105,7 +105,7 @@
 | I07 冒険家 | 各ターンに初めて他の人格がいる部屋を通過したとき、想い出の山札から1枚引いて手札に加える | The first time each turn you pass through a room with another personality, draw 1 Memory card from the deck {draw} |
 | I08 主人公 | 自己構成をするとき、想い出カードを2枚まで追加で支払ってもよい。そうした場合、追加で支払った想い出カードを自己構成したカードの下に裏向きで置く。それらの想い出カード1枚につき自己構成スコア+1 | When you construct, you may pay up to 2 additional Memory cards. If you do, place the additionally paid Memory cards face down under the constructed card. Each of those Memory cards gives +1 Construction Score |
 | E01 頑張り屋な | 自己構成時、自己構成エネルギーを1軽減する。 | When you construct, reduce energy {energy} by 1 |
-| E02 素直な | 精神分析を行うとき、精神分析コストを1軽減する。 | When you Psychoanalyze, reduce the Psychoanalysis cost by 1 |
+| E02 素直な | 精神分析を行うとき、精神分析コストを1軽減する。 | When you psychoanalyze, reduce the Psychoanalysis cost by 1 |
 | E03 照れ屋な | ターン開始時、想い出の山札から1枚引いて手札に加える。 | At the start of your turn, draw 1 Memory card from the deck {draw} |
 | E04 気まぐれな | ターン開始時、心光を獲得する。 | At the start of your turn, gain 1 Psychic Light {light} |
 | E05 真面目な | ターン開始時、万能移動鍵トークンを獲得する。 | At the start of your turn, gain 1 Omni-Move Key token {wildkey} |

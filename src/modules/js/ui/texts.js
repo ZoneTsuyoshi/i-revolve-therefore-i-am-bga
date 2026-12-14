@@ -120,11 +120,11 @@ export function buildCardTexts() {
             },
             M058: {
                 name: _('Eve of Observation'),
-                effect: _('When you Psychoanalyze a Mind Track card {spirit} that has no Psychic Light {light} on it, gain 1 Psychic Light {light}'),
+                effect: _('When you psychoanalyze a Mind Track card {spirit} that has no Psychic Light {light} on it, gain 1 Psychic Light {light}'),
             },
             M059: {
                 name: _('Contradictory Axiom'),
-                effect: _('When you Psychoanalyze, the 1st/2nd/3rd/4th/5th use of Psychic Light {light} costs only 1/1/2/2/3 {light}'),
+                effect: _('When you psychoanalyze, the 1st/2nd/3rd/4th/5th use of Psychic Light {light} costs only 1/1/2/2/3 {light}'),
             },
             M060: {
                 name: _('Afterimage of That Day'),
@@ -246,7 +246,7 @@ export function buildCardTexts() {
             M093: { name: _('Crossing Beyond') },
             M094: {
                 name: _('Labyrinth of Knowledge'),
-                effect: _('When you Psychoanalyze, treat all Wisdom keys {wisdom} as Wild keys {wild}'),
+                effect: _('When you psychoanalyze, treat all Wisdom keys {wisdom} as Wild keys {wild}'),
             },
             M095: {
                 name: _('Remnants of Joy'),
@@ -328,7 +328,7 @@ export function buildCardTexts() {
                 effect: _('When you construct, you may pay up to 2 additional Memory cards. If you do, place the additionally paid Memory cards face down under the constructed card. Each of those Memory cards gives +1 Construction Score'),
             },
             E01: { name: _('Diligent'), effect: _('When you construct, reduce energy {energy} by 1') },
-            E02: { name: _('Candid'), effect: _('When you Psychoanalyze, reduce the Psychoanalysis cost by 1') },
+            E02: { name: _('Candid'), effect: _('When you psychoanalyze, reduce the Psychoanalysis cost by 1') },
             E03: { name: _('Shy'), effect: _('At the start of your turn, draw 1 Memory card from the deck {draw}') },
             E04: { name: _('Capricious'), effect: _('At the start of your turn, gain 1 Psychic Light {light}') },
             E05: { name: _('Earnest'), effect: _('At the start of your turn, gain 1 Omni-Move Key token {wildkey}') },

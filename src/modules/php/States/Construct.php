@@ -35,8 +35,8 @@ class Construct extends GameState
             $game,
             id: StateId::CONSTRUCT,
             type: StateType::ACTIVE_PLAYER,
-            description: clienttranslate('${actplayer} may Construct, Psychoanalyze, or end the Construction phase'),
-            descriptionMyTurn: clienttranslate('${you} may Construct, Psychoanalyze, or end the Construction phase'),
+            description: clienttranslate('${actplayer} may construct, psychoanalyze, or end the Construction phase'),
+            descriptionMyTurn: clienttranslate('${you} may construct, psychoanalyze, or end the Construction phase'),
             transitions: [
                 Transition::ACT => StateId::EFFECT_RESOLVE,
                 Transition::END => StateId::EFFECT_RESOLVE,

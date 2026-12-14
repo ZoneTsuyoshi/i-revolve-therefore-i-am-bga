@@ -61,7 +61,7 @@ final class ConstructPhase
     public function startPhaseCompose(int $player): void
     {
         if ($this->globals->turnContext()->phaseComposeUsed) {
-            throw new EffectViolation(clienttranslate('You already Constructed in the Construction phase'));
+            throw new EffectViolation(clienttranslate('You already constructed in the Construction phase'));
         }
         $this->pushAction(EffectFrame::KIND_COMPOSE, $player, ComposeContext::PHASE->value);
     }
@@ -77,7 +77,7 @@ final class ConstructPhase
             throw new EffectViolation(clienttranslate('You have no Construction token'));
         }
         if (!$this->compose->canCompose($player, ComposeContext::TOKEN, 0)) {
-            throw new EffectViolation(clienttranslate('There is no card you can Construct, so the token cannot be used'));
+            throw new EffectViolation(clienttranslate('There is no card you can construct, so the token cannot be used'));
         }
         $this->pushAction(EffectFrame::KIND_COMPOSE, $player, ComposeContext::TOKEN->value);
     }

@@ -17,13 +17,13 @@ test('extractJsonStrings: 値の文字列だけ（キーは除く）', () => {
 const run = (code, file = 'a.js') => checkTerms([{ path: file, code }]).errors;
 
 test('禁止語: compose / composition / analysis / spirit / corridor / objective / inner light / persona / (s)', () => {
-  for (const bad of ['You compose', 'Composition energy', 'An analysis', 'Analyze it', 'spirit card', 'the corridor', 'objective cards', 'inner light', 'Wild Move Key', 'your persona', 'open card(s)', 'Construct token', 'memory card', 'initial ego card']) {
+  for (const bad of ['You compose', 'Composition energy', 'An analysis', 'Analyze it', 'spirit card', 'the corridor', 'objective cards', 'inner light', 'Wild Move Key', 'your persona', 'open card(s)', 'Construct token', 'memory card', 'initial ego card', 'You may Construct', '${player_name} Constructs a card', 'When you Psychoanalyze']) {
     assert.equal(run(`_('${bad}')`).length, 1, bad);
   }
 });
 
 test('許す語: Psychoanalysis・personality・Construction・識別子の記法 {spirit}・個別の例外', () => {
-  for (const ok of ['Psychoanalysis token', 'Psychoanalyze', 'your personality', 'Construction Score', 'Mind Track card {spirit}', 'Memory card', 'Initial Ego card', '${objective_name}', 'Subjective and Objective']) {
+  for (const ok of ['Psychoanalysis token', 'Psychoanalyze', 'your personality', 'Construction Score', 'Mind Track card {spirit}', 'Memory card', 'Initial Ego card', '${objective_name}', 'Subjective and Objective', 'You may construct', 'Construct a card', 'Level 2 Constructed Goal', 'Psychoanalyze to Tier 1: pay', '${you} constructs']) {
     assert.deepEqual(run(`_('${ok}')`), [], ok);
   }
 });

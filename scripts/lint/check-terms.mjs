@@ -17,6 +17,7 @@ export const RULES = [
   { re: /\binner light/i, reason: 'inner light は Psychic Light' },
   { re: /\bwild move/i, reason: 'Wild Move Key は Omni-Move Key' },
   { re: /\bpersonas?\b/i, reason: 'persona は personality' },
+  { re: /[a-z,}] (?:Construct(?:s|ed|ing)?|Psychoanalyz(?:e|es|ed|ing))\b/, reason: '文の途中の動詞は小文字（construct / constructs / constructed / psychoanalyze）', raw: true },
   { re: /construct phase/i, reason: 'Construct phase は Construction phase' },
   { re: /construct token/i, reason: 'Construct token は Construction token' },
   { re: /\(s\)/, reason: '語尾の (s) は使わない（数を文の外に出す）' },
@@ -79,7 +80,7 @@ export function checkTerms(sources) {
       // `{spirit}` `${objective_name}` のようなアイコン・変数の記法は識別子なので見ない
       const visible = text.replace(/\$?\{[A-Za-z0-9_]+\}/g, '');
       for (const rule of RULES) {
-        if (rule.re.test(visible)) {
+        if (rule.re.test(rule.raw === true ? text : visible)) {
           errors.push(`${file}:${line}: 「${text}」: ${rule.reason}`);
           break;
         }

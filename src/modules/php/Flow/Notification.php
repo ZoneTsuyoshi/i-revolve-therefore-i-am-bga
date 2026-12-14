@@ -337,7 +337,7 @@ final class Notification
         int $tableauCount,
         int $handCount,
     ): Notice {
-        return new Notice('cardComposed', clienttranslate('${player_name} Constructs ${card_name}'), [
+        return new Notice('cardComposed', clienttranslate('${player_name} constructs ${card_name}'), [
             'player_id' => $playerId,
             'player_name' => $playerName,
             'card' => $card,

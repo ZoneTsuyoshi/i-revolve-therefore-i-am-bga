@@ -137,7 +137,7 @@ final class ComposeAction
             throw new EffectViolation(clienttranslate('You have no Construction token'));
         }
         if ($context === ComposeContext::PHASE && $this->globals->turnContext()->phaseComposeUsed) {
-            throw new EffectViolation(clienttranslate('You already Constructed in the Construction phase'));
+            throw new EffectViolation(clienttranslate('You already constructed in the Construction phase'));
         }
         $plan = $this->planner->plan($player, $context, $pending->discount, $cardId, $payment);
         $name = ($this->nameOf)($player);
@@ -210,7 +210,7 @@ final class ComposeAction
             throw new EffectViolation(clienttranslate('You have no Construction token'));
         }
         if ($context === ComposeContext::PHASE && $this->globals->turnContext()->phaseComposeUsed) {
-            throw new EffectViolation(clienttranslate('You already Constructed in the Construction phase'));
+            throw new EffectViolation(clienttranslate('You already constructed in the Construction phase'));
         }
         if (!$this->energy->architectSubstituteAllowed($player, $tableauCardId, $newCardId, $context)) {
             throw new EffectViolation(clienttranslate('That substitution is not allowed'));
