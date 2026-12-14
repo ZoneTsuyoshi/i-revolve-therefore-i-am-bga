@@ -140,7 +140,7 @@ def enclosed_dos(src, page_rects, margin=14.0, ppp=1.0):
     return out
 
 
-def redacted_doc(src, rects_px, size, rot, covered_only=True, text=True, keep_stream=None, drop_enclosed=True):
+def redacted_doc(src, rects_px, size, rot, covered_only=True, text=True, keep_stream=None, drop_enclosed=True, graphics=None):
     """カードの矩形（px）の範囲の文字・小さな図形を消した別のドキュメント（redaction。仕様書 012 §3.2）。
     covered_only=True は「矩形に完全に覆われた図形だけ」消す（枠・地・パネルは消えない）。
     drop_enclosed=True は、矩形の中にだけ描かれる Do（画像・フォーム）も取り除く。"""
@@ -153,7 +153,7 @@ def redacted_doc(src, rects_px, size, rot, covered_only=True, text=True, keep_st
     p = d[0]
     for pr in page_rects:
         p.add_redact_annot(pr, fill=False)
-    p.apply_redactions(images=0, graphics=1 if covered_only else 2, text=0 if text else 1)  # 0 = 文字を消す、1 = 残す（PyMuPDF の定数）
+    p.apply_redactions(images=0, graphics=(graphics if graphics is not None else (1 if covered_only else 2)), text=0 if text else 1)  # 0 = 文字を消す、1 = 残す（PyMuPDF の定数）
     return d
 
 

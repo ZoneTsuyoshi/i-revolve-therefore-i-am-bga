@@ -87,7 +87,7 @@ def generate(a, only, keys):
     if any(j[0] == 'objective' for j in jobs):
         import redactive
         redactive.objective_ground(a.data, table, redactive.layout(), os.path.join(a.out, '_objective-ground.png'))
-        print('  目標の地（7 枚の中央値）を作った')
+        print('  目標の地（7 枚の最頻値）を作った')
     measured_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'measured.json')
     measured = json.load(open(measured_path, encoding='utf-8')) if os.path.exists(measured_path) else {}
     with ProcessPoolExecutor() as ex:

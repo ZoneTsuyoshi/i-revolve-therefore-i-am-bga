@@ -93,17 +93,27 @@ def restore_ground(im, src, rot, rects, size, ring=24):
 
 def objective_ground(data, table, lay, path):
     """目標カード 7 枚で地（黒と淡い黄、背景の宝石）は共通なので、文と図を redaction で消した描画を 7 枚ぶん作り、
-    画素ごとの中央値で、カードごとに違う残り（トークン・影など）の無い地を復元する（補完・生成ではなく、7 枚の描画の中央値）。"""
+    画素ごとの最頻値で、カードごとに違う残り（トークン・影など）の無い地を復元する（補完・生成ではなく、7 枚の描画の中央値）。"""
     import numpy as np
     e = lay['objective']['erase']
     rects = [e['condition'], e['score']]
     ims = []
     for key, ent in sorted(table['objective'].items()):
         src = Source(os.path.join(data, 'illustrator', ent['ai']))
-        d = redacted_doc(src, rects, LAND_SIZE, ent['rot'])
+        # 図形は消さず（宝石の面は矩形に完全に入る小さな多角形で、消すと欠ける）、生きた文字だけを消す。
+        # 図は 7 枚で位置が違うので、画素ごとの中央値で消える
+        d = redacted_doc(src, rects, LAND_SIZE, ent['rot'], drop_enclosed=False, graphics=0)
         ims.append(np.asarray(src.render(trim_clip(*CENTER), PPP * SS, doc=d, rot=ent['rot'], alpha=True)))
-    med = np.median(np.stack(ims), axis=0).astype('uint8')
-    Image.fromarray(med, 'RGBA').save(path)
+    st = np.stack(ims)  # (7, H, W, 4)
+    # 画素ごとの最頻値: 地・宝石は 7 枚で同じ値、図は枚ごとに違う値。図が重なる画素でも、7 枚のうち同じ値が最も多いものを選ぶ
+    packed = (st[..., 0].astype(np.uint32) << 24) | (st[..., 1].astype(np.uint32) << 16) | (st[..., 2].astype(np.uint32) << 8) | st[..., 3]
+    counts = np.stack([(packed == packed[i]).sum(0) for i in range(len(ims))])  # (7, H, W)
+    best = counts.argmax(0)
+    mode = np.take_along_axis(st, best[None, ..., None], axis=0)[0]
+    med = np.median(st, axis=0).astype('uint8')
+    # 同じ値が 2 枚以上無い画素（全部違う）は中央値
+    mode = np.where((counts.max(0) >= 2)[..., None], mode, med).astype('uint8')
+    Image.fromarray(mode, 'RGBA').save(path)
     return path
 
 
