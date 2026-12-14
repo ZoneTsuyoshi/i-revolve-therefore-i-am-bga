@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import {
-  SHEETS, SHEET_IDS, SOURCE_SIZE, UI_ITEMS, cardSource, uiOutputSize,
+  SHEETS, SHEET_IDS, SOURCE_SIZE, UI_ITEMS, TRIM_ALPHA, cardSource, trimPlan, uiOutputSize,
   buildTable, renderTable, cellOf,
 } from './lib/sprite-layout.mjs';
 import { checkSprites } from './check-sprites.mjs';
@@ -26,6 +26,24 @@ function parseArgs(argv) {
     else throw new Error(`不明なオプション: ${argv[i]}`);
   }
   return o;
+}
+
+/** アルファが TRIM_ALPHA を超える画素の外接矩形（原寸。端を含む） */
+async function alphaBounds(buf) {
+  const { data, info } = await sharp(buf).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  let x0 = info.width, y0 = info.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < info.height; y++) {
+    for (let x = 0; x < info.width; x++) {
+      if (data[(y * info.width + x) * 4 + 3] > TRIM_ALPHA) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+    }
+  }
+  if (x1 < 0) throw new Error('絵が空です（アルファが閾値以下）');
+  return { x0, y0, x1, y1 };
 }
 
 const within = (v, [lo, hi]) => v >= lo && v <= hi;
@@ -71,8 +89,14 @@ async function main() {
   const uiSizes = {};
   for (const item of UI_ITEMS) {
     const src = await loadSource(opts.data, item.src, item.key);
+    if (item.size === 'trim') {
+      const bbox = await alphaBounds(src.buf);
+      src.plan = trimPlan(bbox);
+      uiSizes[item.key] = uiOutputSize(item, src.w, src.h, bbox);
+    } else {
+      uiSizes[item.key] = uiOutputSize(item, src.w, src.h);
+    }
     uiSources.set(item.key, src);
-    uiSizes[item.key] = uiOutputSize(item, src.w, src.h);
   }
 
   // 2〜4. 縮小・合成・書き出し
@@ -86,8 +110,11 @@ async function main() {
     if (s.kind === 'ui') {
       for (const item of UI_ITEMS) {
         const r = table.ui[item.key];
-        const buf = await sharp(uiSources.get(item.key).buf)
-          .resize(r.w, r.h, { fit: 'fill', kernel: 'lanczos3' }).png().toBuffer();
+        const src = uiSources.get(item.key);
+        const base = src.plan === undefined
+          ? sharp(src.buf)
+          : sharp(src.buf).extract({ left: src.plan.left, top: src.plan.top, width: src.plan.width, height: src.plan.height });
+        const buf = await base.resize(r.w, r.h, { fit: 'fill', kernel: 'lanczos3' }).png().toBuffer();
         inputs.push({ input: buf, left: r.x, top: r.y });
       }
     } else {

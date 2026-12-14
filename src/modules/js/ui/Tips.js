@@ -311,7 +311,12 @@ export class Tips {
         tip.style.visibility = 'hidden';
         document.body.append(tip);
         const element = target.element;
-        const rect = element.getBoundingClientRect();
+        // プレイヤーパネルの項目（.ir-pp-item）は、パネル全体を避ける（兄弟の項目を覆わない。013 L-3）: 対象の矩形をパネルの矩形まで広げる
+        const own = element.getBoundingClientRect();
+        const panel = element.closest('.ir-pp')?.getBoundingClientRect();
+        const rect = panel === undefined
+            ? own
+            : { left: Math.min(own.left, panel.left), top: Math.min(own.top, panel.top), right: Math.max(own.right, panel.right), bottom: Math.max(own.bottom, panel.bottom) };
         if (model === null) {
             const text = document.createElement('div');
             text.className = 'ir-tip-text';
@@ -320,7 +325,7 @@ export class Tips {
             this.arrange(tip, rect, [null], touch, () => {});
         } else {
             const landscape = isLandscapeKey(target.key);
-            const tableWidth = element.classList.contains('ir-card') ? rect.width : 0;
+            const tableWidth = element.classList.contains('ir-card') ? own.width : 0;
             /** @type {Array<number | null>} */
             const widths = [...imageWidthSteps(imageWidthRange({ landscape, tableWidth })), null];
             const info = buildInfo(model, this.deps.imgUrl);
@@ -348,7 +353,7 @@ export class Tips {
      * 画像の幅の候補を大きい順に試し、画面に収まる最初の形に決めて置く（011 §6.4）。どれも収まらなければ最後（文字だけ）を、
      * 収まる大きさに縮めて置く。タッチで開いたときだけ、最後の手段として中身のスクロールを許す。
      * @param {HTMLElement} tip
-     * @param {DOMRect} rect
+     * @param {{ left: number, top: number, right: number, bottom: number }} rect
      * @param {Array<number | null>} widths
      * @param {boolean} touch
      * @param {(width: number | null) => void} apply

@@ -10,8 +10,11 @@
  * - 6: 実際にスクロールする入れ子の要素がない
  * - 8: 角丸が 3px を超える要素は、許可した部品（トークン・心光・キューブ・コマの画像、BGA 標準のボタン）だけ
  * - 10: 表示中の英語名（`.ir-caption`。Card captions）が、他の表示中の文字の要素（レールのラベル・見出し・注記・他の英語名）やカードと交差しない（U-20）
+ * - 11: アイコン（鍵・錠前・床アクション・エネルギー・スコア・トークン・パネルの手札）の見かけの高さが 18px 以上（013 §3.1。スプライトの絵の外接矩形で測る）
+ * - 12: `.ir-pp-item` の中で、アイコンと値の矩形が交わらない（013 §3.1）
+ * - 13: 部屋の扉（裏向きの想い出カード）が床カードの下半分（上端から 50% より下）を覆わない（013 §3.3）
  * （検査 9 は `runBlockedClickCheck`。検査 7 は `locateTipTarget` / `measureTip`）
- * @returns {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[] }}
+ * @returns {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[] }}
  */
 export function runChecks() {
   /** 検査 8 で角丸を許す部品（物理的に丸い部品の画像の要素。仕様書 011 §1.1） */
@@ -28,8 +31,8 @@ export function runChecks() {
     return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden';
   };
   const uniq = (/** @type {string[]} */ list) => [...new Set(list)];
-  /** @type {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[] }} */
-  const out = { 2: [], 3: [], 4: [], 5: [], 6: [], 8: [], 10: [] };
+  /** @type {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[] }} */
+  const out = { 2: [], 3: [], 4: [], 5: [], 6: [], 8: [], 10: [], 11: [], 12: [], 13: [] };
 
   // 2: 浮いた要素
   for (const e of document.querySelectorAll(scope)) {
@@ -128,7 +131,50 @@ export function runChecks() {
     }
   }
 
-  for (const key of /** @type {const} */ ([2, 3, 4, 5, 6, 8, 10])) {
+  // 11: アイコンの見かけの高さ（枠の高さ × 絵が枠に占める割合。鍵・錠前は 013 で切り詰め済みで 54/56、スコアは 60/64、ほかは枠いっぱい）
+  const MIN_ICON = 18;
+  const artRatio = (/** @type {string} */ key) => (key.startsWith('key_') || key.startsWith('lock_') ? 54 / 56 : (key === 'icon_score' ? 60 / 64 : 1));
+  for (const e of document.querySelectorAll('#ir-root [data-ir-ui], .ir-pp [data-ir-ui], .ir-tip [data-ir-ui]')) {
+    const key = /** @type {HTMLElement} */ (e).dataset.irUi ?? '';
+    if (!/^(key_|lock_|icon_|token_)/.test(key) || !visible(e) || e.classList.contains('ir-light')) {
+      continue;
+    }
+    const seen = rectOf(e).height * artRatio(key);
+    if (seen < MIN_ICON - 0.3) {
+      out[11].push(`${label(e)} ${key}（見かけ ${seen.toFixed(1)}px）`);
+    }
+  }
+  for (const e of document.querySelectorAll('.ir-pp-icon.ir-sym')) {
+    if (visible(e) && rectOf(e).height < MIN_ICON) {
+      out[11].push(`${label(e)}（${rectOf(e).height}px）`);
+    }
+  }
+
+  // 12: パネルの項目の中でアイコンと値が重ならない
+  for (const item of document.querySelectorAll('.ir-pp-item')) {
+    const icon = item.querySelector('.ir-pp-icon');
+    const value = item.querySelector('.ir-pp-value');
+    if (icon !== null && value !== null && visible(icon) && visible(value) && crosses(rectOf(icon), rectOf(value))) {
+      out[12].push(`${item.getAttribute('data-item') ?? ''}: アイコンと値が重なる`);
+    }
+  }
+
+  // 13: 扉が床カードの下半分を覆わない（床の上端から 50% より下に、扉の下端が来ない）
+  for (const room of document.querySelectorAll('#ir-root .ir-room')) {
+    const floor = room.querySelector('.ir-room-floor-box');
+    const door = room.querySelector('.ir-room-card-box');
+    if (floor === null || door === null || !visible(floor) || !visible(door)) {
+      continue;
+    }
+    const f = rectOf(floor);
+    const d = rectOf(door);
+    const limit = f.top + f.height * 0.5;
+    if (d.bottom > limit + 0.6) {
+      out[13].push(`部屋 ${room.getAttribute('data-pos') ?? ''}: 扉の下端が床の ${Math.round(((d.bottom - f.top) / f.height) * 1000) / 10}% まで届く`);
+    }
+  }
+
+  for (const key of /** @type {const} */ ([2, 3, 4, 5, 6, 8, 10, 11, 12, 13])) {
     out[key] = uniq(out[key]);
   }
   return out;
@@ -198,8 +244,9 @@ export function locateTipTarget({ name, selector }) {
     if (r.width < 4 || r.height < 4 || r.left < 0 || r.right > window.innerWidth || r.top < barBottom || r.bottom > window.innerHeight) {
       continue;
     }
-    // 中心が別の部品（部屋の想い出カードなど）に隠れているときは、下側・上側の点でも試す
-    const points = [[0.5, 0.5], [0.5, 0.92], [0.5, 0.08], [0.1, 0.5], [0.9, 0.5]];
+    // 中心が別の部品（部屋の想い出カードなど）に隠れているときは、下側・上側の点でも試す。
+    // 床カードの中心（50%）は扉の下端とほぼ一致する（013 §3.3）ので、扉に当たらない下半分の点（75%）を先に試す
+    const points = [[0.5, 0.75], [0.5, 0.5], [0.5, 0.92], [0.5, 0.08], [0.1, 0.5], [0.9, 0.5]];
     const found = points
       .map(([fx, fy]) => ({ x: r.left + r.width * fx, y: r.top + r.height * fy }))
       .find((p) => {

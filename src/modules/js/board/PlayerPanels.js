@@ -179,12 +179,12 @@ export class PlayerPanels {
         /**
          * @param {string} name
          * @param {string} title
-         * @param {string | null} sprite UI スプライトのキー（null なら iconClass の CSS 描画）
-         * @param {string} [iconClass]
+         * @param {string} sprite UI スプライトのキー。`symbol:` で始まるときは記号の SVG（`createSymbol`。手札のカードの束）
          */
-        const item = (name, title, sprite, iconClass = '') => {
-            const icon = el('span', { class: `ir-pp-icon ${iconClass}`.trim(), attrs: { 'aria-hidden': 'true' } });
-            if (sprite !== null) {
+        const item = (name, title, sprite) => {
+            const icon = sprite.startsWith('symbol:') ? createSymbol(sprite.slice('symbol:'.length)) : el('span', { attrs: { 'aria-hidden': 'true' } });
+            icon.classList.add('ir-pp-icon');
+            if (!sprite.startsWith('symbol:')) {
                 paintUiSprite(icon, sprite, this.deps.imgUrl);
             }
             const value = el('span', { class: 'ir-pp-value', data: { item: name } });
@@ -195,7 +195,7 @@ export class PlayerPanels {
         const keys = KEY_KINDS.map(({ kind, sprite }) => item(`key${kind}`, keyTitle(kind), sprite));
         // 2 行まで（010 §4）。トークンと精神階層は領域・精神トラックにあるのでここには出さない
         const root = el('div', { class: 'ir-pp', data: { player: playerId } }, [
-            row(item('score', _('Construction Score'), 'icon_score'), item('hand', _('Hand (cards)'), null, 'ir-hand-icon')),
+            row(item('score', _('Construction Score'), 'icon_score'), item('hand', _('Hand (cards)'), 'symbol:cards')),
             row(...keys),
             this.navButton(playerId),
         ]);

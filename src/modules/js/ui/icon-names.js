@@ -39,6 +39,8 @@ export const SYMBOLS = {
     check: { paths: ['M3 8.5l3.2 3.2L13 4.8'], label: 'Selected' },
     'chevron-down': { paths: ['M3.5 6l4.5 4.5L12.5 6'], label: 'Down' },
     warn: { paths: ['M8 2.2L14.6 13.6H1.4Z', 'M8 6.4v3.6', 'M8 11.7v0.3'], label: 'Warning' },
+    // 重ねたカード 2 枚（プレイヤーパネルの手札の枚数。013 §3.1。重ねの線も viewBox の中に収める）
+    cards: { paths: ['M3 5.5h6a1 1 0 0 1 1 1v7.5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1z', 'M6 5.5V2.5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1V10a1 1 0 0 1-1 1h-3'], label: 'Cards' },
 };
 
 /** @typedef {{ text: string } | { icon: string }} TextPart */
