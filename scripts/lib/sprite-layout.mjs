@@ -10,15 +10,15 @@ export const MEMORY_BACK_KEYS = ['Rev1B', 'Rev1F', 'Rev1H', 'Rev2B', 'Rev2F', 'R
 export const FLOOR_KEYS = range(1, 12).map((n) => `F${pad(n, 2)}`);
 export const FLOOR_BACK_KEYS = ['Frev1', 'Frev2'];
 export const SPIRIT_KEYS = ['R1A', 'R1B', 'R1C', 'R2', 'R3A', 'R3B', 'R3C', 'R4', 'R5'];
-export const SPIRIT_BACK_KEYS = range(1, 5).map((n) => `Rrev${n}`);
 export const EGO_KEYS = range(1, 8).map((n) => `I${pad(n, 2)}`);
 export const ENHANCED_KEYS = range(1, 5).map((n) => `E${pad(n, 2)}`);
 export const OBJECTIVE_KEYS = range(1, 7).map((n) => `O${pad(n, 3)}`);
 
 const MEM_ORDER = [...MEMORY_KEYS, ...MEMORY_BACK_KEYS];
+// 画面に出ない裏面（Irev・Orev・Rrev1〜5）は入れない（012 Q4。日本語の大きな文字があり、使わないので外す）
 const LAND_ORDER = [
-  ...FLOOR_KEYS, ...FLOOR_BACK_KEYS, ...SPIRIT_KEYS, ...SPIRIT_BACK_KEYS,
-  ...EGO_KEYS, 'Irev', ...ENHANCED_KEYS, 'Erev', ...OBJECTIVE_KEYS, 'Orev',
+  ...FLOOR_KEYS, ...FLOOR_BACK_KEYS, ...SPIRIT_KEYS,
+  ...EGO_KEYS, ...ENHANCED_KEYS, 'Erev', ...OBJECTIVE_KEYS,
 ];
 
 // ---- シート定義 ----
@@ -43,6 +43,21 @@ export const SOURCE_SIZE = {
   land: { w: [1005, 1009], h: [721, 725] },
 };
 
+/**
+ * 文字なしの面（`npm run build:card-faces` が build/card-faces/ に作る）から作るキー（012 §13.3）。
+ * 想い出の裏（Rev*）と床の裏（Frev*）は印刷版のまま（`cardSource`）。
+ * @param {string} key
+ * @returns {boolean}
+ */
+export function isFaceKey(key) {
+  return !/^(Rev[12][BFH]|Frev[12])$/.test(key);
+}
+
+/** 面の画像のファイル名（build/card-faces/ からの相対パス） */
+export function faceSource(key) {
+  return `${key}.png`;
+}
+
 // ---- 原本ファイル（data/ からの相対パス） ----
 export function cardSource(key) {
   let m;
@@ -63,7 +78,8 @@ export function cardSource(key) {
 
 // ---- UI スプライト（キー定義順に左から右へ詰める） ----
 // size: 'token' = 96x96、'native' = 原寸、'h64' = 高さ 64 に縮小、
-// 'trim' = 絵の外接矩形（アルファ TRIM_ALPHA 超。上下左右に TRIM_MARGIN px の余白）で切り詰め、絵の高さを TRIM_ART_H に縮小（013 §3.1。鍵・錠前は原画の周りの余白が大きく、枠のままでは見かけが小さい）
+// 'trim' = 絵の外接矩形（アルファ TRIM_ALPHA 超。上下左右に TRIM_MARGIN px の余白）で切り詰め、絵の高さを `artH`（既定 TRIM_ART_H）に縮小（013 §3.1）。`maxW` があれば絵の幅もその以下にする。
+// src = data/ からの相対パス、face = build/card-faces/ からの相対パス（原稿から作った絵。012 §13.2）
 export const UI_ITEMS = [
   { key: 'token_light', src: 'tokens/tokenHR.png', size: 'token' },
   { key: 'token_wildkey', src: 'tokens/tokenM.png', size: 'token' },
@@ -78,28 +94,46 @@ export const UI_ITEMS = [
   { key: 'cube_yellow', src: 'piecies/cube/cube_yellow@4x.png', size: 'native' },
   { key: 'cube_green', src: 'piecies/cube/cube_green@4x.png', size: 'native' },
   { key: 'cube_blue', src: 'piecies/cube/cube_blue@4x.png', size: 'native' },
-  { key: 'key_wisdom', src: 'icons/key_book@4x.png', size: 'trim' },
-  { key: 'key_will', src: 'icons/key_fire@4x.png', size: 'trim' },
-  { key: 'key_emotion', src: 'icons/key_heart@4x.png', size: 'trim' },
-  { key: 'key_wild', src: 'icons/key_general@4x.png', size: 'trim' },
-  { key: 'lock_wisdom', src: 'icons/lock_book@4x.png', size: 'trim' },
-  { key: 'lock_will', src: 'icons/lock_fire@4x.png', size: 'trim' },
-  { key: 'lock_emotion', src: 'icons/lock_heart@4x.png', size: 'trim' },
-  { key: 'icon_draw', src: 'icons/draw@4x.png', size: 'h64' },
-  { key: 'icon_open', src: 'icons/opendraw@4x.png', size: 'h64' },
-  { key: 'icon_energy', src: 'icons/cost@4x.png', size: 'h64' },
-  { key: 'icon_score', src: 'icons/score@4x.png', size: 'h64' },
+  // ここから原稿（icons.ai）から切り出した絵（build/card-faces/icons/。`face`）。絵の外接矩形で切り詰め、表示の 2 倍の解像度で持つ（014 §1、012 §13.2）
+  { key: 'key_wisdom', face: 'icons/key_book.png', size: 'trim' },
+  { key: 'key_will', face: 'icons/key_fire.png', size: 'trim' },
+  { key: 'key_emotion', face: 'icons/key_heart.png', size: 'trim' },
+  { key: 'key_wild', face: 'icons/key_general.png', size: 'trim' },
+  { key: 'lock_wisdom', face: 'icons/lock_book.png', size: 'trim' },
+  { key: 'lock_will', face: 'icons/lock_fire.png', size: 'trim' },
+  { key: 'lock_emotion', face: 'icons/lock_heart.png', size: 'trim' },
+  { key: 'icon_draw', face: 'icons/icon_draw.png', size: 'trim' },
+  { key: 'icon_open', face: 'icons/icon_open.png', size: 'trim' },
+  { key: 'icon_energy', face: 'icons/icon_energy.png', size: 'trim' },
+  { key: 'icon_energy_free', face: 'icons/icon_energy_free.png', size: 'trim' },
+  { key: 'icon_score', face: 'icons/icon_score.png', size: 'trim' },
+  { key: 'icon_discard', face: 'icons/icon_discard.png', size: 'trim' },
+  { key: 'icon_swap', face: 'icons/icon_swap.png', size: 'trim' },
+  { key: 'icon_foot', face: 'icons/icon_foot.png', size: 'trim' },
+  { key: 'act_construct', face: 'icons/act_construct.png', size: 'trim' },
+  { key: 'act_analysis', face: 'icons/act_analysis.png', size: 'trim' },
+  { key: 'move_phase', face: 'icons/move_phase.png', size: 'trim' },
+  { key: 'kind_turn_start', face: 'icons/kind_turn_start.png', size: 'trim' },
+  { key: 'kind_activated', face: 'icons/kind_activated.png', size: 'trim' },
+  { key: 'kind_constant', face: 'icons/kind_constant.png', size: 'trim', maxW: 160 },
+  { key: 'kind_instant', face: 'icons/kind_instant.png', size: 'trim' },
+  { key: 'kind_held', face: 'icons/kind_held.png', size: 'trim' },
+  { key: 'meeple_gray', face: 'icons/meeple_gray.png', size: 'trim' },
+  // 第三階層の BONUS の欄に置く「強化自我」の札（漢字を消した 4 ピースの列。横長）
+  { key: 'tile_enhanced_ego', face: 'icons/tile_enhanced_ego.png', size: 'trim', artH: 80, maxW: 320 },
 ];
 export const UI_KEYS = UI_ITEMS.map((i) => i.key);
 
 export const TRIM_ALPHA = 16;
 export const TRIM_MARGIN = 1;
 /** 切り詰めた絵の高さ（px）。表示の高さ 18px の 3 倍（DPR 2 でもぼやけない） */
-export const TRIM_ART_H = 54;
+export const TRIM_ART_H = 96;
 
 // 切り詰めの切り出し範囲（原寸の座標）と縮小率。bbox = { x0, y0, x1, y1 }（アルファが閾値を超える画素の外接矩形。端を含む）
-export function trimPlan(bbox) {
-  const scale = TRIM_ART_H / (bbox.y1 - bbox.y0 + 1);
+export function trimPlan(bbox, item = {}) {
+  const artH = item.artH ?? TRIM_ART_H;
+  const artW = bbox.x1 - bbox.x0 + 1;
+  const scale = Math.min(artH / (bbox.y1 - bbox.y0 + 1), (item.maxW ?? Infinity) / artW);
   const m = Math.ceil(TRIM_MARGIN / scale);
   const left = bbox.x0 - m;
   const top = bbox.y0 - m;
@@ -112,7 +146,7 @@ export function trimPlan(bbox) {
 export function uiOutputSize(item, w, h, bbox) {
   if (item.size === 'trim') {
     if (bbox === undefined) throw new Error(`${item.key}: 切り詰めには外接矩形が必要です`);
-    const t = trimPlan(bbox);
+    const t = trimPlan(bbox, item);
     return { w: t.outW, h: t.outH };
   }
   if (item.size === 'token') return { w: 96, h: 96 };
