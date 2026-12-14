@@ -41,3 +41,4 @@ id_ed25519*
 
 # ローカルのプレビューの撮影の出力（scripts/preview/shoot.mjs）
 /scripts/preview/out/
+__pycache__/

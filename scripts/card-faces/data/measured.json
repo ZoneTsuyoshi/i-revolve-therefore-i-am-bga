@@ -1,0 +1,497 @@
+{
+ "M001": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M002": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M003": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M004": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M005": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M006": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M007": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M008": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M009": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M010": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M011": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M012": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M013": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M014": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M015": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M016": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M017": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M018": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M019": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M020": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M021": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M022": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M023": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M024": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M025": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M026": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M027": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M028": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M029": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M030": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M031": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M032": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M033": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M034": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M035": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M036": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M037": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M038": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M039": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M040": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M041": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M042": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M043": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M044": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M045": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M046": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M047": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M048": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M049": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M050": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M051": {
+  "effect": false,
+  "keys": 1,
+  "level": 1
+ },
+ "M052": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M053": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M054": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M055": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M056": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M057": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M058": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M059": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M060": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M061": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M062": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M063": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M064": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M065": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M066": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M067": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M068": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M069": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M070": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M071": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M072": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M073": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M074": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M075": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M076": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M077": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M078": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M079": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M080": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M081": {
+  "effect": true,
+  "keys": 1,
+  "level": 1
+ },
+ "M082": {
+  "effect": false,
+  "keys": 2,
+  "level": 1
+ },
+ "M083": {
+  "effect": false,
+  "keys": 2,
+  "level": 1
+ },
+ "M084": {
+  "effect": false,
+  "keys": 2,
+  "level": 1
+ },
+ "M085": {
+  "effect": true,
+  "keys": 2,
+  "level": 2
+ },
+ "M086": {
+  "effect": true,
+  "keys": 2,
+  "level": 2
+ },
+ "M087": {
+  "effect": true,
+  "keys": 2,
+  "level": 2
+ },
+ "M088": {
+  "effect": true,
+  "keys": 2,
+  "level": 2
+ },
+ "M089": {
+  "effect": true,
+  "keys": 2,
+  "level": 2
+ },
+ "M090": {
+  "effect": true,
+  "keys": 2,
+  "level": 2
+ },
+ "M091": {
+  "effect": false,
+  "keys": 2,
+  "level": 2
+ },
+ "M092": {
+  "effect": false,
+  "keys": 2,
+  "level": 2
+ },
+ "M093": {
+  "effect": false,
+  "keys": 2,
+  "level": 2
+ },
+ "M094": {
+  "effect": true,
+  "keys": 2,
+  "level": 2
+ },
+ "M095": {
+  "effect": true,
+  "keys": 2,
+  "level": 2
+ },
+ "M096": {
+  "effect": true,
+  "keys": 2,
+  "level": 2
+ },
+ "M097": {
+  "effect": true,
+  "keys": 2,
+  "level": 2
+ },
+ "M098": {
+  "effect": true,
+  "keys": 2,
+  "level": 2
+ },
+ "M099": {
+  "effect": true,
+  "keys": 2,
+  "level": 2
+ }
+}

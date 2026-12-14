@@ -1,0 +1,862 @@
+{
+ "ego": {
+  "I01": {
+   "ai": "ability/ability0_base001000.ai",
+   "err": 58.71,
+   "ratio": 3.21,
+   "rot": 90
+  },
+  "I02": {
+   "ai": "ability/ability0_base002000.ai",
+   "err": 55.0,
+   "ratio": 3.43,
+   "rot": 90
+  },
+  "I03": {
+   "ai": "ability/ability0_base003000.ai",
+   "err": 63.02,
+   "ratio": 2.96,
+   "rot": 90
+  },
+  "I04": {
+   "ai": "ability/ability0_base004000.ai",
+   "err": 57.26,
+   "ratio": 3.26,
+   "rot": 90
+  },
+  "I05": {
+   "ai": "ability/ability0_base005000.ai",
+   "err": 47.49,
+   "ratio": 3.92,
+   "rot": 90
+  },
+  "I06": {
+   "ai": "ability/ability0_base006000.ai",
+   "err": 52.48,
+   "ratio": 3.61,
+   "rot": 90
+  },
+  "I07": {
+   "ai": "ability/ability0_base007000.ai",
+   "err": 49.29,
+   "ratio": 4.23,
+   "rot": 90
+  },
+  "I08": {
+   "ai": "ability/ability0_base008000.ai",
+   "err": 58.21,
+   "ratio": 3.26,
+   "rot": 90
+  }
+ },
+ "enhanced": {
+  "E01": {
+   "ai": "ability/ability3_base001000.ai",
+   "err": 47.45,
+   "ratio": 3.84,
+   "rot": 90
+  },
+  "E02": {
+   "ai": "ability/ability3_base002000.ai",
+   "err": 49.6,
+   "ratio": 3.63,
+   "rot": 90
+  },
+  "E03": {
+   "ai": "ability/ability3_base003000.ai",
+   "err": 44.32,
+   "ratio": 4.06,
+   "rot": 90
+  },
+  "E04": {
+   "ai": "ability/ability3_base004000.ai",
+   "err": 47.89,
+   "ratio": 3.75,
+   "rot": 90
+  },
+  "E05": {
+   "ai": "ability/ability3_base005000.ai",
+   "err": 38.25,
+   "ratio": 5.16,
+   "rot": 90
+  }
+ },
+ "erev": {
+  "Erev": {
+   "ai": "ability/ability3_rev.ai",
+   "err": 24.83,
+   "ratio": 99,
+   "rot": -90
+  }
+ },
+ "floor": {
+  "F01": {
+   "ai": "floor/lv2_v3/floor_lv2_base001000.ai",
+   "err": 30.42,
+   "ratio": 3.74,
+   "rot": 90
+  },
+  "F02": {
+   "ai": "floor/lv1_v2/floor_lv1_base007000.ai",
+   "err": 22.07,
+   "ratio": 2.71,
+   "rot": 90
+  },
+  "F03": {
+   "ai": "floor/lv1_v2/floor_lv1_base001000.ai",
+   "err": 26.9,
+   "ratio": 2.08,
+   "rot": 90
+  },
+  "F04": {
+   "ai": "floor/lv2_v3/floor_lv2_base002000.ai",
+   "err": 33.25,
+   "ratio": 3.03,
+   "rot": 90
+  },
+  "F05": {
+   "ai": "floor/lv1_v2/floor_lv1_base004000.ai",
+   "err": 26.53,
+   "ratio": 2.28,
+   "rot": 90
+  },
+  "F06": {
+   "ai": "floor/lv1_v2/floor_lv1_base008000.ai",
+   "err": 21.73,
+   "ratio": 2.82,
+   "rot": 90
+  },
+  "F07": {
+   "ai": "floor/lv2_v3/floor_lv2_base003000.ai",
+   "err": 38.75,
+   "ratio": 2.97,
+   "rot": 90
+  },
+  "F08": {
+   "ai": "floor/lv1_v2/floor_lv1_base002000.ai",
+   "err": 27.25,
+   "ratio": 1.99,
+   "rot": 90
+  },
+  "F09": {
+   "ai": "floor/lv1_v2/floor_lv1_base003000.ai",
+   "err": 29.18,
+   "ratio": 3.33,
+   "rot": 90
+  },
+  "F10": {
+   "ai": "floor/lv2_v3/floor_lv2_base004000.ai",
+   "err": 30.86,
+   "ratio": 3.48,
+   "rot": 90
+  },
+  "F11": {
+   "ai": "floor/lv1_v2/floor_lv1_base005000.ai",
+   "err": 28.61,
+   "ratio": 2.01,
+   "rot": 90
+  },
+  "F12": {
+   "ai": "floor/lv1_v2/floor_lv1_base006000.ai",
+   "err": 31.72,
+   "ratio": 3.67,
+   "rot": 90
+  }
+ },
+ "memory": {
+  "M001": {
+   "ai": "main/lv1/main1_card001000.ai",
+   "err": 45.82,
+   "ratio": 2.49,
+   "rot": 0
+  },
+  "M002": {
+   "ai": "main/lv1/main1_card002000.ai",
+   "err": 45.46,
+   "ratio": 2.44,
+   "rot": 0
+  },
+  "M003": {
+   "ai": "main/lv1/main1_card003000.ai",
+   "err": 55.9,
+   "ratio": 2.02,
+   "rot": 0
+  },
+  "M004": {
+   "ai": "main/lv1/main1_card004000.ai",
+   "err": 54.05,
+   "ratio": 2.02,
+   "rot": 0
+  },
+  "M005": {
+   "ai": "main/lv1/main1_card005000.ai",
+   "err": 52.43,
+   "ratio": 2.38,
+   "rot": 0
+  },
+  "M006": {
+   "ai": "main/lv1/main1_card006000.ai",
+   "err": 60.01,
+   "ratio": 1.84,
+   "rot": 0
+  },
+  "M007": {
+   "ai": "main/lv1/main1_card007000.ai",
+   "err": 48.35,
+   "ratio": 2.27,
+   "rot": 0
+  },
+  "M008": {
+   "ai": "main/lv1/main1_card008000.ai",
+   "err": 47.08,
+   "ratio": 2.33,
+   "rot": 0
+  },
+  "M009": {
+   "ai": "main/lv1/main1_card009000.ai",
+   "err": 53.61,
+   "ratio": 2.01,
+   "rot": 0
+  },
+  "M010": {
+   "ai": "main/lv1/main1_card010000.ai",
+   "err": 52.55,
+   "ratio": 2.04,
+   "rot": 0
+  },
+  "M011": {
+   "ai": "main/lv1/main1_card011000.ai",
+   "err": 46.75,
+   "ratio": 2.59,
+   "rot": 0
+  },
+  "M012": {
+   "ai": "main/lv1/main1_card012000.ai",
+   "err": 50.05,
+   "ratio": 2.31,
+   "rot": 0
+  },
+  "M013": {
+   "ai": "main/lv1/main1_card013000.ai",
+   "err": 59.61,
+   "ratio": 2.01,
+   "rot": 0
+  },
+  "M014": {
+   "ai": "main/lv1/main1_card014000.ai",
+   "err": 52.98,
+   "ratio": 1.98,
+   "rot": 0
+  },
+  "M015": {
+   "ai": "main/lv1/main1_card015000.ai",
+   "err": 54.57,
+   "ratio": 2.16,
+   "rot": 0
+  },
+  "M016": {
+   "ai": "main/lv1/main1_card016000.ai",
+   "err": 49.18,
+   "ratio": 2.03,
+   "rot": 0
+  },
+  "M017": {
+   "ai": "main/lv1/main1_card017000.ai",
+   "err": 48.4,
+   "ratio": 2.38,
+   "rot": 0
+  },
+  "M018": {
+   "ai": "main/lv1/main1_card018000.ai",
+   "err": 49.79,
+   "ratio": 2.41,
+   "rot": 0
+  },
+  "M019": {
+   "ai": "main/lv1/main1_card019000.ai",
+   "err": 55.64,
+   "ratio": 2.03,
+   "rot": 0
+  },
+  "M020": {
+   "ai": "main/lv1/main1_card020000.ai",
+   "err": 56.67,
+   "ratio": 2.05,
+   "rot": 0
+  },
+  "M021": {
+   "ai": "main/lv1/main1_card021000.ai",
+   "err": 51.42,
+   "ratio": 2.08,
+   "rot": 0
+  },
+  "M022": {
+   "ai": "main/lv1/main1_card022000.ai",
+   "err": 59.54,
+   "ratio": 1.95,
+   "rot": 0
+  },
+  "M023": {
+   "ai": "main/lv1/main1_card023000.ai",
+   "err": 55.97,
+   "ratio": 2.09,
+   "rot": 0
+  },
+  "M024": {
+   "ai": "main/lv1/main1_card024000.ai",
+   "err": 57.61,
+   "ratio": 2.05,
+   "rot": 0
+  },
+  "M025": {
+   "ai": "main/lv1/main1_card025000.ai",
+   "err": 54.25,
+   "ratio": 2.02,
+   "rot": 0
+  },
+  "M026": {
+   "ai": "main/lv1/main1_card026000.ai",
+   "err": 54.12,
+   "ratio": 2.12,
+   "rot": 0
+  },
+  "M027": {
+   "ai": "main/lv1/main1_card027000.ai",
+   "err": 51.54,
+   "ratio": 2.0,
+   "rot": 0
+  },
+  "M028": {
+   "ai": "main/lv1/main1_card028000.ai",
+   "err": 47.72,
+   "ratio": 2.21,
+   "rot": 0
+  },
+  "M029": {
+   "ai": "main/lv1/main1_card029000.ai",
+   "err": 45.47,
+   "ratio": 2.64,
+   "rot": 0
+  },
+  "M030": {
+   "ai": "main/lv1/main1_card030000.ai",
+   "err": 55.88,
+   "ratio": 2.14,
+   "rot": 0
+  },
+  "M031": {
+   "ai": "main/lv1/main1_card031000.ai",
+   "err": 52.09,
+   "ratio": 2.28,
+   "rot": 0
+  },
+  "M032": {
+   "ai": "main/lv1/main1_card032000.ai",
+   "err": 55.26,
+   "ratio": 2.15,
+   "rot": 0
+  },
+  "M033": {
+   "ai": "main/lv1/main1_card033000.ai",
+   "err": 65.16,
+   "ratio": 1.72,
+   "rot": 0
+  },
+  "M034": {
+   "ai": "main/lv1/main1_card034000.ai",
+   "err": 50.52,
+   "ratio": 2.45,
+   "rot": 0
+  },
+  "M035": {
+   "ai": "main/lv1/main1_card035000.ai",
+   "err": 48.7,
+   "ratio": 2.55,
+   "rot": 0
+  },
+  "M036": {
+   "ai": "main/lv1/main1_card036000.ai",
+   "err": 56.04,
+   "ratio": 2.29,
+   "rot": 0
+  },
+  "M037": {
+   "ai": "main/lv1/main1_card037000.ai",
+   "err": 52.85,
+   "ratio": 2.01,
+   "rot": 0
+  },
+  "M038": {
+   "ai": "main/lv1/main1_card038000.ai",
+   "err": 52.01,
+   "ratio": 2.31,
+   "rot": 0
+  },
+  "M039": {
+   "ai": "main/lv1/main1_card039000.ai",
+   "err": 49.5,
+   "ratio": 2.51,
+   "rot": 0
+  },
+  "M040": {
+   "ai": "main/lv1/main1_card040000.ai",
+   "err": 53.9,
+   "ratio": 2.05,
+   "rot": 0
+  },
+  "M041": {
+   "ai": "main/lv1/main1_card041000.ai",
+   "err": 52.43,
+   "ratio": 2.19,
+   "rot": 0
+  },
+  "M042": {
+   "ai": "main/lv1/main1_card042000.ai",
+   "err": 53.13,
+   "ratio": 2.07,
+   "rot": 0
+  },
+  "M043": {
+   "ai": "main/lv1/main1_card043000.ai",
+   "err": 49.11,
+   "ratio": 2.18,
+   "rot": 0
+  },
+  "M044": {
+   "ai": "main/lv1/main1_card044000.ai",
+   "err": 51.83,
+   "ratio": 2.29,
+   "rot": 0
+  },
+  "M045": {
+   "ai": "main/lv1/main1_card045000.ai",
+   "err": 49.64,
+   "ratio": 2.26,
+   "rot": 0
+  },
+  "M046": {
+   "ai": "main/lv1/main1_card046000.ai",
+   "err": 46.39,
+   "ratio": 2.25,
+   "rot": 0
+  },
+  "M047": {
+   "ai": "main/lv1/main1_card047000.ai",
+   "err": 51.48,
+   "ratio": 2.09,
+   "rot": 0
+  },
+  "M048": {
+   "ai": "main/lv1/main1_card048000.ai",
+   "err": 49.57,
+   "ratio": 2.26,
+   "rot": 0
+  },
+  "M049": {
+   "ai": "main/lv1/main1_card049000.ai",
+   "err": 56.19,
+   "ratio": 1.97,
+   "rot": 0
+  },
+  "M050": {
+   "ai": "main/lv1/main1_card050000.ai",
+   "err": 58.05,
+   "ratio": 1.91,
+   "rot": 0
+  },
+  "M051": {
+   "ai": "main/lv1/main1_card051000.ai",
+   "err": 58.49,
+   "ratio": 2.1,
+   "rot": 0
+  },
+  "M052": {
+   "ai": "main/lv1/main1_card052000.ai",
+   "err": 45.5,
+   "ratio": 2.37,
+   "rot": 0
+  },
+  "M053": {
+   "ai": "main/lv1/main1_card053000.ai",
+   "err": 57.41,
+   "ratio": 2.02,
+   "rot": 0
+  },
+  "M054": {
+   "ai": "main/lv1/main1_card054000.ai",
+   "err": 51.01,
+   "ratio": 2.65,
+   "rot": 0
+  },
+  "M055": {
+   "ai": "main/lv1/main1_card055000.ai",
+   "err": 49.76,
+   "ratio": 2.25,
+   "rot": 0
+  },
+  "M056": {
+   "ai": "main/lv1/main1_card056000.ai",
+   "err": 52.77,
+   "ratio": 2.25,
+   "rot": 0
+  },
+  "M057": {
+   "ai": "main/lv1/main1_card057000.ai",
+   "err": 58.99,
+   "ratio": 2.12,
+   "rot": 0
+  },
+  "M058": {
+   "ai": "main/lv1/main1_card058000.ai",
+   "err": 59.45,
+   "ratio": 1.77,
+   "rot": 0
+  },
+  "M059": {
+   "ai": "main/lv1/main1_card059000.ai",
+   "err": 50.88,
+   "ratio": 2.18,
+   "rot": 0
+  },
+  "M060": {
+   "ai": "main/lv1/main1_card060000.ai",
+   "err": 56.91,
+   "ratio": 2.02,
+   "rot": 0
+  },
+  "M061": {
+   "ai": "main/lv1/main1_card061000.ai",
+   "err": 49.61,
+   "ratio": 2.28,
+   "rot": 0
+  },
+  "M062": {
+   "ai": "main/lv1/main1_card062000.ai",
+   "err": 47.27,
+   "ratio": 2.54,
+   "rot": 0
+  },
+  "M063": {
+   "ai": "main/lv1/main1_card063000.ai",
+   "err": 60.16,
+   "ratio": 1.82,
+   "rot": 0
+  },
+  "M064": {
+   "ai": "main/lv1/main1_card064000.ai",
+   "err": 50.36,
+   "ratio": 2.35,
+   "rot": 0
+  },
+  "M065": {
+   "ai": "main/lv1/main1_card065000.ai",
+   "err": 49.01,
+   "ratio": 2.38,
+   "rot": 0
+  },
+  "M066": {
+   "ai": "main/lv1/main1_card066000.ai",
+   "err": 53.13,
+   "ratio": 2.19,
+   "rot": 0
+  },
+  "M067": {
+   "ai": "main/lv1/main1_card067000.ai",
+   "err": 59.32,
+   "ratio": 2.06,
+   "rot": 0
+  },
+  "M068": {
+   "ai": "main/lv1/main1_card068000.ai",
+   "err": 56.05,
+   "ratio": 2.17,
+   "rot": 0
+  },
+  "M069": {
+   "ai": "main/lv1/main1_card069000.ai",
+   "err": 53.81,
+   "ratio": 2.09,
+   "rot": 0
+  },
+  "M070": {
+   "ai": "main/lv1/main1_card070000.ai",
+   "err": 53.33,
+   "ratio": 2.05,
+   "rot": 0
+  },
+  "M071": {
+   "ai": "main/lv1/main1_card071000.ai",
+   "err": 47.83,
+   "ratio": 2.34,
+   "rot": 0
+  },
+  "M072": {
+   "ai": "main/lv1/main1_card072000.ai",
+   "err": 48.1,
+   "ratio": 2.58,
+   "rot": 0
+  },
+  "M073": {
+   "ai": "main/lv1/main1_card073000.ai",
+   "err": 60.25,
+   "ratio": 1.82,
+   "rot": 0
+  },
+  "M074": {
+   "ai": "main/lv1/main1_card074000.ai",
+   "err": 51.08,
+   "ratio": 2.11,
+   "rot": 0
+  },
+  "M075": {
+   "ai": "main/lv1/main1_card075000.ai",
+   "err": 49.12,
+   "ratio": 2.39,
+   "rot": 0
+  },
+  "M076": {
+   "ai": "main/lv1/main1_card076000.ai",
+   "err": 60.9,
+   "ratio": 1.64,
+   "rot": 0
+  },
+  "M077": {
+   "ai": "main/lv1/main1_card077000.ai",
+   "err": 62.71,
+   "ratio": 1.64,
+   "rot": 0
+  },
+  "M078": {
+   "ai": "main/lv1/main1_card078000.ai",
+   "err": 58.9,
+   "ratio": 1.97,
+   "rot": 0
+  },
+  "M079": {
+   "ai": "main/lv1/main1_card079000.ai",
+   "err": 58.87,
+   "ratio": 2.04,
+   "rot": 0
+  },
+  "M080": {
+   "ai": "main/lv1/main1_card080000.ai",
+   "err": 51.32,
+   "ratio": 2.23,
+   "rot": 0
+  },
+  "M081": {
+   "ai": "main/lv1/main1_card081000.ai",
+   "err": 52.36,
+   "ratio": 2.05,
+   "rot": 0
+  },
+  "M082": {
+   "ai": "main/lv1/main1_card082000.ai",
+   "err": 51.78,
+   "ratio": 2.23,
+   "rot": 0
+  },
+  "M083": {
+   "ai": "main/lv1/main1_card083000.ai",
+   "err": 50.16,
+   "ratio": 2.33,
+   "rot": 0
+  },
+  "M084": {
+   "ai": "main/lv1/main1_card084000.ai",
+   "err": 55.06,
+   "ratio": 2.27,
+   "rot": 0
+  },
+  "M085": {
+   "ai": "main/lv2/main2_card001000.ai",
+   "err": 58.51,
+   "ratio": 1.96,
+   "rot": 0
+  },
+  "M086": {
+   "ai": "main/lv2/main2_card002000.ai",
+   "err": 54.56,
+   "ratio": 2.19,
+   "rot": 0
+  },
+  "M087": {
+   "ai": "main/lv2/main2_card003000.ai",
+   "err": 60.5,
+   "ratio": 2.07,
+   "rot": 0
+  },
+  "M088": {
+   "ai": "main/lv2/main2_card004000.ai",
+   "err": 48.48,
+   "ratio": 2.2,
+   "rot": 0
+  },
+  "M089": {
+   "ai": "main/lv2/main2_card005000.ai",
+   "err": 43.21,
+   "ratio": 2.98,
+   "rot": 0
+  },
+  "M090": {
+   "ai": "main/lv2/main2_card006000.ai",
+   "err": 55.22,
+   "ratio": 2.27,
+   "rot": 0
+  },
+  "M091": {
+   "ai": "main/lv2/main2_card007000.ai",
+   "err": 48.81,
+   "ratio": 2.19,
+   "rot": 0
+  },
+  "M092": {
+   "ai": "main/lv2/main2_card008000.ai",
+   "err": 47.38,
+   "ratio": 2.34,
+   "rot": 0
+  },
+  "M093": {
+   "ai": "main/lv2/main2_card009000.ai",
+   "err": 49.46,
+   "ratio": 2.41,
+   "rot": 0
+  },
+  "M094": {
+   "ai": "main/lv2/main2_card010000.ai",
+   "err": 60.02,
+   "ratio": 2.09,
+   "rot": 0
+  },
+  "M095": {
+   "ai": "main/lv2/main2_card011000.ai",
+   "err": 59.05,
+   "ratio": 2.13,
+   "rot": 0
+  },
+  "M096": {
+   "ai": "main/lv2/main2_card012000.ai",
+   "err": 53.18,
+   "ratio": 2.4,
+   "rot": 0
+  },
+  "M097": {
+   "ai": "main/lv2/main2_card013000.ai",
+   "err": 48.14,
+   "ratio": 2.44,
+   "rot": 0
+  },
+  "M098": {
+   "ai": "main/lv2/main2_card014000.ai",
+   "err": 46.27,
+   "ratio": 2.39,
+   "rot": 0
+  },
+  "M099": {
+   "ai": "main/lv2/main2_card015000.ai",
+   "err": 48.26,
+   "ratio": 2.1,
+   "rot": 0
+  }
+ },
+ "objective": {
+  "O001": {
+   "ai": "objective/objective_base001000.ai",
+   "err": 51.5,
+   "ratio": 4.05,
+   "rot": 90
+  },
+  "O002": {
+   "ai": "objective/objective_base002000.ai",
+   "err": 49.0,
+   "ratio": 4.51,
+   "rot": 90
+  },
+  "O003": {
+   "ai": "objective/objective_base003000.ai",
+   "err": 51.59,
+   "ratio": 3.18,
+   "rot": 90
+  },
+  "O004": {
+   "ai": "objective/objective_base004000.ai",
+   "err": 49.99,
+   "ratio": 3.48,
+   "rot": 90
+  },
+  "O005": {
+   "ai": "objective/objective_base005000.ai",
+   "err": 40.58,
+   "ratio": 3.97,
+   "rot": 90
+  },
+  "O006": {
+   "ai": "objective/objective_base006000.ai",
+   "err": 44.74,
+   "ratio": 3.67,
+   "rot": 90
+  },
+  "O007": {
+   "ai": "objective/objective_base007000.ai",
+   "err": 42.92,
+   "ratio": 3.83,
+   "rot": 90
+  }
+ },
+ "spirit": {
+  "R1A": {
+   "ai": "research/research1a.ai",
+   "err": 56.01,
+   "ratio": 1.18,
+   "rot": 90
+  },
+  "R1B": {
+   "ai": "research/research1b.ai",
+   "err": 25.62,
+   "ratio": 1.58,
+   "rot": 90
+  },
+  "R1C": {
+   "ai": "research/research1c.ai",
+   "err": 24.69,
+   "ratio": 1.67,
+   "rot": 90
+  },
+  "R2": {
+   "ai": "research/research2.ai",
+   "err": 55.23,
+   "ratio": 3.41,
+   "rot": 90
+  },
+  "R3A": {
+   "ai": "research/research3a.ai",
+   "err": 53.65,
+   "ratio": 1.2,
+   "rot": 90
+  },
+  "R3B": {
+   "ai": "research/research3b.ai",
+   "err": 24.06,
+   "ratio": 1.68,
+   "rot": 90
+  },
+  "R3C": {
+   "ai": "research/research3c.ai",
+   "err": 26.26,
+   "ratio": 1.59,
+   "rot": 90
+  },
+  "R4": {
+   "ai": "research/research4.ai",
+   "err": 49.16,
+   "ratio": 3.79,
+   "rot": 90
+  },
+  "R5": {
+   "ai": "research/research5.ai",
+   "err": 55.13,
+   "ratio": 3.44,
+   "rot": 90
+  }
+ }
+}
