@@ -101,12 +101,12 @@ test('床カード: 部屋名、レベル、周遊ボーナス、床アクショ
 test('精神カード: 階層、コスト、心光の有無、ボーナス', () => {
   const tier2 = describeCard('R2', ctx({ spiritHasLight: () => true }));
   assert.equal(tier2?.title, '');
-  assert.deepEqual(tier2?.stats, ['Cost: {lock_wisdom}{lock_emotion}{lock_will}', 'Psychic Light: {light}']);
+  assert.deepEqual(tier2?.stats, ['Psychic Light: {light}']);
   assert.equal(tier2?.sections[0].label, 'Bonus');
   const taken = describeCard('R2', ctx({ spiritHasLight: () => false }));
-  assert.equal(taken?.stats[1], 'Psychic Light: taken');
+  assert.equal(taken?.stats[0], 'Psychic Light: taken');
   const top = describeCard('R5', ctx());
-  assert.equal(top?.stats.length, 1);
+  assert.equal(top?.stats.length, 0);
   assert.match(top?.sections[0].text ?? '', /win the game immediately/);
 });
 

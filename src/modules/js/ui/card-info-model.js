@@ -242,21 +242,6 @@ function tourBonusText(bonus) {
 }
 
 /**
- * 精神カードのコスト（`{ WISDOM: 2 }`）→ 錠前のアイコンの並び。
- * @param {unknown} cost
- * @returns {string}
- */
-function spiritCostIcons(cost) {
-    let icons = '';
-    if (cost !== null && typeof cost === 'object' && !Array.isArray(cost)) {
-        for (const type of ['WISDOM', 'EMOTION', 'WILL']) {
-            icons += lockIcon(type).repeat(toInt(/** @type {Record<string, unknown>} */ (cost)[type]));
-        }
-    }
-    return icons;
-}
-
-/**
  * カードの下に出す短い英語名（プレイヤー設定 Card captions。009 §8.7）。裏面・不明なキーは undefined。
  * @param {string} key
  * @param {import('./texts.js').CardTexts} texts
@@ -384,10 +369,7 @@ function describeSpirit(key, ctx) {
     /** @type {string[]} */
     const stats = [];
     if (def !== undefined) {
-        const icons = spiritCostIcons(def.cost);
-        if (icons !== '') {
-            stats.push(`${_('Cost')}: ${icons}`);
-        }
+        // コスト（錠前と ×N）は面の COST の欄に出る（外す）
         if (def.hasLight === true) {
             const now = ctx.spiritHasLight?.(key) ?? true;
             stats.push(`${_('Psychic Light')}: ${now ? '{light}' : _('taken')}`);
