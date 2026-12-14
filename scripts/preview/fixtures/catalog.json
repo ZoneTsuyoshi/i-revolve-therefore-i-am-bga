@@ -51,7 +51,7 @@
         {
             "type": 4,
             "id": "M004",
-            "nameEn": "Unsolved Structure",
+            "nameEn": "Unsolved Form",
             "nameId": "unsolved_structure",
             "count": 1,
             "level": 1,
@@ -99,7 +99,7 @@
         {
             "type": 7,
             "id": "M007",
-            "nameEn": "Faded Photograph",
+            "nameEn": "Faded Photo",
             "nameId": "faded_photograph",
             "count": 1,
             "level": 1,
@@ -131,7 +131,7 @@
         {
             "type": 9,
             "id": "M009",
-            "nameEn": "Unreached Feelings",
+            "nameEn": "Unsent Feelings",
             "nameId": "unreached_feelings",
             "count": 1,
             "level": 1,
@@ -179,7 +179,7 @@
         {
             "type": 12,
             "id": "M012",
-            "nameEn": "Hollow Information",
+            "nameEn": "Hollow Data",
             "nameId": "hollow_information",
             "count": 1,
             "level": 1,
@@ -227,7 +227,7 @@
         {
             "type": 15,
             "id": "M015",
-            "nameEn": "Edge of Consciousness",
+            "nameEn": "Edge of Mind",
             "nameId": "edge_of_consciousness",
             "count": 1,
             "level": 1,
@@ -243,7 +243,7 @@
         {
             "type": 16,
             "id": "M016",
-            "nameEn": "Forgetting Memories",
+            "nameEn": "Fading Memories",
             "nameId": "forgetting_memories",
             "count": 1,
             "level": 1,
@@ -291,7 +291,7 @@
         {
             "type": 19,
             "id": "M019",
-            "nameEn": "Limit of Understanding",
+            "nameEn": "Limits of Insight",
             "nameId": "limit_of_understanding",
             "count": 1,
             "level": 1,
@@ -323,7 +323,7 @@
         {
             "type": 21,
             "id": "M021",
-            "nameEn": "Formula of the Self",
+            "nameEn": "Self Equation",
             "nameId": "formula_of_the_self",
             "count": 1,
             "level": 1,
@@ -339,7 +339,7 @@
         {
             "type": 22,
             "id": "M022",
-            "nameEn": "Collapse of Reason",
+            "nameEn": "Reason Undone",
             "nameId": "collapse_of_reason",
             "count": 1,
             "level": 1,
@@ -403,7 +403,7 @@
         {
             "type": 26,
             "id": "M026",
-            "nameEn": "Forgotten Promise",
+            "nameEn": "Lost Promise",
             "nameId": "forgotten_promise",
             "count": 1,
             "level": 1,
@@ -451,7 +451,7 @@
         {
             "type": 29,
             "id": "M029",
-            "nameEn": "Ancient Aesthetics",
+            "nameEn": "Ancient Beauty",
             "nameId": "ancient_aesthetics",
             "count": 1,
             "level": 1,
@@ -467,7 +467,7 @@
         {
             "type": 30,
             "id": "M030",
-            "nameEn": "Contradictory Decision",
+            "nameEn": "Torn Decision",
             "nameId": "contradictory_decision",
             "count": 1,
             "level": 1,
@@ -563,7 +563,7 @@
         {
             "type": 36,
             "id": "M036",
-            "nameEn": "Repeating Routine",
+            "nameEn": "Endless Routine",
             "nameId": "repeating_routine",
             "count": 1,
             "level": 1,
@@ -595,7 +595,7 @@
         {
             "type": 38,
             "id": "M038",
-            "nameEn": "Whisper of the Void",
+            "nameEn": "Whispering Void",
             "nameId": "whisper_of_the_void",
             "count": 1,
             "level": 1,
@@ -691,7 +691,7 @@
         {
             "type": 44,
             "id": "M044",
-            "nameEn": "Thorns of Jealousy",
+            "nameEn": "Jealous Thorns",
             "nameId": "thorns_of_jealousy",
             "count": 1,
             "level": 1,
@@ -707,7 +707,7 @@
         {
             "type": 45,
             "id": "M045",
-            "nameEn": "Premonition of Innovation",
+            "nameEn": "Hint of Change",
             "nameId": "premonition_of_innovation",
             "count": 1,
             "level": 1,
@@ -723,7 +723,7 @@
         {
             "type": 46,
             "id": "M046",
-            "nameEn": "Origin of the Labyrinth",
+            "nameEn": "Maze's Origin",
             "nameId": "origin_of_the_labyrinth",
             "count": 1,
             "level": 1,
@@ -819,7 +819,7 @@
         {
             "type": 52,
             "id": "M052",
-            "nameEn": "Choice and Future",
+            "nameEn": "Choice & Future",
             "nameId": "choice_and_future",
             "count": 1,
             "level": 1,
@@ -835,7 +835,7 @@
         {
             "type": 53,
             "id": "M053",
-            "nameEn": "Subjective and Objective",
+            "nameEn": "Subject & Object",
             "nameId": "subjective_and_objective",
             "count": 1,
             "level": 1,
@@ -867,7 +867,7 @@
         {
             "type": 55,
             "id": "M055",
-            "nameEn": "Catalog of Memories",
+            "nameEn": "Memory Catalog",
             "nameId": "catalog_of_memories",
             "count": 1,
             "level": 1,
@@ -883,7 +883,7 @@
         {
             "type": 56,
             "id": "M056",
-            "nameEn": "Boundary of Justice",
+            "nameEn": "Line of Justice",
             "nameId": "boundary_of_justice",
             "count": 1,
             "level": 1,
@@ -915,7 +915,7 @@
         {
             "type": 58,
             "id": "M058",
-            "nameEn": "Eve of Observation",
+            "nameEn": "Observation Eve",
             "nameId": "eve_of_observation",
             "count": 2,
             "level": 1,
@@ -931,7 +931,7 @@
         {
             "type": 59,
             "id": "M059",
-            "nameEn": "Contradictory Axiom",
+            "nameEn": "Flawed Axiom",
             "nameId": "contradictory_axiom",
             "count": 2,
             "level": 1,
@@ -947,7 +947,7 @@
         {
             "type": 60,
             "id": "M060",
-            "nameEn": "Afterimage of That Day",
+            "nameEn": "That Day's Trace",
             "nameId": "afterimage_of_that_day",
             "count": 2,
             "level": 1,
@@ -963,7 +963,7 @@
         {
             "type": 61,
             "id": "M061",
-            "nameEn": "Moment of Immersion",
+            "nameEn": "Deep Immersion",
             "nameId": "moment_of_immersion",
             "count": 2,
             "level": 1,
@@ -1011,7 +1011,7 @@
         {
             "type": 64,
             "id": "M064",
-            "nameEn": "Preserved Moment",
+            "nameEn": "Frozen Moment",
             "nameId": "preserved_moment",
             "count": 1,
             "level": 1,
@@ -1027,7 +1027,7 @@
         {
             "type": 65,
             "id": "M065",
-            "nameEn": "Amid Contemplation",
+            "nameEn": "Deep in Thought",
             "nameId": "amid_contemplation",
             "count": 1,
             "level": 1,
@@ -1059,7 +1059,7 @@
         {
             "type": 67,
             "id": "M067",
-            "nameEn": "Great Mind's Inspiration",
+            "nameEn": "Flash of Genius",
             "nameId": "great_minds_inspiration",
             "count": 3,
             "level": 1,
@@ -1075,7 +1075,7 @@
         {
             "type": 68,
             "id": "M068",
-            "nameEn": "Summer Solstice Afternoon",
+            "nameEn": "Midsummer Day",
             "nameId": "summer_solstice_afternoon",
             "count": 3,
             "level": 1,
@@ -1107,7 +1107,7 @@
         {
             "type": 70,
             "id": "M070",
-            "nameEn": "Structure of the Terminus",
+            "nameEn": "Final Structure",
             "nameId": "structure_of_the_terminus",
             "count": 2,
             "level": 1,
@@ -1155,7 +1155,7 @@
         {
             "type": 73,
             "id": "M073",
-            "nameEn": "Severed Ring of Thought",
+            "nameEn": "Severed Thought",
             "nameId": "severed_ring_of_thought",
             "count": 2,
             "level": 1,
@@ -1187,7 +1187,7 @@
         {
             "type": 75,
             "id": "M075",
-            "nameEn": "Proof of Friendship",
+            "nameEn": "True Friendship",
             "nameId": "proof_of_friendship",
             "count": 2,
             "level": 1,
@@ -1267,7 +1267,7 @@
         {
             "type": 80,
             "id": "M080",
-            "nameEn": "Words of Forgiveness",
+            "nameEn": "Forgiving Words",
             "nameId": "words_of_forgiveness",
             "count": 3,
             "level": 1,
@@ -1299,7 +1299,7 @@
         {
             "type": 82,
             "id": "M082",
-            "nameEn": "Between Finite and Infinite",
+            "nameEn": "Finite & Infinite",
             "nameId": "between_finite_and_infinite",
             "count": 2,
             "level": 1,
@@ -1333,7 +1333,7 @@
         {
             "type": 84,
             "id": "M084",
-            "nameEn": "Legs That Kept Running",
+            "nameEn": "Tireless Legs",
             "nameId": "legs_that_kept_running",
             "count": 2,
             "level": 1,
@@ -1350,7 +1350,7 @@
         {
             "type": 85,
             "id": "M085",
-            "nameEn": "That Which Illuminates",
+            "nameEn": "Illuminator",
             "nameId": "that_which_illuminates",
             "count": 2,
             "level": 2,
@@ -1384,7 +1384,7 @@
         {
             "type": 87,
             "id": "M087",
-            "nameEn": "Lingering Scent of Courage",
+            "nameEn": "Scent of Courage",
             "nameId": "lingering_scent_of_courage",
             "count": 2,
             "level": 2,
@@ -1452,7 +1452,7 @@
         {
             "type": 91,
             "id": "M091",
-            "nameEn": "Map of the Infinite Cloister",
+            "nameEn": "Map of Infinity",
             "nameId": "map_of_the_infinite_cloister",
             "count": 1,
             "level": 2,
@@ -1503,7 +1503,7 @@
         {
             "type": 94,
             "id": "M094",
-            "nameEn": "Labyrinth of Knowledge",
+            "nameEn": "Knowledge Maze",
             "nameId": "labyrinth_of_knowledge",
             "count": 2,
             "level": 2,
@@ -1537,7 +1537,7 @@
         {
             "type": 96,
             "id": "M096",
-            "nameEn": "Many Facets of Existence",
+            "nameEn": "Facets of Being",
             "nameId": "many_facets_of_existence",
             "count": 2,
             "level": 2,
@@ -1554,7 +1554,7 @@
         {
             "type": 97,
             "id": "M097",
-            "nameEn": "Blessing of Letters",
+            "nameEn": "Gift of Letters",
             "nameId": "blessing_of_letters",
             "count": 1,
             "level": 2,
@@ -1571,7 +1571,7 @@
         {
             "type": 98,
             "id": "M098",
-            "nameEn": "Warmth of Mother's Hand",
+            "nameEn": "Mother's Warmth",
             "nameId": "warmth_of_mothers_hand",
             "count": 1,
             "level": 2,
@@ -1588,7 +1588,7 @@
         {
             "type": 99,
             "id": "M099",
-            "nameEn": "Wishes Passed Down",
+            "nameEn": "Inherited Wishes",
             "nameId": "wishes_passed_down",
             "count": 1,
             "level": 2,

@@ -46,60 +46,60 @@ export function buildCardTexts() {
             M001: { name: _('Abandoned Idea') },
             M002: { name: _('Deja Vu') },
             M003: { name: _('Desolation') },
-            M004: { name: _('Unsolved Structure') },
+            M004: { name: _('Unsolved Form') },
             M005: { name: _('Portrait') },
             M006: { name: _('Price of Freedom') },
-            M007: { name: _('Faded Photograph') },
+            M007: { name: _('Faded Photo') },
             M008: { name: _('Prophetic Dream') },
-            M009: { name: _('Unreached Feelings') },
+            M009: { name: _('Unsent Feelings') },
             M010: { name: _('Closed Logic') },
             M011: { name: _('Glitter of Tears') },
-            M012: { name: _('Hollow Information') },
+            M012: { name: _('Hollow Data') },
             M013: { name: _('The Question') },
             M014: { name: _('Fate of Wisdom') },
-            M015: { name: _('Edge of Consciousness') },
-            M016: { name: _('Forgetting Memories') },
+            M015: { name: _('Edge of Mind') },
+            M016: { name: _('Fading Memories') },
             M017: { name: _('Pressure') },
             M018: { name: _('Mighty Barrier') },
-            M019: { name: _('Limit of Understanding') },
+            M019: { name: _('Limits of Insight') },
             M020: { name: _('Childhood Fear') },
-            M021: { name: _('Formula of the Self') },
-            M022: { name: _('Collapse of Reason') },
+            M021: { name: _('Self Equation') },
+            M022: { name: _('Reason Undone') },
             M023: { name: _('Melancholy') },
             M024: { name: _('Weight of Justice') },
             M025: { name: _('Broken Continuity') },
-            M026: { name: _('Forgotten Promise') },
+            M026: { name: _('Lost Promise') },
             M027: { name: _('Back of Parting') },
             M028: { name: _('Distorted Record') },
-            M029: { name: _('Ancient Aesthetics') },
-            M030: { name: _('Contradictory Decision') },
+            M029: { name: _('Ancient Beauty') },
+            M030: { name: _('Torn Decision') },
             M031: { name: _('Vague Memory') },
             M032: { name: _('Suspended Guilt') },
             M033: { name: _('Spilling Stardust') },
             M034: { name: _('Key of Thought') },
             M035: { name: _('Leaving the Nest') },
-            M036: { name: _('Repeating Routine') },
+            M036: { name: _('Endless Routine') },
             M037: { name: _('Echoing Question') },
-            M038: { name: _('Whisper of the Void') },
+            M038: { name: _('Whispering Void') },
             M039: { name: _('Prison of Illusion') },
             M040: { name: _('Diary') },
             M041: { name: _('End of Betrayal') },
             M042: { name: _('Tangled Opinions') },
             M043: { name: _('Archive') },
-            M044: { name: _('Thorns of Jealousy') },
-            M045: { name: _('Premonition of Innovation') },
-            M046: { name: _('Origin of the Labyrinth') },
+            M044: { name: _('Jealous Thorns') },
+            M045: { name: _('Hint of Change') },
+            M046: { name: _('Maze\'s Origin') },
             M047: { name: _('Vanished Routine') },
             M048: { name: _('Beyond Existence') },
             M049: { name: _('Echo of Eidos') },
             M050: { name: _('Taste of Tears') },
             M051: { name: _('Spiral Guidance') },
             M052: {
-                name: _('Choice and Future'),
+                name: _('Choice & Future'),
                 effect: _('At the start of your turn, you may swap 2 Memory cards of the same level on the cloister'),
             },
             M053: {
-                name: _('Subjective and Objective'),
+                name: _('Subject & Object'),
                 effect: _('At the start of your turn, you may swap 2 Memory cards of the same level on the cloister'),
             },
             M054: {
@@ -107,11 +107,11 @@ export function buildCardTexts() {
                 effect: _('At the start of your turn, you may swap 2 Memory cards of the same level on the cloister'),
             },
             M055: {
-                name: _('Catalog of Memories'),
+                name: _('Memory Catalog'),
                 effect: _('At the start of your turn, you may swap 2 level 1 floor cards {floor} on the cloister'),
             },
             M056: {
-                name: _('Boundary of Justice'),
+                name: _('Line of Justice'),
                 effect: _('At the start of your turn, you may swap 2 level 1 floor cards {floor} on the cloister'),
             },
             M057: {
@@ -119,19 +119,19 @@ export function buildCardTexts() {
                 effect: _('At the start of your turn, you may swap 2 level 1 floor cards {floor} on the cloister'),
             },
             M058: {
-                name: _('Eve of Observation'),
+                name: _('Observation Eve'),
                 effect: _('When you psychoanalyze a Mind Track card {spirit} that has no Psychic Light {light} on it, gain 1 Psychic Light {light}'),
             },
             M059: {
-                name: _('Contradictory Axiom'),
+                name: _('Flawed Axiom'),
                 effect: _('When you psychoanalyze, the 1st/2nd/3rd/4th/5th use of Psychic Light {light} costs only 1/1/2/2/3 {light}'),
             },
             M060: {
-                name: _('Afterimage of That Day'),
+                name: _('That Day\'s Trace'),
                 effect: _('When you construct a level 2 Memory card, reduce its energy {energy} by 1'),
             },
             M061: {
-                name: _('Moment of Immersion'),
+                name: _('Deep Immersion'),
                 effect: _('If you paid move costs with all 3 types of key (Will {will}, Wisdom {wisdom}, Emotion {emotion}) in the Move phase, draw 1 Memory card {draw} at the end of the Move phase'),
             },
             M062: {
@@ -143,11 +143,11 @@ export function buildCardTexts() {
                 effect: _('In the Move phase, the 1st/2nd/3rd/4th/5th use of Psychic Light {light} costs only 1/1/2/2/3 {light}'),
             },
             M064: {
-                name: _('Preserved Moment'),
+                name: _('Frozen Moment'),
                 effect: _('In the Move phase, the first time you enter a level 2 room this turn, the move cost of that room is reduced by 1'),
             },
             M065: {
-                name: _('Amid Contemplation'),
+                name: _('Deep in Thought'),
                 effect: _('In the Move phase, the first time you enter a level 2 room this turn, the move cost of that room is reduced by 1'),
             },
             M066: {
@@ -155,11 +155,11 @@ export function buildCardTexts() {
                 effect: _('In the Move phase, the first time you enter a level 2 room this turn, the move cost of that room is reduced by 1'),
             },
             M067: {
-                name: _('Great Mind\'s Inspiration'),
+                name: _('Flash of Genius'),
                 effect: _('When you have moved 4 or more rooms in a turn, gain 1 Psychic Light {light}'),
             },
             M068: {
-                name: _('Summer Solstice Afternoon'),
+                name: _('Midsummer Day'),
                 effect: _('If you have moved 4 or more rooms in a turn, reduce energy {energy} by 1 the first time you construct that turn'),
             },
             M069: {
@@ -167,7 +167,7 @@ export function buildCardTexts() {
                 effect: _('When you have moved 4 or more rooms in a turn, take 1 open card {open}'),
             },
             M070: {
-                name: _('Structure of the Terminus'),
+                name: _('Final Structure'),
                 effect: _('When you construct, the 1st/2nd/3rd/4th/5th use of Psychic Light {light} costs only 1/1/2/2/3 {light}'),
             },
             M071: {
@@ -179,7 +179,7 @@ export function buildCardTexts() {
                 effect: _('At the start of your turn, warp into any room. A room you warp into is not counted as entered'),
             },
             M073: {
-                name: _('Severed Ring of Thought'),
+                name: _('Severed Thought'),
                 effect: _('Each time you construct a Memory card with a Wisdom key {wisdom}, draw 1 Memory card {draw}'),
             },
             M074: {
@@ -187,7 +187,7 @@ export function buildCardTexts() {
                 effect: _('Each time you construct a Memory card with an Emotion key {emotion}, draw 1 Memory card {draw}'),
             },
             M075: {
-                name: _('Proof of Friendship'),
+                name: _('True Friendship'),
                 effect: _('Each time you construct a Memory card with a Will key {will}, draw 1 Memory card {draw}'),
             },
             M076: {
@@ -207,18 +207,18 @@ export function buildCardTexts() {
                 effect: _('When you move up a Mind Track tier, gain 1 Psychic Light {light}'),
             },
             M080: {
-                name: _('Words of Forgiveness'),
+                name: _('Forgiving Words'),
                 effect: _('When you move up a Mind Track tier, reduce energy {energy} by 1 on your next construction this turn'),
             },
             M081: {
                 name: _('Nameless Longing'),
                 effect: _('When you move up a Mind Track tier, take 1 open card {open}'),
             },
-            M082: { name: _('Between Finite and Infinite') },
+            M082: { name: _('Finite & Infinite') },
             M083: { name: _('Vow of Love') },
-            M084: { name: _('Legs That Kept Running') },
+            M084: { name: _('Tireless Legs') },
             M085: {
-                name: _('That Which Illuminates'),
+                name: _('Illuminator'),
                 effect: _('When you gain Psychic Light {light} from a floor card\'s {floor} effect, gain 1 additional Psychic Light {light}'),
             },
             M086: {
@@ -226,7 +226,7 @@ export function buildCardTexts() {
                 effect: _('When you draw Memory cards from the deck by a floor card\'s {floor} effect, draw 1 additional Memory card {draw}'),
             },
             M087: {
-                name: _('Lingering Scent of Courage'),
+                name: _('Scent of Courage'),
                 effect: _('When you take open cards by a floor card\'s {floor} effect, take 1 additional open card {open}'),
             },
             M088: {
@@ -241,11 +241,11 @@ export function buildCardTexts() {
                 name: _('Thread of Bonds'),
                 effect: _('For every 3 constructed cards, gain 1 Omni-Move Key token {wildkey}'),
             },
-            M091: { name: _('Map of the Infinite Cloister') },
+            M091: { name: _('Map of Infinity') },
             M092: { name: _('Moment of Victory') },
             M093: { name: _('Crossing Beyond') },
             M094: {
-                name: _('Labyrinth of Knowledge'),
+                name: _('Knowledge Maze'),
                 effect: _('When you psychoanalyze, treat all Wisdom keys {wisdom} as Wild keys {wild}'),
             },
             M095: {
@@ -253,19 +253,19 @@ export function buildCardTexts() {
                 effect: _('When you construct, turn sideways any number of your constructed cards that have an Emotion key {emotion} and have not been used this turn. If you turn X cards, reduce energy {energy} by X'),
             },
             M096: {
-                name: _('Many Facets of Existence'),
+                name: _('Facets of Being'),
                 effect: _('During the Move phase, treat all Will keys {will} as Wild keys {wild}'),
             },
             M097: {
-                name: _('Blessing of Letters'),
+                name: _('Gift of Letters'),
                 effect: _('For each Wisdom key {wisdom} on your constructed cards, gain 1 Psychic Light {light}'),
             },
             M098: {
-                name: _('Warmth of Mother\'s Hand'),
+                name: _('Mother\'s Warmth'),
                 effect: _('For each Emotion key {emotion} on your constructed cards, reduce this card\'s energy {energy} by 1'),
             },
             M099: {
-                name: _('Wishes Passed Down'),
+                name: _('Inherited Wishes'),
                 effect: _('For each Will key {will} on your constructed cards, take 1 open card {open}'),
             },
 

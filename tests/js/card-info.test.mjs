@@ -143,7 +143,7 @@ test('fmt: ${name} の置き換え。足りない値はそのまま', () => {
 });
 
 test('captionOf: 想い出は「No.N 英語名」、他は名前。裏面・不明は undefined', () => {
-  assert.equal(captionOf('M098', texts), "No.98 Warmth of Mother's Hand");
+  assert.equal(captionOf('M098', texts), "No.98 Mother's Warmth");
   assert.equal(captionOf('F07', texts), 'HESTIA');
   assert.equal(captionOf('I01', texts), 'Maestro');
   assert.equal(captionOf('R3A', texts), 'Tier 3');

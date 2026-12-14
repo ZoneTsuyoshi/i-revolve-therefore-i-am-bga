@@ -203,102 +203,102 @@
 | M001 | 捨てられたイデア | Abandoned Idea |
 | M002 | 既視感 | Deja Vu |
 | M003 | 荒廃 | Desolation |
-| M004 | 解かれぬ構造 | Unsolved Structure |
+| M004 | 解かれぬ構造 | Unsolved Form |
 | M005 | 肖像 | Portrait |
 | M006 | 自由の代償 | Price of Freedom |
-| M007 | 色褪せた写真 | Faded Photograph |
+| M007 | 色褪せた写真 | Faded Photo |
 | M008 | 予知夢 | Prophetic Dream |
-| M009 | 届かなかった想い | Unreached Feelings |
+| M009 | 届かなかった想い | Unsent Feelings |
 | M010 | 閉ざされた論理 | Closed Logic |
 | M011 | 涙の輝き | Glitter of Tears |
-| M012 | 虚ろな情報 | Hollow Information |
+| M012 | 虚ろな情報 | Hollow Data |
 | M013 | 問い | The Question |
 | M014 | 叡智の末路 | Fate of Wisdom |
-| M015 | 意識の縁 | Edge of Consciousness |
-| M016 | 想い出の忘却 | Forgetting Memories |
+| M015 | 意識の縁 | Edge of Mind |
+| M016 | 想い出の忘却 | Fading Memories |
 | M017 | 重圧 | Pressure |
 | M018 | 強大な障壁 | Mighty Barrier |
-| M019 | 理解の限界 | Limit of Understanding |
+| M019 | 理解の限界 | Limits of Insight |
 | M020 | 幼き日の恐怖 | Childhood Fear |
-| M021 | 自己の数式 | Formula of the Self |
-| M022 | 理性の自壊 | Collapse of Reason |
+| M021 | 自己の数式 | Self Equation |
+| M022 | 理性の自壊 | Reason Undone |
 | M023 | 憂鬱 | Melancholy |
 | M024 | 正義の重み | Weight of Justice |
 | M025 | 連続性の崩壊 | Broken Continuity |
-| M026 | 忘れられた約束 | Forgotten Promise |
+| M026 | 忘れられた約束 | Lost Promise |
 | M027 | 別れの背中 | Back of Parting |
 | M028 | 歪曲する記録 | Distorted Record |
-| M029 | 古代の美学 | Ancient Aesthetics |
-| M030 | 矛盾を抱いた決断 | Contradictory Decision |
+| M029 | 古代の美学 | Ancient Beauty |
+| M030 | 矛盾を抱いた決断 | Torn Decision |
 | M031 | 曖昧な記憶 | Vague Memory |
 | M032 | 宙吊りの罪悪感 | Suspended Guilt |
 | M033 | 零れ落ちる星屑 | Spilling Stardust |
 | M034 | 思考の鍵 | Key of Thought |
 | M035 | 巣立ち | Leaving the Nest |
-| M036 | 反復する日常 | Repeating Routine |
+| M036 | 反復する日常 | Endless Routine |
 | M037 | こだまする問い | Echoing Question |
-| M038 | 虚無の囁き | Whisper of the Void |
+| M038 | 虚無の囁き | Whispering Void |
 | M039 | 錯覚の牢獄 | Prison of Illusion |
 | M040 | 日記 | Diary |
 | M041 | 裏切りの果て | End of Betrayal |
 | M042 | 意見の錯綜 | Tangled Opinions |
 | M043 | アーカイブ | Archive |
-| M044 | 嫉妬の茨 | Thorns of Jealousy |
-| M045 | 革新の予感 | Premonition of Innovation |
-| M046 | 迷宮の起点 | Origin of the Labyrinth |
+| M044 | 嫉妬の茨 | Jealous Thorns |
+| M045 | 革新の予感 | Hint of Change |
+| M046 | 迷宮の起点 | Maze's Origin |
 | M047 | 消えた日常 | Vanished Routine |
 | M048 | 存在の彼岸 | Beyond Existence |
 | M049 | エイドスの残響 | Echo of Eidos |
 | M050 | 涙の味 | Taste of Tears |
 | M051 | 螺旋の指南 | Spiral Guidance |
-| M052 | 選択と未来 | Choice and Future |
-| M053 | 主観と客観 | Subjective and Objective |
+| M052 | 選択と未来 | Choice & Future |
+| M053 | 主観と客観 | Subject & Object |
 | M054 | 自己像 | Self-Image |
-| M055 | 記憶の目録 | Catalog of Memories |
-| M056 | 正義の境界線 | Boundary of Justice |
+| M055 | 記憶の目録 | Memory Catalog |
+| M056 | 正義の境界線 | Line of Justice |
 | M057 | 封印された選択肢 | Sealed Choice |
-| M058 | 観測前夜 | Eve of Observation |
-| M059 | 矛盾した公理 | Contradictory Axiom |
-| M060 | あの日の残像 | Afterimage of That Day |
-| M061 | 没頭する刻 | Moment of Immersion |
+| M058 | 観測前夜 | Observation Eve |
+| M059 | 矛盾した公理 | Flawed Axiom |
+| M060 | あの日の残像 | That Day's Trace |
+| M061 | 没頭する刻 | Deep Immersion |
 | M062 | 自己矛盾 | Self-Contradiction |
 | M063 | 閉じたアルバム | Closed Album |
-| M064 | 瞬間の保存 | Preserved Moment |
-| M065 | 思惟の渦中 | Amid Contemplation |
+| M064 | 瞬間の保存 | Frozen Moment |
+| M065 | 思惟の渦中 | Deep in Thought |
 | M066 | 偉大なる指導者 | Great Leader |
-| M067 | 偉人のひらめき | Great Mind's Inspiration |
-| M068 | 夏至の午後 | Summer Solstice Afternoon |
+| M067 | 偉人のひらめき | Flash of Genius |
+| M068 | 夏至の午後 | Midsummer Day |
 | M069 | 希望の篝火 | Bonfire of Hope |
-| M070 | 終端の構造 | Structure of the Terminus |
+| M070 | 終端の構造 | Final Structure |
 | M071 | 子守唄 | Lullaby |
 | M072 | 鏡の向こう | Beyond the Mirror |
-| M073 | 断絶した思考の輪 | Severed Ring of Thought |
+| M073 | 断絶した思考の輪 | Severed Thought |
 | M074 | 心の修復 | Mending the Heart |
-| M075 | 友情の証 | Proof of Friendship |
+| M075 | 友情の証 | True Friendship |
 | M076 | 昇華 | Sublimation |
 | M077 | 眠りの瞬間 | Moment of Sleep |
 | M078 | 夕暮れの約束 | Twilight Promise |
 | M079 | 過去への扉 | Door to the Past |
-| M080 | 赦しの言葉 | Words of Forgiveness |
+| M080 | 赦しの言葉 | Forgiving Words |
 | M081 | 無名の憧れ | Nameless Longing |
-| M082 | 有限と無限の間 | Between Finite and Infinite |
+| M082 | 有限と無限の間 | Finite & Infinite |
 | M083 | 愛の誓い | Vow of Love |
-| M084 | 走り続けた脚 | Legs That Kept Running |
-| M085 | 照らすもの | That Which Illuminates |
+| M084 | 走り続けた脚 | Tireless Legs |
+| M085 | 照らすもの | Illuminator |
 | M086 | 旋律のしぶき | Spray of Melody |
-| M087 | 勇気の残り香 | Lingering Scent of Courage |
+| M087 | 勇気の残り香 | Scent of Courage |
 | M088 | 知識の方舟 | Ark of Knowledge |
 | M089 | 好きぴ | Crush |
 | M090 | 絆の糸 | Thread of Bonds |
-| M091 | 無限回廊の地図 | Map of the Infinite Cloister |
+| M091 | 無限回廊の地図 | Map of Infinity |
 | M092 | 勝利の瞬間 | Moment of Victory |
 | M093 | 彼方への越境 | Crossing Beyond |
-| M094 | 知識の迷宮 | Labyrinth of Knowledge |
+| M094 | 知識の迷宮 | Knowledge Maze |
 | M095 | 歓喜の残滓 | Remnants of Joy |
-| M096 | 存在の多面性 | Many Facets of Existence |
-| M097 | 文字の恩恵 | Blessing of Letters |
-| M098 | 母の手の温もり | Warmth of Mother's Hand |
-| M099 | 繋いできた願い | Wishes Passed Down |
+| M096 | 存在の多面性 | Facets of Being |
+| M097 | 文字の恩恵 | Gift of Letters |
+| M098 | 母の手の温もり | Mother's Warmth |
+| M099 | 繋いできた願い | Inherited Wishes |
 
 ## カード名（自我 13 種・目標 7 種・精神カードの階層）
 
