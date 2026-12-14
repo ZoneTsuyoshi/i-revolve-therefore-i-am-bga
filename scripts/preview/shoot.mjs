@@ -70,8 +70,8 @@ function measureLayout() {
     .filter((e) => visible(e) && (e.getBoundingClientRect().right > vw + 0.5 || e.getBoundingClientRect().left < -0.5))
     .slice(0, 5)
     .map(label);
-  return { layout, hv, ringBottom, // W が下限 150 まで縮んだときは収まらなくてよい（縦にスクロール。010 §3.3）
-    ringFits: (layout === 'xl' || layout === 'wide') && roomW > 150 ? ringBottom <= hv : true, margins, wide };
+  return { layout, hv, ringBottom, // W が下限 160 まで縮んだときは収まらなくてよい（縦にスクロール。010 §3.3）
+    ringFits: (layout === 'xl' || layout === 'wide') && roomW > 160 ? ringBottom <= hv : true, margins, wide };
 }
 
 /**
@@ -184,9 +184,9 @@ const layoutNotes = [];
 /** @type {string[]} */
 const layoutWarnings = [];
 /** 検査番号 → 警告（011 §9.2） */
-const CHECK_TITLES = { 2: '浮いた要素（fixed / sticky）', 3: '32px 未満の操作要素', 4: 'title 属性', 5: '12px 未満の文字', 6: '入れ子のスクロール', 7: 'ツールチップの位置・大きさ', 8: '角丸 3px 超（許可した部品以外）', 10: '英語名が他の文字・カードと重なる', 9: 'ir-off を押してもメッセージが出ない' };
+const CHECK_TITLES = { 2: '浮いた要素（fixed / sticky）', 3: '32px 未満の操作要素', 4: 'title 属性', 5: '12px 未満の文字', 6: '入れ子のスクロール', 7: 'ツールチップの位置・大きさ', 8: '角丸 3px 超（許可した部品以外）', 10: '英語名が他の文字・カードと重なる', 11: 'アイコンの見かけが 18px 未満', 12: 'パネルのアイコンと値が重なる', 13: '扉が床の下半分を覆う', 9: 'ir-off を押してもメッセージが出ない' };
 /** @type {Record<string, string[]>} */
-const checkWarnings = { 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [] };
+const checkWarnings = { 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [], 11: [], 12: [], 13: [] };
 let count = 0;
 try {
   for (const fixture of fixtures) {
@@ -250,7 +250,7 @@ try {
         if (!m.margins) {
           layoutWarnings.push(`[${label}] 盤面の左右に 8px の余白がありません`);
         }
-        // 自動検査（仕様書 011 §9.2）。検査 2・3・4・5・6・8・10（7・9 は撮影のあと）
+        // 自動検査（仕様書 011 §9.2）。検査 2・3・4・5・6・8・10・11・12・13（7・9 は撮影のあと）
         const checks = await page.evaluate(runChecks);
         for (const [no, list] of Object.entries(checks)) {
           for (const item of list) {

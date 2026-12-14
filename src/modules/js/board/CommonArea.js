@@ -129,7 +129,7 @@ export class CommonArea {
     }
 
     /**
-     * 部屋の裏向きカードの上の錠前のアイコン（011 §7.2 (a)）。カードが差し替わる・表向きになるたびに、DOM のキーから作り直す（出す・出さないは CSS が幅で決める）。
+     * 部屋の裏向きカードの上の錠前のアイコン（011 §7.2 (a)。013 §3.3 で全配置に常時表示）。カードが差し替わる・表向きになるたびに、DOM のキーから作り直す。
      * 読み上げは既存のツールチップに任せる（aria-hidden）。
      * @param {number} pos
      * @param {HTMLElement} cardEl 部屋の想い出カードの置き場
@@ -151,14 +151,12 @@ export class CommonArea {
                 return;
             }
             holder.dataset.icons = next;
+            holder.dataset.count = String(names.length);
             holder.replaceChildren(...names.map((name) => {
-                // スプライトの枠は余白が大きい（錠前は枠の幅の約 37%）ので、外側の枠で錠前の部分だけを切り出す（CSS .ir-room-lock-icon）
+                // スプライトは絵の外接矩形に切り詰めてある（013 §3.1）ので、そのまま高さ 19px で描く（CSS .ir-room-lock-icon）
                 const icon = document.createElement('span');
                 icon.className = 'ir-room-lock-icon';
-                const glyph = document.createElement('span');
-                glyph.className = 'ir-room-lock-glyph';
-                paintUiSprite(glyph, name, this.imgUrl);
-                icon.append(glyph);
+                paintUiSprite(icon, name, this.imgUrl);
                 return icon;
             }));
         };
@@ -193,6 +191,40 @@ export class CommonArea {
     }
 
     /**
+     * 枚数の札（bga-cards の counter）の 1 行目に出す山の名前を入れる（013 §3.2。CSS の `::before` が `data-ir-label` を描く）。
+     * @param {HTMLElement | undefined} host 山の置き場
+     * @param {string} label 例: "Lv1 Deck"
+     * @param {string} short narrow（札の幅が狭い）で使う短い形。例: "Lv1"
+     */
+    labelCounter(host, label, short) {
+        const counter = host?.querySelector('.bga-cards_card-counter');
+        counter?.setAttribute('data-ir-label', label);
+        counter?.setAttribute('data-ir-short', short);
+    }
+
+    /**
+     * レベルだけの名前（narrow の枚数の札。翻訳対象）。
+     * @param {1 | 2} level
+     * @returns {string}
+     */
+    pileLevelName(level) {
+        return level === 1 ? _('Lv1') : _('Lv2');
+    }
+
+    /**
+     * 山の名前の短い形（枚数の札の文字。翻訳対象。抽出のためリテラルで書く）。
+     * @param {1 | 2} level
+     * @param {'deck' | 'discard'} kind
+     * @returns {string}
+     */
+    pileShortName(level, kind) {
+        if (kind === 'deck') {
+            return level === 1 ? _('Lv1 Deck') : _('Lv2 Deck');
+        }
+        return level === 1 ? _('Lv1 Discard') : _('Lv2 Discard');
+    }
+
+    /**
      * @param {1 | 2} level
      * @param {'deck' | 'discard'} kind
      * @param {number} count
@@ -220,6 +252,7 @@ export class CommonArea {
                 thicknesses: DECK_THICKNESSES,
             });
             this.labelLevelPile(/** @type {1 | 2} */ (level), 'deck', model.count);
+            this.labelCounter(deckEl, this.pileShortName(/** @type {1 | 2} */ (level), 'deck'), this.pileLevelName(/** @type {1 | 2} */ (level)));
             const discard = discardModel(/** @type {any} */ (discards)?.[level]);
             this.discardState[level] = discard;
             this.discards[level] = new this.lib.Deck(this.cards.mem, discardEl, {
@@ -229,6 +262,7 @@ export class CommonArea {
                 thicknesses: DECK_THICKNESSES,
             });
             this.labelLevelPile(/** @type {1 | 2} */ (level), 'discard', discard.count);
+            this.labelCounter(discardEl, this.pileShortName(/** @type {1 | 2} */ (level), 'discard'), this.pileLevelName(/** @type {1 | 2} */ (level)));
         }
     }
 

@@ -31,7 +31,7 @@
     --ir-wp: 104px;
     --ir-wd: 102px;
     --ir-c: 119px;
-    --ir-room-card-w: 85.5px;
+    --ir-room-card-w: 71px;
 
     /* 高さはスプライトのセルの縦横比から求める: 想い出 280:390、横長 400:287 */
     --ir-h: calc(var(--ir-w) * 390 / 280);
@@ -39,7 +39,7 @@
     --ir-ch: calc(var(--ir-c) * 287 / 400);
     --ir-room-floor-h: calc(var(--ir-room-w) * 287 / 400);
     --ir-room-card-h: calc(var(--ir-room-card-w) * 390 / 280);
-    --ir-room-h: calc(var(--ir-room-w) * 287 / 400 + var(--ir-room-w) * 0.3);
+    --ir-room-h: calc(var(--ir-room-w) * 287 / 400 + var(--ir-room-w) * 0.22);
 
     /*
      * プレイヤーの領域（手札・自己構成済み）のカード幅 wp と、領域の幅 P_w = 4 wp + 3 g + 余白（010 §3.3）。
@@ -601,17 +601,6 @@ body::before {
     height: 100%;
 }
 
-/* カードの束のアイコン（CSS だけで描く。プレイヤーパネルの手札の枚数。パネルは盤面の外なので currentColor で BGA のテーマに従う） */
-.ir-hand-icon {
-    position: relative;
-    display: inline-block;
-    width: 14px;
-    height: 20px;
-    border: 1px solid currentcolor;
-    border-radius: 2px;
-    box-shadow: 3px -3px 0 -1px transparent, 3px -3px 0 0 currentcolor;
-}
-
 /* トークン: 入れ物をやめ、画像 + 個数（011 §1.3）。0 個は薄く出して行の位置を固定する（009 §3.8）。万能移動鍵は表と使用済みの 2 画像 */
 .ir-tokens {
     display: flex;
@@ -747,28 +736,32 @@ body::before {
 }
 
 /*
- * 使用済み（009 §4.2）: 向きも大きさも変えず、グレーアウトする（白黒 + 暗く + 薄く）。「Used」の帯を重ねる（色だけにしない）。
+ * 使用済み（009 §4.2。013 §3.4 で変更）: 向きも大きさも変えず、面を読める明るさのまま彩度と明るさだけを落とす（saturate 0.45 + brightness 0.88。不透明）。
+ * 「今は選べない」（ir-off。brightness 0.6）より明るいので、明るさでも区別できる。「Used」の札を上端の中央に重ねる（色だけにしない）。
  * 移動のアニメーションが card 要素の transform を使うので、フィルタは中の面（.bga-cards_card-sides と、スプライトを描く data-ir-key の要素の両方）にかける。
  */
 .ir-card.ir-tapped [class*="card-sides"],
 .ir-card.ir-tapped [data-ir-key] {
-    filter: grayscale(1) brightness(0.7);
-    opacity: 0.6;
-    transition: filter 0.4s, opacity 0.4s;
+    filter: saturate(0.45) brightness(0.88);
+    transition: filter 0.4s;
 }
 
 .ir-used-band {
     position: absolute;
-    right: 0;
-    bottom: 40%;
-    left: 0;
+    top: 0;
+    left: 50%;
     z-index: 3;
-    padding: 1px 0;
-    background: var(--ir-tag-bg);
+    padding: 0 6px;
+    border-radius: var(--ir-r);
+    background: rgb(0 0 0 / 78%);
     color: var(--ir-ink);
     font-size: 12px;
     font-weight: bold;
+    line-height: 16px;
     text-align: center;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    pointer-events: none;
 }
 
 /*
@@ -1012,40 +1005,38 @@ body::before {
     padding-bottom: 34px;
 }
 
-/* 部屋の裏向きカードの錠前のアイコン（011 §7.2 (a)）。印刷の錠前が 12px 未満の画面（Layout.js が #ir-root の data-lock-overlay を 1 にする）だけ、印刷の錠前（カードの縦 59〜84% の位置）をちょうど覆う位置に重ねる（bottom 15% = 印刷の錠前の下端）。表向き（想起中）は空 */
+/*
+ * 部屋の裏向きカードの錠前のアイコン（011 §7.2 (a)。013 §3.3 で全配置に常時表示）。印刷の錠前は扉の幅の 17.7%（W = 160 で 11.8px）で「アイコンは見かけ 18px 以上」を満たせないので、
+ * 印刷の錠前（カードの縦 58〜70%・レベル 2 は 2 つで 58〜84%）をちょうど覆う位置に、高さ 19px（切り詰めたスプライトの絵は枠の 96%。見かけ 18px 以上）のアイコンを重ねる。表向き（想起中）は空。
+ * レベル 1 は印刷の中心（縦 64%）、レベル 2 は 2 つを縦に並べて下端を揃える（扉の下端から 6%。扉が低い narrow でもはみ出さない）。
+ */
 .ir-room-lock {
-    display: none;
-}
-
-#ir-root[data-lock-overlay="1"] .ir-room-lock {
     position: absolute;
     right: 0;
-    bottom: 15%;
     left: 0;
     z-index: 2;
     display: flex;
-    justify-content: center;
-    gap: 1px;
+    flex-direction: column;
+    align-items: center;
     pointer-events: none;
+    top: 64%;
+    transform: translateY(-50%);
 }
 
-/* UI スプライトの錠前の枠（66 × 64）は余白が大きく、錠前そのものは約 25 × 23。1.5 倍に近い 42 × 41 で描いて、錠前の部分（約 16 × 15）だけを外側の枠で切り出す */
+.ir-room-lock[data-count="2"] {
+    top: auto;
+    bottom: 6%;
+    transform: none;
+}
+
+.ir-room-lock[data-count="0"] {
+    display: none;
+}
+
 .ir-room-lock-icon {
-    position: relative;
     display: block;
     flex: none;
-    width: 16px;
-    height: 15px;
-    overflow: hidden;
-}
-
-.ir-room-lock-glyph {
-    position: absolute;
-    top: -13px;
-    left: -13px;
-    display: block;
-    width: 42px;
-    height: 41px;
+    height: 19px;
 }
 
 /* ---- 8. 共通の領域の部品（U-4）: ミープル・キューブ・心光・山札の枚数・目標のバッジ ---- */
@@ -1152,15 +1143,63 @@ body::before {
     background: rgb(255 255 255 / 6%);
 }
 
-/* 山札・捨札の枚数バッジ（bga-cards の Deck の counter） */
-.ir-count {
-    padding: 0 6px;
+/*
+ * 山札・捨札・強化自我の山の枚数の札（bga-cards の Deck の counter。013 §3.2）。カードの内側に置き、下の部屋に被らない。
+ * 山札・捨札は上端（top 4px。裏面の錠前・絵の主な所を隠さない）に 1 行 `Lv1 Deck 41`（名前 12px + 枚数 14px の太字）。名前は JS が data-ir-label に入れ、CSS の `::before` が描く。
+ * カードの幅に収まらないときだけ、名前と枚数が 2 行に折り返す。narrow（幅 89・81px）は `Lv1 41` の 1 行（data-ir-short。山札 / 捨札の区別は絵とツールチップに任せる）。
+ * 強化自我の山は名前を書かず（カード自体に名前がある）枚数だけを下端に置く。背景は黒 78%。
+ * bga-cards の counter の位置指定（left / top / 幅 / 高さ。詳細度 0,1,0）を、スロットの中の詳細度で上書きする。
+ */
+.ir-slot .ir-count {
+    top: auto;
+    bottom: 4px;
+    left: 50%;
+    flex-flow: row wrap;
+    gap: 0 4px;
+    width: max-content;
+    max-width: calc(100% - 4px);
+    height: auto;
+    padding: 1px 4px;
     border-radius: var(--ir-r);
-    background: var(--ir-tag-bg);
+    background: rgb(0 0 0 / 78%);
     color: var(--ir-ink);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: bold;
-    line-height: 1.4;
+    line-height: 1.2;
+    text-align: center;
+    transform: translateX(-50%);
+    transition: none;
+}
+
+.ir-pile-slot .ir-count {
+    top: 4px;
+    bottom: auto;
+}
+
+.ir-slot .ir-count[data-ir-label]::before {
+    content: attr(data-ir-label);
+    font-size: 12px;
+    font-weight: normal;
+    line-height: 1.2;
+}
+
+.ir-root[data-layout="narrow"] .ir-pile-slot .ir-count {
+    flex-wrap: nowrap;
+    gap: 0 3px;
+    padding: 1px 3px;
+    max-width: none;
+}
+
+.ir-root[data-layout="narrow"] .ir-pile-slot .ir-count[data-ir-label]::before {
+    content: attr(data-ir-short);
+}
+
+/* 空の山（0 枚）: bga-cards の灰色の面と山の影をやめ、薄い破線の枠だけ（札は残るので、空でもどの山か分かる）。詳細度で bga-cards と .ir-slot:has(.ir-card) に勝つ */
+.ir-slot.card-stock.deck[data-empty="true"] {
+    border-color: var(--ir-line-strong);
+    outline: 0;
+    background: transparent;
+    box-shadow: none;
 }
 
 /* 目標カードの「現在の X と得点」（自分の分。009 §3.6、011 §3.5）: カードの下の 12px の控えめな注記（背景なし。2 行に折り返してよい） */
@@ -1196,24 +1235,25 @@ body::before {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 2px 3px;
+    gap: 2px 6px;
 }
 
 .ir-pp-item {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    gap: 4px;
 }
 
+/* アイコンは見かけの高さ 18px 以上（013 §3.1。鍵・スコアのスプライトは切り詰め済みで、枠の高さ 20px = 絵 19px 前後。スコアの絵は枠の 94% で約 18.8px）。手札のアイコンは SVG（.ir-sym）で、同じ高さの正方形 */
 .ir-pp-icon {
     display: inline-block;
     flex: none;
-    height: 14px;
+    height: 20px;
 }
 
-.ir-pp-icon.ir-hand-icon {
-    width: 10px;
-    height: 14px;
+.ir-pp-icon.ir-sym {
+    width: 20px;
+    height: 20px;
 }
 
 .ir-pp-value {
@@ -1271,12 +1311,26 @@ body::before {
     box-shadow: 0 0 0 1px rgb(255 255 255 / 20%), 0 2px 5px rgb(0 0 0 / 55%);
 }
 
-/* 英語テキストの中のアイコン（鍵や錠前の画像は余白が大きいので、本文の文字の 1.6 倍の高さで描く。幅は縦横比で決まる） */
+/*
+ * 英語テキストの中のアイコン（本文の文字の 1.6 倍の高さで描く。幅は縦横比で決まる）。013 §3.1: 見かけの高さは 18px 以上（下限 20px。切り詰めたスプライトの絵は枠の 96%、スコアは 94%）。
+ * 鍵・錠前は 013 でスプライトを絵の外接矩形に切り詰めたので、余白を見込まず 1.4em（本文 14px で 19.6px）で足りる。
+ */
 .ir-i {
     display: inline-block;
-    height: 1.6em;
+    height: max(1.6em, 20px);
     margin: -0.3em 0.1em;
     vertical-align: middle;
+}
+
+.ir-i-wisdom,
+.ir-i-will,
+.ir-i-emotion,
+.ir-i-wild,
+.ir-i-lock-wisdom,
+.ir-i-lock-will,
+.ir-i-lock-emotion {
+    height: max(1.4em, 20px);
+    margin: -0.25em 0.15em;
 }
 
 .ir-i svg {
@@ -1304,7 +1358,7 @@ body::before {
 }
 
 .ir-log-token .ir-i {
-    height: 1.4em;
+    height: max(1.4em, 20px);
 }
 
 /* 英語の名前・効果文の部品（ツールチップ・拡大表示・案内パネルで共通） */

@@ -13,16 +13,20 @@ export const ROOT_WIDTH_FLOOR = 300;
 
 /** 部屋の幅 W の上限（px） */
 export const ROOM_W_MAX = 213;
-/** 高さで縮めるときの W の下限（px。010 §3.3） */
-export const ROOM_W_MIN_BY_HEIGHT = 150;
+/** 高さで縮めるときの W の下限（px。010 §3.3 の 150 を、013 §3.3 で 160 に上げた。床カードの下半分を読めるように W を小さくしない） */
+export const ROOM_W_MIN_BY_HEIGHT = 160;
 /** 標準カード幅 w の上限（px。スプライトの解像度が DPR 2 でぼやけない範囲。009 §2.4） */
 export const CARD_W_MAX = 128;
 /** プレイヤーの領域のカード幅 wp の下限（px。wide・medium） */
 export const PLAYER_CARD_W_MIN = 104;
 /** 横長カード幅 c の上限（px。narrow） */
 export const LAND_W_MAX = 149;
-/** 環と山札の行の高さ Hb(W) = 4.906 W + 4g の係数 */
-export const RING_H_RATIO = 4.906;
+/** 環と山札の行の高さ Hb(W) = 4.586 W + 4g の係数（013 §3.3。扉の張り出しを 0.3 W → 0.22 W にしたぶん、旧 4.906 から縮んだ） */
+export const RING_H_RATIO = 4.586;
+/** 部屋の裏向き想い出カード（扉）の幅 / W（013 §3.3。扉が床カードの下半分を覆わない大きさ。紙は 0.71） */
+export const ROOM_CARD_RATIO = 0.415;
+/** 扉が部屋の上へはみ出す量 / W（013 §3.3。旧 0.3）。CSS の `--ir-room-h` と一致させる */
+export const ROOM_OVERHANG = 0.22;
 /** 縦スクロールバーの出入りで配置が行き来しないための余裕（px。010 §3.3） */
 export const HYSTERESIS = 24;
 
@@ -53,14 +57,18 @@ export function playerColumnWidth(wp, gap) {
 }
 
 /**
- * 幅から求める W（wide 系は 6.1 W + 5g + 16、medium・narrow は 4 W + 3g）。
+ * 幅から求める W（xl は 6.1 W + 7g + P_x、wide は 6.1 W + 5g + 16、medium・narrow は 4 W + 3g）。
+ * xl は右の列（プレイヤーの領域。幅 P_x）を除いた幅で環と共通の列が収まる W（013 §3.5.3）。
  * @param {LayoutName} layout
  * @param {number} rootW
  * @param {number} gap
  * @returns {number}
  */
 function roomWidthByWidth(layout, rootW, gap) {
-  if (layout === 'xl' || layout === 'wide') {
+  if (layout === 'xl') {
+    return Math.min(ROOM_W_MAX, Math.floor((rootW - 7 * gap - playerColumnWidth(CARD_W_MAX, gap)) / 6.1));
+  }
+  if (layout === 'wide') {
     return Math.min(ROOM_W_MAX, Math.floor((rootW - 5 * gap - 16) / 6.1));
   }
   if (layout === 'medium') {
@@ -80,15 +88,14 @@ function roomWidthByHeight(viewHeight, gap) {
 }
 
 /**
- * 配置の判定（010 §3.3）。上から順に、最初に満たしたもの。
+ * 配置の判定（010 §3.3 を 013 §3.5.3 で変更）。上から順に、最初に満たしたもの。幅だけで決める（高さで W を縮めても下限 160 で止まるため、判定に高さは要らない）。
  * @param {number} rootW
- * @param {number} viewHeight
+ * @param {number} [_viewHeight] 互換のために受け取る（使わない）
  * @returns {LayoutName}
  */
-export function layoutOf(rootW, viewHeight = Infinity) {
+export function layoutOf(rootW, _viewHeight = Infinity) {
   const w = Math.max(ROOT_WIDTH_FLOOR, Math.round(Number.isFinite(rootW) ? rootW : 0));
-  const wx = Math.min(ROOM_W_MAX, Math.max(roomWidthByHeight(viewHeight, 8), ROOM_W_MIN_BY_HEIGHT));
-  if (w >= 6.1 * wx + 7 * 8 + playerColumnWidth(CARD_W_MAX, 8)) {
+  if (roomWidthByWidth('xl', w, 8) >= ROOM_W_MIN_BY_HEIGHT) {
     return 'xl';
   }
   if (roomWidthByWidth('wide', w, 8) >= ROOM_W_MIN_BY_HEIGHT) {
@@ -107,7 +114,7 @@ export function layoutOf(rootW, viewHeight = Infinity) {
  * @property {number} cardW 標準カード幅 w（環の中の場札・山札）
  * @property {number} playerCardW プレイヤーの領域のカード幅 wp（手札・自己構成済み）
  * @property {number} landW 横長カード幅 c（精神・目標・自我）
- * @property {number} roomCardW 部屋の裏向き想い出カードの幅（0.5 W）
+ * @property {number} roomCardW 部屋の裏向き想い出カードの幅（扉。0.415 W）
  */
 
 /**
@@ -136,7 +143,7 @@ export function computeSizes(rootWidth, viewHeight = Infinity, forceLayout) {
     playerCardW = Math.min(CARD_W_MAX, Math.max(Math.floor(0.6 * roomW), PLAYER_CARD_W_MIN));
   }
   const landW = layout === 'narrow' ? Math.min(LAND_W_MAX, Math.floor((rootW - 2 * gap) / 3)) : Math.floor(0.7 * roomW);
-  return { layout, rootW, viewHeight: hv, gap, roomW, cardW, playerCardW, landW, roomCardW: Math.round(roomW * 5) / 10 };
+  return { layout, rootW, viewHeight: hv, gap, roomW, cardW, playerCardW, landW, roomCardW: Math.round(roomW * ROOM_CARD_RATIO * 10) / 10 };
 }
 
 /**
@@ -171,15 +178,3 @@ export const RING_CELLS = [
   [3, 4], [2, 4], [1, 4],
   [1, 3], [1, 2],
 ];
-
-/** 印刷の錠前が見かけ 12px 未満になる部屋の裏向きカードの幅（px。錠前の幅はカード幅の 17.7%、12 / 0.177 = 67.8。011 §7.2） */
-export const LOCK_OVERLAY_BELOW = 68;
-
-/**
- * 錠前のアイコンを重ねるか（部屋の裏向きカードの幅で決める。xl・wide・medium は通常 false で、紙どおりの見た目）。
- * @param {number} roomCardW 部屋の裏向きカードの幅（px）
- * @returns {boolean}
- */
-export function needsLockOverlay(roomCardW) {
-  return roomCardW < LOCK_OVERLAY_BELOW;
-}
