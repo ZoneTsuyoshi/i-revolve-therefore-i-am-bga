@@ -1415,9 +1415,10 @@ body::before {
 
 .ir-root:is([data-layout="narrow"], [data-pile-short]) .ir-pile-slot .ir-count {
     flex-wrap: nowrap;
-    gap: 0 3px;
-    padding: 1px 3px;
+    gap: 0 2px;
+    padding: 1px 2px;
     max-width: none;
+    font-size: 13px;
 }
 
 .ir-root:is([data-layout="narrow"], [data-pile-short]) .ir-pile-slot .ir-count[data-ir-label]::before {
@@ -1855,6 +1856,11 @@ body::before {
     width: 1.2em;
     height: 1.2em;
     margin: 0 0.1em;
+}
+
+/* ステータスバーの「2 + 鍵のアイコン」の組を改行で離さない（payment-ui.js の statusText） */
+.ir-nowrap {
+    white-space: nowrap;
 }
 
 /* ログの中のカード名・部屋名・トークン名（009 §9） */
