@@ -25,6 +25,7 @@
     "build:meta-images": "node scripts/meta-images/build.mjs",
     "prepare:rulebook-en": "sh scripts/rulebook-en/prepare.sh",
     "build:rulebook-en": "node scripts/rulebook-en/build.mjs",
+    "build:translations-ja": "node scripts/build-translations-ja.mjs",
     "build:cards": "node scripts/build-card-data.mjs",
     "check:cards": "node scripts/check-card-data.mjs",
     "preview": "node scripts/preview/serve.mjs",
