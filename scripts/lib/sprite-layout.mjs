@@ -77,15 +77,18 @@ export function cardSource(key) {
 }
 
 // ---- UI スプライト（キー定義順に左から右へ詰める） ----
-// size: 'token' = 96x96、'native' = 原寸、'h64' = 高さ 64 に縮小、
+// size: 'token' = 96x96（`px` があればその正方形）、'native' = 原寸、
 // 'trim' = 絵の外接矩形（アルファ TRIM_ALPHA 超。上下左右に TRIM_MARGIN px の余白）で切り詰め、絵の高さを `artH`（既定 TRIM_ART_H）に縮小（013 §3.1）。`maxW` があれば絵の幅もその以下にする。
 // src = data/ からの相対パス、face = build/card-faces/ からの相対パス（原稿から作った絵。012 §13.2）
-export const UI_ITEMS = [
-  { key: 'token_light', src: 'tokens/tokenHR.png', size: 'token' },
-  { key: 'token_wildkey', src: 'tokens/tokenM.png', size: 'token' },
-  { key: 'token_wildkey_used', src: 'tokens/tokenMrev.png', size: 'token' },
-  { key: 'token_compose', src: 'tokens/tokenC.png', size: 'token' },
-  { key: 'token_analysis', src: 'tokens/tokenR.png', size: 'token' },
+// dual: true = 小さい版（キーそのまま。高さ UI_SMALL_H 前後）と大きい版（キー + `_l`。高さ TRIM_ART_H）の 2 つを持つ。
+//   背景画像の縮小は平滑化が弱く、高さ 18〜22px に 96px の絵を縮めると線が欠けるので、表示の大きさ × devicePixelRatio に近いほうを CSS が選ぶ（縮小率を 2 倍以内に。`paintUiSprite`）。
+// 単純な絵（歯車・稲妻・砂時計・手・∞・交換の矢印・山札・場札・捨て札・足跡＋扉・人格）はスプライトに入れず、原稿のベクター（`ui/icon-vectors.js`）を使う。
+const BASE_UI_ITEMS = [
+  { key: 'token_light', src: 'tokens/tokenHR.png', size: 'token', dual: true },
+  { key: 'token_wildkey', src: 'tokens/tokenM.png', size: 'token', dual: true },
+  { key: 'token_wildkey_used', src: 'tokens/tokenMrev.png', size: 'token', dual: true },
+  { key: 'token_compose', src: 'tokens/tokenC.png', size: 'token', dual: true },
+  { key: 'token_analysis', src: 'tokens/tokenR.png', size: 'token', dual: true },
   { key: 'meeple_red', src: 'piecies/meeple/meeple_r@4x.png', size: 'native' },
   { key: 'meeple_yellow', src: 'piecies/meeple/meeple_y@4x.png', size: 'native' },
   { key: 'meeple_green', src: 'piecies/meeple/meeple_g@4x.png', size: 'native' },
@@ -94,34 +97,33 @@ export const UI_ITEMS = [
   { key: 'cube_yellow', src: 'piecies/cube/cube_yellow@4x.png', size: 'native' },
   { key: 'cube_green', src: 'piecies/cube/cube_green@4x.png', size: 'native' },
   { key: 'cube_blue', src: 'piecies/cube/cube_blue@4x.png', size: 'native' },
-  // ここから原稿（icons.ai）から切り出した絵（build/card-faces/icons/。`face`）。絵の外接矩形で切り詰め、表示の 2 倍の解像度で持つ（014 §1、012 §13.2）
-  { key: 'key_wisdom', face: 'icons/key_book.png', size: 'trim' },
-  { key: 'key_will', face: 'icons/key_fire.png', size: 'trim' },
-  { key: 'key_emotion', face: 'icons/key_heart.png', size: 'trim' },
-  { key: 'key_wild', face: 'icons/key_general.png', size: 'trim' },
-  { key: 'lock_wisdom', face: 'icons/lock_book.png', size: 'trim' },
-  { key: 'lock_will', face: 'icons/lock_fire.png', size: 'trim' },
-  { key: 'lock_emotion', face: 'icons/lock_heart.png', size: 'trim' },
-  { key: 'icon_draw', face: 'icons/icon_draw.png', size: 'trim' },
-  { key: 'icon_open', face: 'icons/icon_open.png', size: 'trim' },
-  { key: 'icon_energy', face: 'icons/icon_energy.png', size: 'trim' },
-  { key: 'icon_energy_free', face: 'icons/icon_energy_free.png', size: 'trim' },
-  { key: 'icon_score', face: 'icons/icon_score.png', size: 'trim' },
-  { key: 'icon_discard', face: 'icons/icon_discard.png', size: 'trim' },
-  { key: 'icon_swap', face: 'icons/icon_swap.png', size: 'trim' },
-  { key: 'icon_foot', face: 'icons/icon_foot.png', size: 'trim' },
-  { key: 'act_construct', face: 'icons/act_construct.png', size: 'trim' },
-  { key: 'act_analysis', face: 'icons/act_analysis.png', size: 'trim' },
-  { key: 'move_phase', face: 'icons/move_phase.png', size: 'trim' },
-  { key: 'kind_turn_start', face: 'icons/kind_turn_start.png', size: 'trim' },
-  { key: 'kind_activated', face: 'icons/kind_activated.png', size: 'trim' },
-  { key: 'kind_constant', face: 'icons/kind_constant.png', size: 'trim', maxW: 160 },
-  { key: 'kind_instant', face: 'icons/kind_instant.png', size: 'trim' },
-  { key: 'kind_held', face: 'icons/kind_held.png', size: 'trim' },
-  { key: 'meeple_gray', face: 'icons/meeple_gray.png', size: 'trim' },
+  // 原稿（icons.ai）から切り出した複雑な絵（build/card-faces/icons/。`face`）
+  { key: 'key_wisdom', face: 'icons/key_book.png', size: 'trim', dual: true },
+  { key: 'key_will', face: 'icons/key_fire.png', size: 'trim', dual: true },
+  { key: 'key_emotion', face: 'icons/key_heart.png', size: 'trim', dual: true },
+  { key: 'key_wild', face: 'icons/key_general.png', size: 'trim', dual: true },
+  { key: 'lock_wisdom', face: 'icons/lock_book.png', size: 'trim', dual: true },
+  { key: 'lock_will', face: 'icons/lock_fire.png', size: 'trim', dual: true },
+  { key: 'lock_emotion', face: 'icons/lock_heart.png', size: 'trim', dual: true },
+  { key: 'icon_energy', face: 'icons/icon_energy.png', size: 'trim', dual: true },
+  { key: 'icon_energy_free', face: 'icons/icon_energy_free.png', size: 'trim', dual: true },
+  { key: 'icon_score', face: 'icons/icon_score.png', size: 'trim', dual: true },
+  { key: 'act_construct', face: 'icons/act_construct.png', size: 'trim', dual: true },
+  { key: 'act_analysis', face: 'icons/act_analysis.png', size: 'trim', dual: true },
   // 第三階層の BONUS の欄に置く「強化自我」の札（漢字を消した 4 ピースの列。横長）
-  { key: 'tile_enhanced_ego', face: 'icons/tile_enhanced_ego.png', size: 'trim', artH: 80, maxW: 320 },
+  { key: 'tile_enhanced_ego', face: 'icons/tile_enhanced_ego.png', size: 'trim', artH: 80, maxW: 320, dual: true, smallH: 30 },
 ];
+/** 小さい版の絵の高さ（px）。表示の高さ 18〜22px の 2 倍弱（DPR 2 でもぼやけず、DPR 1 でも縮小率が 2 倍以内） */
+export const UI_SMALL_H = 40;
+export const UI_ITEMS = BASE_UI_ITEMS.flatMap((item) => {
+  if (!item.dual) return [item];
+  const { dual: _dual, smallH, ...rest } = item;
+  // 小さい版は、大きい版と同じ切り出し（同じ余白の割合）を縮めて作る（縦横比が大きい版と一致する）
+  const small = rest.size === 'token'
+    ? { ...rest, px: UI_SMALL_H }
+    : { ...rest, targetH: smallH ?? UI_SMALL_H + 2 };
+  return [small, { ...rest, key: `${rest.key}_l` }];
+});
 export const UI_KEYS = UI_ITEMS.map((i) => i.key);
 
 export const TRIM_ALPHA = 16;
@@ -147,9 +149,12 @@ export function uiOutputSize(item, w, h, bbox) {
   if (item.size === 'trim') {
     if (bbox === undefined) throw new Error(`${item.key}: 切り詰めには外接矩形が必要です`);
     const t = trimPlan(bbox, item);
+    if (item.targetH !== undefined) {
+      return { w: Math.max(1, Math.round((t.outW * item.targetH) / t.outH)), h: item.targetH };
+    }
     return { w: t.outW, h: t.outH };
   }
-  if (item.size === 'token') return { w: 96, h: 96 };
+  if (item.size === 'token') return { w: item.px ?? 96, h: item.px ?? 96 };
   if (item.size === 'h64') return { w: Math.round((w * 64) / h), h: 64 };
   return { w, h };
 }

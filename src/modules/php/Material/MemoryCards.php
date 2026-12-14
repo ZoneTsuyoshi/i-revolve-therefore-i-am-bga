@@ -580,7 +580,7 @@ final class MemoryCards
             RecallEffect::SWAP_SAME_COST,
         ],
         'M081' => [
-            '無名の憧れ', 'Nameless Longing', 'nameless_longing',
+            '無名の憧れ', 'Nameless Desire', 'nameless_longing',
             3, 1, 4, [KeyType::WILL], CardBack::Rev1F, 2,
             EffectKind::ACTIVATED,
             '精神分析階層を上げたとき、[場札]+1',

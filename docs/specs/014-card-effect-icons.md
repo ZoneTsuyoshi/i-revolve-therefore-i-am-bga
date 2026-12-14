@@ -174,7 +174,7 @@
 ### 7. 想い出カードの英語名
 
 - 1 行に収める。名前の最大は 0.084 W、下限は 0.0775 W（太字の Arial で測って、紙の面の内側の幅 0.69 W に入る長さ）。
-- 次の 43 枚を変える。残りの 56 枚は今の名前で入る。`ui/texts.js`・`MemoryCards.php`・対照表・テストを一緒に変える。
+- 次の 44 枚を変える（L-2b で M081 を足した）。残りの 55 枚は今の名前で入る。`ui/texts.js`・`MemoryCards.php`・対照表・テストを一緒に変える。
 
 | カード | 日本語 | 今 | 新しい名前 |
 | --- | --- | --- | --- |
@@ -211,6 +211,7 @@
 | M073 | 断絶した思考の輪 | Severed Ring of Thought | **Severed Thought** |
 | M075 | 友情の証 | Proof of Friendship | **True Friendship** |
 | M080 | 赦しの言葉 | Words of Forgiveness | **Forgiving Words** |
+| M081 | 無名の憧れ | Nameless Longing | **Nameless Desire** |
 | M082 | 有限と無限の間 | Between Finite and Infinite | **Finite & Infinite** |
 | M084 | 走り続けた脚 | Legs That Kept Running | **Tireless Legs** |
 | M085 | 照らすもの | That Which Illuminates | **Illuminator** |

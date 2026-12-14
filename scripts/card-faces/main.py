@@ -23,6 +23,7 @@ def parse():
     ap.add_argument('--verify', action='store_true', help='原稿とカードの対応表が、今の照合と一致するか検査する（全原稿を照合し直すので数分かかる）')
     ap.add_argument('--keys', help='カードのキーで絞る（カンマ区切り。例 M036,M090）')
     ap.add_argument('--sheet', action='store_true', help='一覧画像（文字なし）だけ作り直す')
+    ap.add_argument('--vectors-js', help='単純なアイコンのベクター（icons.ai のパス）を、この JS に書く（ほかは作らない）')
     return ap.parse_args()
 
 
@@ -113,6 +114,11 @@ def generate(a, only, keys):
 
 def main():
     a = parse()
+    if a.vectors_js:
+        import vectors
+        for k, (n, size) in vectors.write(a.data, a.vectors_js).items():
+            print(f'{k}: 図形 {n}、{size} 文字')
+        return
     os.environ['IR_DATA_DIR'] = a.data
     only = a.only.split(',') if a.only else None
     if a.sheet and not only:

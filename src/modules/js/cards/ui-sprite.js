@@ -3,6 +3,8 @@
  * 循環した読み込みを避けるため、カードの面（`card-face.js`）から分けてある。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
+import { buildVectorIcon } from '../ui/effect-icons.js';
+import { ICON_VECTORS } from '../ui/icon-vectors.js';
 import { SHEETS, UI } from '../ui/sprites.js';
 import { rectStyle } from './sprite-css.js';
 
@@ -26,6 +28,20 @@ export function hasUiSprite(key) {
  * @param {ImgUrl} imgUrl
  */
 export function paintUiSprite(div, key, imgUrl) {
+  // 単純な絵（歯車・山札・場札・足跡など）は、原稿のベクターをインライン SVG にする（縮めてもギザギザにならない）
+  const vec = /** @type {Record<string, { w: number, h: number, shapes: any[] }>} */ (ICON_VECTORS)[key];
+  if (vec !== undefined) {
+    div.dataset.irUi = key;
+    div.classList.add('ir-ui-sprite', 'ir-ui-vec');
+    div.classList.remove('ir-sprite-missing', 'ir-ui-dual');
+    div.style.backgroundImage = '';
+    for (const child of Array.from(div.children)) {
+      child.remove();
+    }
+    div.append(buildVectorIcon(vec));
+    div.style.aspectRatio = `${vec.w} / ${vec.h}`;
+    return;
+  }
   const rect = UI_TABLE[key];
   const sheet = rect === undefined ? undefined : SHEET_TABLE[rect.sheet];
   div.dataset.irUi = key;
@@ -37,8 +53,22 @@ export function paintUiSprite(div, key, imgUrl) {
   }
   const bg = rectStyle(rect, sheet);
   div.style.backgroundImage = `url(${imgUrl(sheet.file)})`;
+  div.style.aspectRatio = `${rect.w} / ${rect.h}`;
+  // 小さい版（キーそのまま）と大きい版（キー + `_l`）を持つ絵は、どちらも変数に持ち、CSS が表示の大きさ × devicePixelRatio に近いほうを選ぶ
+  const large = UI_TABLE[`${key}_l`];
+  if (large !== undefined && large.sheet === rect.sheet) {
+    const lbg = rectStyle(large, sheet);
+    div.classList.add('ir-ui-dual');
+    div.style.setProperty('--ir-sp-size', bg.size);
+    div.style.setProperty('--ir-sp-pos', bg.position);
+    div.style.setProperty('--ir-sp-size-l', lbg.size);
+    div.style.setProperty('--ir-sp-pos-l', lbg.position);
+    div.style.backgroundSize = '';
+    div.style.backgroundPosition = '';
+    return;
+  }
+  div.classList.remove('ir-ui-dual');
   div.style.backgroundSize = bg.size;
   div.style.backgroundPosition = bg.position;
-  div.style.aspectRatio = `${rect.w} / ${rect.h}`;
 }
 

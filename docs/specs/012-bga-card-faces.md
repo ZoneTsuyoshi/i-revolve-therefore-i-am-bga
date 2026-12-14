@@ -487,7 +487,7 @@ Lv2 は 0.10 W / 0.19 W、3 要素は数字 0.092 W・アイコン 0.145 W な�
 | M078 Twilight Promise | Activated | 78 | ○ | Each time you construct a Memory card with a Will key {will}, take 1 {open} |
 | M079 Door to the Past | Activated | 56 | ◎ | When you move up a Mind Track tier, gain 1 {light} |
 | M080 Words of Forgiveness | Activated | 95 | △長 | When you move up a Mind Track tier, energy {energy} -1 on your next construction this turn |
-| M081 Nameless Longing | Activated | 56 | ◎ | When you move up a Mind Track tier, take 1 {open} |
+| M081 Nameless Desire | Activated | 56 | ◎ | When you move up a Mind Track tier, take 1 {open} |
 | M085 That Which Illuminates | Activated | 70 | ○ | When you gain {light} from a floor card {floor}, gain 1 additional {light} |
 | M086 Spray of Melody | Activated | 79 | ○ | When you draw from the deck by a floor card {floor}, draw 1 additional {draw} |
 | M087 Lingering Scent of Courage | Activated | 76 | ○ | When you take open cards by a floor card {floor}, take 1 additional {open} |

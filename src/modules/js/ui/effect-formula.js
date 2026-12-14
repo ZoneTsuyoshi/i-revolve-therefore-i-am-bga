@@ -7,6 +7,7 @@
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import { EFFECT_ICONS } from './effect-icons.js';
+import { ICON_VECTORS } from './icon-vectors.js';
 
 /**
  * @typedef {{ k: 'icon', key: string, sp: boolean } | { k: 'text', text: string, sp: boolean }} FormulaPart
@@ -16,44 +17,47 @@ import { EFFECT_ICONS } from './effect-icons.js';
 /**
  * 式の中の `{key}` から引く部品の仕様。
  * - `svg`: `effect-icons.js` の図形（高さ 48 の座標。幅は `EFFECT_ICONS[svg].w / 48`）
+ * - `vec`: 原稿（icons.ai）のパスをそのまま取り出したベクター（`icon-vectors.js`。単純な絵。小さく表示してもギザギザにならない）。`aspect` は取り出した絵の幅 / 高さ
  * - `sprite`: UI スプライトのキー（原稿の `icons.ai` から切り出したもの。別の担当が `ir_ui` に足す）。`aspect` = 幅 / 高さ
  * - `h`: 部品の高さ（単位 u = 式の 1 行の高さ）。原稿の絵は縦横の釣り合いが違うので、見かけが揃うよう個別に決める（試作 `final2.py` の値）
  * - `overlay`: 原稿の絵に重ねる飾り（`cross` = 白縁の×、`redline` = 下の赤い線）
  * - `filter`: CSS の filter（灰色の錠前など）
- * @typedef {{ svg: string, sprite?: undefined } | { sprite: string, aspect: number, h: number, overlay?: 'cross' | 'redline', filter?: string, svg?: undefined }} IconSpec
+ * @typedef {{ svg: string, sprite?: undefined, vec?: undefined } | { sprite: string, aspect: number, h: number, overlay?: 'cross' | 'redline', filter?: string, svg?: undefined, vec?: undefined } | { vec: string, aspect: number, h: number, overlay?: 'cross' | 'redline', filter?: string, svg?: undefined, sprite?: undefined }} IconSpec
  */
 
 /** @type {(sprite: string, aspect: number, h?: number, extra?: { overlay?: 'cross' | 'redline', filter?: string }) => IconSpec} */
 const raster = (sprite, aspect, h = 1, extra = {}) => ({ sprite, aspect, h, ...extra });
+/** 原稿のベクター（`icon-vectors.js`）。縦横比は取り出した絵のとおり。 @type {(key: string, h?: number, extra?: { overlay?: 'cross' | 'redline', filter?: string }) => IconSpec} */
+const ink = (key, h = 1, extra = {}) => ({ vec: key, aspect: ICON_VECTORS[key].w / ICON_VECTORS[key].h, h, ...extra });
 /** @type {(svg: string) => IconSpec} */
 const vector = (svg) => ({ svg });
 
 /** @type {Record<string, IconSpec>} */
 export const ICON_SPEC = {
     // 効果の種類（印刷と同じ。砂時計・歯車・∞・稲妻・手）
-    turn_start: raster('kind_turn_start', 64 / 99),
-    activated: raster('kind_activated', 98 / 99, 0.86),
-    constant: raster('kind_constant', 162 / 88, 0.58),
-    instant: raster('kind_instant', 68 / 99, 0.86),
-    held: raster('kind_held', 72 / 99, 0.86),
+    turn_start: ink('kind_turn_start'),
+    activated: ink('kind_activated', 0.86),
+    constant: ink('kind_constant', 0.58),
+    instant: ink('kind_instant', 0.86),
+    held: ink('kind_held', 0.86),
     // アクション（筆・脳・足跡と扉）
     construct: raster('act_construct', 105 / 98),
     analyze: raster('act_analysis', 91 / 98),
-    move: raster('move_phase', 105 / 98),
-    foot: raster('icon_foot', 36 / 98),
+    move: ink('move_phase'),
+    foot: ink('icon_foot'),
     token_analysis: raster('token_analysis', 1),
     token_compose: raster('token_compose', 1),
     // カードを得る・捨てる
-    draw: raster('icon_draw', 86 / 98),
-    open: raster('icon_open', 149 / 98, 0.95),
+    draw: ink('icon_draw'),
+    open: ink('icon_open', 0.95),
     open_row: vector('open_row'),
-    discard: raster('icon_discard', 68 / 98),
+    discard: ink('icon_discard'),
     // 資源
     light: raster('token_light', 1),
     wildkey: raster('token_wildkey', 1),
     wildkey_unused: raster('token_wildkey', 1, 1, { overlay: 'cross' }),
     // 人格のいない部屋（灰色の人格に×。I05）
-    no_meeple: raster('meeple_gray', 100 / 98, 0.95, { overlay: 'cross' }),
+    no_meeple: ink('meeple_gray', 0.95, { overlay: 'cross' }),
     energy: raster('icon_energy', 93 / 98, 0.92),
     energy_free: raster('icon_energy_free', 1, 0.92),
     score: raster('icon_score', 62 / 98),
@@ -66,7 +70,7 @@ export const ICON_SPEC = {
     lock_will: raster('lock_will', 112 / 98, 0.9),
     lock_emotion: raster('lock_emotion', 110 / 98, 0.9),
     // つなぎ
-    swap: raster('icon_swap', 94 / 98, 0.8),
+    swap: ink('icon_swap', 0.8),
     alt: vector('alt'),
     arrow: vector('arrow'),
     or: vector('per'),
@@ -96,7 +100,7 @@ export const ICON_SPEC = {
     ego: raster('tile_enhanced_ego', 318 / 82, 0.9),
     win: vector('win'),
     hand: vector('hand'),
-    turn_end: raster('kind_turn_start', 85 / 133, 1, { overlay: 'redline' }),
+    turn_end: ink('kind_turn_start', 1, { overlay: 'redline' }),
 };
 
 /** 効果の種類の印（式の先頭）→ `EffectKind`（PHP の素材）。 */

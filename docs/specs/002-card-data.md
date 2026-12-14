@@ -285,7 +285,7 @@ p.VI により、複数の鍵が描かれたカードの鍵は、複数の移動
 | M078 | 夕暮れの約束 | Twilight Promise | `twilight_promise` | 4 | 1 | 4 | `WILL` | `Rev1F` | 2 | `ACTIVATED` | `OPEN_DRAW_1` |
 | M079 | 過去への扉 | Door to the Past | `door_to_the_past` | 3 | 1 | 4 | `WISDOM` | `Rev1B` | 2 | `ACTIVATED` | `DISCARD_FOR_LIGHT` |
 | M080 | 赦しの言葉 | Forgiving Words | `words_of_forgiveness` | 3 | 1 | 4 | `EMOTION` | `Rev1H` | 2 | `ACTIVATED` | `SWAP_SAME_COST` |
-| M081 | 無名の憧れ | Nameless Longing | `nameless_longing` | 3 | 1 | 4 | `WILL` | `Rev1F` | 2 | `ACTIVATED` | `SWAP_HAND_FIELD` |
+| M081 | 無名の憧れ | Nameless Desire | `nameless_longing` | 3 | 1 | 4 | `WILL` | `Rev1F` | 2 | `ACTIVATED` | `SWAP_HAND_FIELD` |
 | M082 | 有限と無限の間 | Finite & Infinite | `between_finite_and_infinite` | 2 | 1 | 4 | `WISDOM`, `EMOTION` | `Rev1B` | 1 | `NONE` | `DRAW_1` |
 | M083 | 愛の誓い | Vow of Love | `vow_of_love` | 2 | 1 | 4 | `EMOTION`, `WILL` | `Rev1H` | 1 | `NONE` | `DRAW_1` |
 | M084 | 走り続けた脚 | Tireless Legs | `legs_that_kept_running` | 2 | 1 | 4 | `WILL`, `WISDOM` | `Rev1F` | 1 | `NONE` | `DRAW_1` |

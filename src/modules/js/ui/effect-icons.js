@@ -292,3 +292,47 @@ function buildNode(node, doc) {
     }
     return el;
 }
+
+/**
+ * 原稿から取り出したベクター（`icon-vectors.js`）を SVG の要素にする。線は、小さく表示しても消えないよう、絵の高さの 3% を下限に太くする（図案は変えない）。
+ * @param {{ w: number, h: number, shapes: { d: string, f?: string, s?: string, w?: number, j?: 1, c?: 1, a?: string, e?: 1 }[] }} def
+ * @returns {SVGSVGElement}
+ */
+export function buildVectorIcon(def) {
+    const svg = /** @type {SVGSVGElement} */ (document.createElementNS(NS, 'svg'));
+    svg.setAttribute('viewBox', `0 0 ${def.w} ${def.h}`);
+    svg.setAttribute('aria-hidden', 'true');
+    const minStroke = def.h * 0.03;
+    for (const shape of def.shapes) {
+        const p = document.createElementNS(NS, 'path');
+        p.setAttribute('d', shape.d);
+        p.setAttribute('fill', shape.f ?? 'none');
+        if (shape.s !== undefined) {
+            p.setAttribute('stroke', shape.s);
+            p.setAttribute('stroke-width', String(Math.max(shape.w ?? 1, minStroke)));
+            p.setAttribute('stroke-linejoin', shape.j === 1 ? 'round' : 'miter');
+            if (shape.c === 1) {
+                p.setAttribute('stroke-linecap', 'round');
+            }
+            if (shape.a !== undefined) {
+                p.setAttribute('stroke-dasharray', shape.a);
+            }
+        }
+        if (shape.e === 1) {
+            p.setAttribute('fill-rule', 'evenodd');
+        }
+        // 黒の塗りの細い輪郭（歯車・砂時計の縁など）は、小さく表示すると消えるので、同じ黒の細い線を足して太らせる
+        if (shape.s === undefined && shape.f !== undefined && /^#(0|1)[0-9a-f]{1}(0|1)[0-9a-f]{1}(0|1)[0-9a-f]{1}$/.test(shape.f)) {
+            p.setAttribute('stroke', shape.f);
+            p.setAttribute('stroke-width', String(round1(def.h * 0.022)));
+            p.setAttribute('stroke-linejoin', 'round');
+        }
+        svg.append(p);
+    }
+    return svg;
+}
+
+/** @param {number} v */
+function round1(v) {
+    return Math.round(v * 10) / 10;
+}

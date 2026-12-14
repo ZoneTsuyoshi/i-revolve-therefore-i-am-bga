@@ -105,7 +105,7 @@ final class TranslatableNames
             clienttranslate('Twilight Promise'),
             clienttranslate('Door to the Past'),
             clienttranslate('Forgiving Words'),
-            clienttranslate('Nameless Longing'),
+            clienttranslate('Nameless Desire'),
             clienttranslate('Finite & Infinite'),
             clienttranslate('Vow of Love'),
             clienttranslate('Tireless Legs'),

@@ -6,7 +6,8 @@
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import { hasUiSprite, paintUiSprite } from '../cards/ui-sprite.js';
-import { buildSvgIcon, EFFECT_ICONS, OVERLAYS } from './effect-icons.js';
+import { buildSvgIcon, buildVectorIcon, EFFECT_ICONS, OVERLAYS } from './effect-icons.js';
+import { ICON_VECTORS } from './icon-vectors.js';
 import { ICON_SPEC, parseFormula } from './effect-formula.js';
 
 /**
@@ -15,8 +16,8 @@ import { ICON_SPEC, parseFormula } from './effect-formula.js';
  */
 
 /**
- * 画像の部品 1 つ。UI スプライトにあればスプライト、無ければ代用（あれば）、どちらも無ければ空の枠。
- * @param {Extract<import('./effect-formula.js').IconSpec, { sprite: string }>} spec
+ * 画像の部品 1 つ。原稿のベクター（`vec`）はインライン SVG、UI スプライト（`sprite`）はスプライト、どちらも無ければ空の枠。
+ * @param {Exclude<import('./effect-formula.js').IconSpec, { svg: string }>} spec
  * @param {FormulaContext} ctx
  * @returns {HTMLElement}
  */
@@ -29,7 +30,10 @@ function createRasterIcon(spec, ctx) {
     }
     const inner = document.createElement('span');
     inner.className = 'ir-fx-img';
-    if (hasUiSprite(spec.sprite)) {
+    if (spec.vec !== undefined) {
+        inner.style.aspectRatio = String(spec.aspect);
+        inner.append(buildVectorIcon(ICON_VECTORS[spec.vec]));
+    } else if (hasUiSprite(spec.sprite)) {
         paintUiSprite(inner, spec.sprite, ctx.imgUrl);
     } else {
         inner.style.aspectRatio = String(spec.aspect);

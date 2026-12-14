@@ -280,7 +280,7 @@
 | M078 | 夕暮れの約束 | Twilight Promise |
 | M079 | 過去への扉 | Door to the Past |
 | M080 | 赦しの言葉 | Forgiving Words |
-| M081 | 無名の憧れ | Nameless Longing |
+| M081 | 無名の憧れ | Nameless Desire |
 | M082 | 有限と無限の間 | Finite & Infinite |
 | M083 | 愛の誓い | Vow of Love |
 | M084 | 走り続けた脚 | Tireless Legs |

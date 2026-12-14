@@ -874,6 +874,39 @@ body::before {
     background-repeat: no-repeat;
 }
 
+/* 原稿のベクター（インライン SVG）の絵 */
+.ir-ui-vec > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/*
+ * 小さい版（高さ 40px 前後）と大きい版（96px）を持つ絵。背景画像の縮小は平滑化が弱く、縮小率が 2 倍を超えると線が欠けるので、
+ * 表示の大きさ × devicePixelRatio に近いほうを選ぶ。既定は小さい版（パネル・ステータスバー・部屋の錠前は高さ 18〜24px）。
+ * カードの面の層（名前付きの container ir-face）の中だけ、幅が大きいとき（DPR 1 は 260px 以上、DPR 2 は 151px 以上）に大きい版にする。
+ */
+.ir-ui-dual {
+    background-size: var(--ir-sp-size);
+    background-position: var(--ir-sp-pos);
+}
+
+@container ir-face (min-width: 260px) {
+    .ir-ui-dual {
+        background-size: var(--ir-sp-size-l);
+        background-position: var(--ir-sp-pos-l);
+    }
+}
+
+@media (resolution >= 1.5dppx) {
+    @container ir-face (min-width: 151px) {
+        .ir-ui-dual {
+            background-size: var(--ir-sp-size-l);
+            background-position: var(--ir-sp-pos-l);
+        }
+    }
+}
+
 /* スプライトに無いキー: 空の面（破線だけ見える） */
 .ir-sprite-missing {
     outline: 1px dashed var(--ir-line-strong);
@@ -1126,14 +1159,25 @@ body::before {
 
 .ir-spirit-slot > .ir-cubes {
     position: absolute;
-    right: 0;
-    bottom: 2%;
-    left: 0;
+    top: 2%;
+    left: 2%;
     z-index: 2;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    width: 36%;
+}
+
+/*
+ * 精神カードのコマ（キューブ）は、COST・BONUS の欄の数字を隠さないよう、カードの上の道の絵の所に置く（012 L-2b）。
+ * 第一〜第三階層は「Tier N」（中央）の左、第四・第五階層は「Tier N」（左）の右。4 人でも 2 段に折り返して欄（カードの高さの下半分）に届かない。
+ */
+.ir-spirit-slot:is([data-tier="4"], [data-tier="5"]) > .ir-cubes {
+    left: 26%;
+    width: 46%;
 }
 
 .ir-cube {
-    height: calc(var(--ir-c) * 0.12);
+    height: calc(var(--ir-c) * 0.1);
 }
 
 /* 階層 0 の帯（第一階層の下） */
@@ -1369,6 +1413,12 @@ body::before {
     outline: none;
 }
 
+.ir-fx-img > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
 .ir-fx-img > img {
     display: block;
     height: 100%;
@@ -1389,7 +1439,7 @@ body::before {
 .ir-face-layer {
     position: absolute;
     inset: 0;
-    container-type: inline-size;
+    container: ir-face / inline-size;
     pointer-events: none;
     user-select: none;
     font-family: Arial, Helvetica, sans-serif;
@@ -1541,17 +1591,13 @@ body::before {
 }
 
 /* 自我 */
-.ir-fl-ego-name,
-.ir-fl-erev {
-    /* パズルの継ぎ目が文字を横切って読みにくいので、薄い地を敷く（012 Q7。画像は編集しない） */
-    background: rgb(252 242 214 / 88%);
-    border-radius: 3px;
-    box-shadow: 0 0 0 1px rgb(120 84 30 / 45%);
-}
-
 .ir-fl-ego-name {
+    /* パズルの継ぎ目が文字を横切るので、パズルの絵が透ける薄い地と、文字の明るい縁取りで読ませる（012 Q7。画像は編集しない） */
     font-weight: 900;
-    color: #3b2a14;
+    color: #2e1f0c;
+    background: rgb(252 242 214 / 38%);
+    border-radius: 3px;
+    text-shadow: 0 0 0.05em #fff6dc, 0 0 0.05em #fff6dc, 0 0 0.1em #fff6dc, 0 0 0.1em #fff6dc;
 }
 
 .ir-fl-plate {
@@ -1588,6 +1634,7 @@ body::before {
 }
 
 .ir-fl-erev {
+    /* パズルの列の上（カードの上側の余白）に置く。板は敷かない（パズルを隠さない） */
     font-weight: 900;
     letter-spacing: 0.03em;
     text-transform: uppercase;

@@ -546,6 +546,8 @@ function spiritLayer(layer, key, card, imgUrl) {
 function erevLayer(layer, card) {
   const r = card.regions;
   const text = _('Enhanced Ego');
-  const fit = fitText(text.toUpperCase(), { avail: (r.name.w / 100) * 0.9, max: 0.09, min: 0.06, font: SANS });
-  textBox(layer, 'ir-fl-erev', r.name, text, fit.size);
+  // パズルの列（r.name）の上の余白に置く（カードの上端から列の手前まで。枚数の札は下端のまま）
+  const area = { x: r.name.x, y: 9, w: r.name.w, h: r.name.y - 9 - 3 };
+  const fit = fitText(text.toUpperCase(), { avail: (area.w / 100) * 0.9, max: 0.09, min: 0.06, font: SANS });
+  textBox(layer, 'ir-fl-erev', area, text, fit.size);
 }
