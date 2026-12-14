@@ -6,7 +6,7 @@
     "node": "^22.13.0 || >=24"
   },
   "scripts": {
-    "lint": "npm run lint:md && npm run lint:repo && npm run lint:terms && npm run lint:js && npm run lint:strict && npm run lint:prefix && npm run lint:css && npm run lint:types && npm run lint:assets && npm run check:cards && npm run check:sprites",
+    "lint": "npm run lint:md && npm run lint:repo && npm run lint:terms && npm run lint:js && npm run lint:strict && npm run lint:prefix && npm run lint:css && npm run lint:types && npm run lint:assets && npm run check:cards && npm run check:sprites && npm run check:card-regions",
     "lint:md": "markdownlint-cli2",
     "lint:links": "lychee --config lychee.toml \"./**/*.md\"",
     "lint:repo": "node scripts/lint/check-repo.mjs && node scripts/lint/check-studio.mjs",
@@ -30,7 +30,10 @@
     "preview": "node scripts/preview/serve.mjs",
     "preview:faces": "node scripts/preview/shoot-faces.mjs",
     "preview:shots": "node scripts/preview/shoot.mjs",
-    "preview:fixtures": "sh scripts/preview/dump-fixtures.sh"
+    "preview:fixtures": "sh scripts/preview/dump-fixtures.sh",
+    "build:card-faces": "node scripts/build-card-faces.mjs",
+    "build:card-regions": "node scripts/build-card-regions.mjs",
+    "check:card-regions": "node scripts/check-card-regions.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
