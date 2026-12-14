@@ -97,7 +97,7 @@ Danjiri Concerto (designer and publisher)
 | 15 | 通知の整理 | 済（ログの文は仕様書 007）。ログの量は Studio で未確認 |
 | 16 | 同点の処理（`player_score_aux`・`tie_breaker_description`） | **未確認**（実装は `tie_breaker_description` が空で、`player_score_aux` は設定していない。同点が起こりうるかを 001 で確認し、必要なら作者に質問する） |
 | 17〜18 | DB の扱い（トランザクション・スキーマ変更をしない。終局と拡張に耐える） | 済（`dbmodel.sql` のみで、プレイ中にスキーマ変更・TRUNCATE はしない）。Studio で未確認 |
-| 19 | `bgaPerformAction` は本当のプレイヤーの操作だけ | 済（状態クラスの操作のみ）。見直しは Studio の確認で |
+| 19 | `bgaPerformAction` は本当のプレイヤーの操作だけ | `bga.actions.performAction` を呼ぶのは状態クラス（`ActionState`・`MoveState`）の操作だけ。タイムアウトの空操作は使っていない。全箇所の見直しは未 |
 | 20 | BGA の UI ガイドライン | 先回りで対応（011・013）。審査で確認 |
 | 21 | 英語の文の校正（句読点・大文字・現在形・性別に中立） | **作者の最終確認**（`docs/publishing/card-texts-review.md`、`npm run build:translations-ja` の CSV。`check-terms` で用語は検査済み） |
 | 22 | 横に埋まらない場合の中央寄せ | 済（プレビューの検査で左右の余白 8px 以上）。Studio で未確認 |
@@ -108,18 +108,18 @@ Danjiri Concerto (designer and publisher)
 | 27 | デザインの意見・第三者のテストを開発者フォーラムで募る | **未**（作者の判断で、Alpha の後でもよい） |
 | 28 | ダークモードで読める | プレビューで確認済み。**Studio のライト / ダークは未確認**（A・C） |
 | 29 | minified JS / CSS で動く | **未確認**（003 の未確定事項 No.3。`modules/js/` の相対 `import` が minify 後も動くかは、Studio の「Use minified JS」で確かめる） |
-| 30 | 観戦者で、非公開情報が出ない | プレビューの観戦者の視点で確認済み（`spectator=1`）。**Studio は未確認** |
+| 30 | 観戦者で、非公開情報が出ない | **未確認**（プレビューには観戦者の視点 `spectator=1` があるが、今回は走らせていない。Studio で確認する） |
 | 31〜32 | ログからのリプレイ、終局後のリプレイ | **未確認**（Studio で、リプレイでエラーが出ないこと） |
 | 33 | Chrome・Firefox（Edge・Safari は推奨） | プレビューの検査は Chrome のみ。**Firefox・Safari は未確認** |
 | 34 | スマホまたは小さな画面 | プレビューで 360〜430px を確認済み。**実機は未確認**（B） |
 | 35 | リアルタイムと追加の時間 | **未確認**（Studio で） |
 | 36 | 待機画面との互換 | **未確認** |
-| 37 | 不要な `console.log` の除去 | 済（`src/modules/js` に `console.log` は無い。`console.error` は描画の保護の 1 か所） |
+| 37 | 不要な `console.log` の除去 | 済（`src/modules/js` に `console.log` は無い。`console.error` は描画の保護（`states/render-guard.js`）とカードの面の失敗（`cards/card-face.js`）の 3 か所。意図的なので残す） |
 | 38 | PHP の不要なデバッグ出力の除去 | 済（本番に不要な出力は無いが、全体の目視は Studio の前に作者が一度） |
 | 39 | 著作権のヘッダーに名前 | 済（`© だんじり協奏曲 (Danjiri Concerto)` を各ファイルに） |
 | 40 | 不要なルートのファイルを misc へ | 該当なし（`src/` に不要なファイルは置いていない） |
 | 41 | TypeScript・SCSS のソースは src へ | 該当なし（どちらも使っていない） |
-| 42〜43 | 「Dry run build」と「Check project」 | **未**（作者が管理画面から。Dry run の翻訳の一覧は 翻訳の確認にも使える） |
+| 42〜43 | 「Dry run build」と「Check project」 | **未**（作者が管理画面から。Dry run の「Scan translations」で、翻訳キーの一覧も確かめられる） |
 | 44〜48 | プロジェクト名、リリースのビルド、Request ALPHA status、確認メールへの返信、待つ | 作者の作業（プロジェクト名は `irevolvethereforeiam`。正式名の変更が要るかは 44 で確認） |
 
 ## Studio での確認（任意の追記）
