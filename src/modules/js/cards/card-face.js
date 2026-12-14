@@ -28,6 +28,15 @@ export function hasCard(key, tier = 'base') {
 }
 
 /**
+ * UI スプライトにキーがあるか（効果の式の部品が、スプライトに入ったかどうかの判定。014）。
+ * @param {string} key
+ * @returns {boolean}
+ */
+export function hasUiSprite(key) {
+  return UI_TABLE[key] !== undefined && SHEET_TABLE[UI_TABLE[key].sheet] !== undefined;
+}
+
+/**
  * 要素の背景にカードの面を描く。大きさは要素（CSS）が決める。
  * ZOOM に無いキー（裏面）は base にフォールバックする。
  * @param {HTMLElement} div
