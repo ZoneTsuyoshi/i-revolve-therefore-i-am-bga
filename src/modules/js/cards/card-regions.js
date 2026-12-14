@@ -5,7 +5,7 @@
 //   energy・score 塊・結晶（数字を重ねる）/ keys 鍵の置き場（鍵の本数だけ）/ level（I・II）/ no（No.N）。
 // floor: panel 下のパネル / name 部屋名 / actions アイコンと数字の列 / bonus 周遊ボーナスの欄（レベル 2 のみ）。
 // ego・enhanced: name / text / figure。objective: condition / conditionFigure / x / xFigure。
-// spirit: title / bonus（第二・第四・第五）/ tile（第三。強化自我の札）。erev: name。
+// spirit: title（Tier N）/ costTitle・costBody / bonusTitle・bonusBody（欄の見出しの行と中身の行。第三の強化自我の札は icons の tile_enhanced_ego）。erev: name。
 export const CARD_REGIONS = {
  version: 1,
  memoryVariant: 'A',
@@ -2233,61 +2233,91 @@ export const CARD_REGIONS = {
   R1A: {
    kind: 'spirit',
    regions: {
-    title: { x: 41.21, y: 4.15, w: 17.38, h: 8.02 }
+    title: { x: 41.21, y: 4.15, w: 17.38, h: 8.02 },
+    costTitle: { x: 1.99, y: 48.96, w: 50.05, h: 9.6 },
+    costBody: { x: 1.99, y: 58.56, w: 50.05, h: 38.4 },
+    bonusTitle: { x: 54.02, y: 48.96, w: 43.99, h: 9.6 },
+    bonusBody: { x: 54.02, y: 58.56, w: 43.99, h: 38.4 }
    }
   },
   R1B: {
    kind: 'spirit',
    regions: {
-    title: { x: 41.21, y: 4.15, w: 17.38, h: 8.02 }
+    title: { x: 41.21, y: 4.15, w: 17.38, h: 8.02 },
+    costTitle: { x: 1.99, y: 48.96, w: 50.05, h: 9.6 },
+    costBody: { x: 1.99, y: 58.56, w: 50.05, h: 38.4 },
+    bonusTitle: { x: 54.02, y: 48.96, w: 43.99, h: 9.6 },
+    bonusBody: { x: 54.02, y: 58.56, w: 43.99, h: 38.4 }
    }
   },
   R1C: {
    kind: 'spirit',
    regions: {
-    title: { x: 41.21, y: 4.15, w: 17.38, h: 8.02 }
+    title: { x: 41.21, y: 4.15, w: 17.38, h: 8.02 },
+    costTitle: { x: 1.99, y: 48.96, w: 50.05, h: 9.6 },
+    costBody: { x: 1.99, y: 58.56, w: 50.05, h: 38.4 },
+    bonusTitle: { x: 54.02, y: 48.96, w: 43.99, h: 9.6 },
+    bonusBody: { x: 54.02, y: 58.56, w: 43.99, h: 38.4 }
    }
   },
   R2: {
    kind: 'spirit',
    regions: {
     title: { x: 41.21, y: 4.15, w: 17.38, h: 8.02 },
-    bonus: { x: 58.09, y: 73.03, w: 36.25, h: 19.36 }
+    costTitle: { x: 1.99, y: 48.96, w: 50.05, h: 9.6 },
+    costBody: { x: 1.99, y: 58.56, w: 50.05, h: 38.4 },
+    bonusTitle: { x: 54.02, y: 48.96, w: 43.99, h: 9.6 },
+    bonusBody: { x: 54.02, y: 58.56, w: 43.99, h: 38.4 }
    }
   },
   R3A: {
    kind: 'spirit',
    regions: {
     title: { x: 41.21, y: 4.15, w: 17.38, h: 8.02 },
-    tile: { x: 68.72, y: 76.35, w: 14.9, h: 12.72 }
+    costTitle: { x: 1.99, y: 48.96, w: 50.05, h: 9.6 },
+    costBody: { x: 1.99, y: 58.56, w: 50.05, h: 38.4 },
+    bonusTitle: { x: 54.02, y: 48.96, w: 43.99, h: 9.6 },
+    bonusBody: { x: 54.02, y: 58.56, w: 43.99, h: 38.4 }
    }
   },
   R3B: {
    kind: 'spirit',
    regions: {
     title: { x: 41.21, y: 4.15, w: 17.38, h: 8.02 },
-    tile: { x: 68.72, y: 76.35, w: 14.9, h: 12.72 }
+    costTitle: { x: 1.99, y: 48.96, w: 50.05, h: 9.6 },
+    costBody: { x: 1.99, y: 58.56, w: 50.05, h: 38.4 },
+    bonusTitle: { x: 54.02, y: 48.96, w: 43.99, h: 9.6 },
+    bonusBody: { x: 54.02, y: 58.56, w: 43.99, h: 38.4 }
    }
   },
   R3C: {
    kind: 'spirit',
    regions: {
     title: { x: 41.21, y: 4.15, w: 17.38, h: 8.02 },
-    tile: { x: 68.72, y: 76.35, w: 14.9, h: 12.72 }
+    costTitle: { x: 1.99, y: 48.96, w: 50.05, h: 9.6 },
+    costBody: { x: 1.99, y: 58.56, w: 50.05, h: 38.4 },
+    bonusTitle: { x: 54.02, y: 48.96, w: 43.99, h: 9.6 },
+    bonusBody: { x: 54.02, y: 58.56, w: 43.99, h: 38.4 }
    }
   },
   R4: {
    kind: 'spirit',
    regions: {
     title: { x: 5.96, y: 3.87, w: 17.38, h: 7.75 },
-    bonus: { x: 58.09, y: 73.03, w: 36.25, h: 19.36 }
+    costTitle: { x: 1.99, y: 48.96, w: 50.05, h: 9.6 },
+    costBody: { x: 1.99, y: 58.56, w: 50.05, h: 38.4 },
+    bonusTitle: { x: 54.02, y: 48.96, w: 43.99, h: 9.6 },
+    bonusBody: { x: 54.02, y: 58.56, w: 43.99, h: 38.4 }
    }
   },
   R5: {
    kind: 'spirit',
    regions: {
     title: { x: 5.96, y: 3.87, w: 17.38, h: 7.75 },
-    bonus: { x: 58.09, y: 73.03, w: 36.25, h: 19.36 }
+    costTitle: { x: 1.99, y: 48.96, w: 50.05, h: 9.6 },
+    costBody: { x: 1.99, y: 58.56, w: 50.05, h: 38.4 },
+    bonusTitle: { x: 54.02, y: 48.96, w: 43.99, h: 9.6 },
+    bonusBody: { x: 54.02, y: 58.56, w: 43.99, h: 38.4 }
    }
   },
   Erev: {

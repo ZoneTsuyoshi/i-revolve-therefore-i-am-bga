@@ -55,7 +55,8 @@ def build_one(args):
         import floor
         im = floor.build(key, entry, lay, data, grade)
     else:
-        im, info = redactive.build(kind, key, entry, lay, data, grade)
+        gpath = os.path.join(out, '_objective-ground.png') if kind == 'objective' else None
+        im, info = redactive.build(kind, key, entry, lay, data, grade, gpath)
         limit = lay['residue']['glyphLikeMax'][kind]
         errs = []
         if info['liveText']:
@@ -83,6 +84,10 @@ def generate(a, only, keys):
                 continue
             jobs.append((kind, key, entry, a.data, a.out))
     print(f'{len(jobs)} 枚を作る')
+    if any(j[0] == 'objective' for j in jobs):
+        import redactive
+        redactive.objective_ground(a.data, table, redactive.layout(), os.path.join(a.out, '_objective-ground.png'))
+        print('  目標の地（7 枚の中央値）を作った')
     measured_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'measured.json')
     measured = json.load(open(measured_path, encoding='utf-8')) if os.path.exists(measured_path) else {}
     with ProcessPoolExecutor() as ex:
@@ -145,6 +150,8 @@ def main():
     if not only or 'icons' in only:
         import icons
         done, problems = icons.cut_all(a.data, os.path.join(a.out, 'icons'))
+        import redactive
+        done['tile_enhanced_ego'] = icons.cut_enhanced_tile(a.data, os.path.join(a.out, 'icons'), mapping.load_map(), redactive.layout())
         print(f'アイコン {len(done)} 個を切り出した')
         for p in problems:
             print('問題:', p)

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
-  KEYS, buildRegions, egoRegions, floorGeometry, floorRegions, memoryGeometry, memoryRegions, renderModule,
+  KEYS, buildRegions, egoRegions, floorGeometry, floorRegions, memoryGeometry, memoryRegions, renderModule, spiritRegions,
 } from '../../scripts/lib/card-regions-spec.mjs';
 import { checkCardRegions, validateRegions, validateSources } from '../../scripts/check-card-regions.mjs';
 import { MEMORY_KEYS } from '../../scripts/lib/sprite-layout.mjs';
@@ -86,6 +86,24 @@ test('自我: 文の下に図の領域があり、名前は上のパズルの中
     assert.ok(r.text.y + r.text.h < r.figure.y, key);
     assert.ok(r.name.y + r.name.h < r.text.y + 0.5, key);
   }
+});
+
+test('精神: COST・BONUS の欄は大きく、幅 118px で錠前 16〜18px・数字 12px が 3 つ並ぶ', () => {
+  for (const key of KEYS.spirit) {
+    const r = spiritRegions(layout, key);
+    assert.ok(r.costBody.x >= 2 - 0.01 && r.costBody.x + r.costBody.w <= 52 + 0.1, key);
+    assert.ok(r.bonusBody.x >= 54 - 0.1 && r.bonusBody.x + r.bonusBody.w <= 98 + 0.1, key);
+    assert.ok(r.costTitle.y >= 48.9 && r.costBody.y + r.costBody.h <= 97.1, key);
+    // 見出しの行と中身の行が縦に並ぶ。Tier N は欄と重ならない
+    assert.ok(r.costTitle.y + r.costTitle.h <= r.costBody.y + 0.01, key);
+    assert.ok(r.title.y + r.title.h < r.costTitle.y, key);
+  }
+  const r = spiritRegions(layout, 'R4');
+  const W = 118;
+  const cell = (r.costBody.w / 100) * W / 3; // 3 つ並べたときの 1 つぶんの幅（px）
+  assert.ok(cell >= 18, `錠前 18px が入る幅 ${cell}`);
+  const bodyH = (r.costBody.h / 100) * W * (723 / 1007);
+  assert.ok(bodyH >= 18 + 12 + 2, `錠前の下に数字 12px が入る高さ ${bodyH}`);
 });
 
 test('生成した領域の検査（全キー・範囲・重なり）が通る', () => {

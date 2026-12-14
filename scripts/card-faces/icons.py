@@ -291,3 +291,25 @@ def icon_sheet(out_dir, path, cols=9, cell=150):
         sh.paste(t, (x + (cell - t.width) // 2, y + (cell - t.height) // 2), t)
         d.text((x, y + cell + 2), f'{k} {im.width}x{im.height}', fill=(20, 20, 20))
     sh.save(path)
+
+
+def cut_enhanced_tile(data, out_dir, table, lay):
+    """精神の BONUS（第三階層）の「強化自我」の札 `tile_enhanced_ego`: 強化自我の裏の、漢字を消した 4 ピースの列。
+    地（全面の画像）を除いて、透明な背景に描く（作者の指示 2026-12-14。字は画面で重ねる）。"""
+    from pdfio import CENTER, Source, redacted_doc, trim_clip
+    from redactive import ground_do
+    ent = table['erev']['Erev']
+    src = Source(os.path.join(data, 'illustrator', ent['ai']))
+    size = (1007, 723)
+    g = ground_do(src, ent['rot'])
+    keep = {n for st, en, n in src.dos if (st, en) != g}
+    rects = [lay['erev']['erase']]
+    d = redacted_doc(src, rects, size, ent['rot'], keep_stream=src.stream_with(keep), drop_enclosed=False)
+    ppp = 8.0
+    im = src.render(trim_clip(*CENTER), ppp, doc=d, rot=ent['rot'], alpha=True)
+    im = trim(im, thr=8)
+    if im.width < 256:
+        raise EdgeError('tile_enhanced_ego: 小さすぎる')
+    path = os.path.join(out_dir, 'tile_enhanced_ego.png')
+    im.save(path, optimize=True)
+    return im.size

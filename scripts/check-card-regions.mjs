@@ -29,6 +29,8 @@ const NO_OVERLAP = [
   ['name', 'actions'], ['actions', 'bonus'],
   ['text', 'figure'], ['condition', 'conditionFigure'], ['x', 'xFigure'],
   ['energy', 'score'],
+  ['title', 'costTitle'], ['title', 'bonusTitle'], ['costTitle', 'costBody'], ['bonusTitle', 'bonusBody'], ['costBody', 'bonusBody'],
+  ['costBody', 'bonusTitle'], ['costTitle', 'bonusBody'], ['costTitle', 'bonusTitle'],
 ];
 
 export function validateRegions(data) {

@@ -137,8 +137,13 @@ export function spiritRegions(L, key) {
   const S = L.spirit;
   const n = key[1];
   const out = { title: fromBox(size, S.titleRegions[n === '4' || n === '5' ? 'left' : 'center']) };
-  if (n === '2' || n === '4' || n === '5') out.bonus = fromBox(size, S.bonusRegion);
-  if (n === '3') out.tile = fromBox(size, S.tile);
+  // COST・BONUS の欄は、見出しの行と中身の行に分ける（見出し・錠前・×N・ボーナスの絵は面に焼かず、画面で重ねる）
+  for (const name of ['cost', 'bonus']) {
+    const [x0, y0, x1, y1] = S.panels[name];
+    const headH = (y1 - y0) * S.panelStyle.headingFraction;
+    out[`${name}Title`] = fromBox(size, [x0, y0, x1, y0 + headH]);
+    out[`${name}Body`] = fromBox(size, [x0, y0 + headH, x1, y1]);
+  }
   return out;
 }
 
@@ -175,7 +180,7 @@ export function renderModule(data) {
 //   energy・score 塊・結晶（数字を重ねる）/ keys 鍵の置き場（鍵の本数だけ）/ level（I・II）/ no（No.N）。
 // floor: panel 下のパネル / name 部屋名 / actions アイコンと数字の列 / bonus 周遊ボーナスの欄（レベル 2 のみ）。
 // ego・enhanced: name / text / figure。objective: condition / conditionFigure / x / xFigure。
-// spirit: title / bonus（第二・第四・第五）/ tile（第三。強化自我の札）。erev: name。
+// spirit: title（Tier N）/ costTitle・costBody / bonusTitle・bonusBody（欄の見出しの行と中身の行。第三の強化自我の札は icons の tile_enhanced_ego）。erev: name。
 export const CARD_REGIONS = ${body};
 `;
 }

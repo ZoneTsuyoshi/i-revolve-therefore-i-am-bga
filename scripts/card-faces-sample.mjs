@@ -57,9 +57,17 @@ function overlay(key, c, iconDir) {
     txt(R.x, icons(t.x ?? '', iconDir), 'eff x');
     parts.push(`<div class="rec" style="${box(R.conditionFigure)}"></div><div class="rec" style="${box(R.xFigure)}"></div>`);
   } else if (c.kind === 'spirit') {
+    const sp = catalog.spirit.find((x) => x.id === key);
+    const LOCK = { WISDOM: 'lock_book', WILL: 'lock_fire', EMOTION: 'lock_heart' };
     txt(R.title, esc(t.name ?? ''), 'name spirit');
-    if (R.bonus) txt(R.bonus, icons(t.bonus ?? '', iconDir), 'eff spirit');
-    if (R.tile) txt(R.tile, 'Enhanced Ego', 'name tile');
+    txt(R.costTitle, 'COST', 'name panel');
+    const cells = Object.entries(sp?.cost ?? {}).map(([k, n]) => `<span class="cell"><img src="${iconDir}/${LOCK[k]}.png"><b>×${n}</b></span>`).join('');
+    txt(R.costBody, `<div class="cells">${cells}</div>`, 'panelbody');
+    txt(R.bonusTitle, 'BONUS', 'name panel');
+    let bonus = icons(t.bonus ?? '', iconDir);
+    if (key === 'R1A' || key === 'R1B' || key === 'R1C') bonus = `<div class="cells"><span class="cell"><img src="${iconDir}/icon_draw.png"><b>+1</b></span></div>`;
+    if (key.startsWith('R3')) bonus = `<div class="cells"><img style="width:80%" src="${iconDir}/tile_enhanced_ego.png"></div>`;
+    txt(R.bonusBody, bonus, 'panelbody');
   } else if (c.kind === 'erev') {
     txt(R.name, 'ENHANCED EGO', 'name erev');
   }
@@ -84,6 +92,8 @@ body{margin:0;background:#3c3c40;font-family:Roboto,Arial,sans-serif}
 .num{align-items:center;justify-content:center;font-weight:900;font-size:15cqw;color:#111;text-shadow:0 0 3px #fff,0 0 3px #fff}.num.white{color:#fff;text-shadow:none}
 .lvl{align-items:center;justify-content:center;font:700 11cqw 'Times New Roman',serif;color:#777}.no{align-items:center;justify-content:flex-end;font-weight:700;font-size:6.2cqw;color:#222}
 .ic{height:1.15em;vertical-align:-.25em}.chip{display:inline-block;border:1px solid #333;font-size:.7em;padding:0 2px;border-radius:2px}
+.name.panel{font-size:5.6cqw;color:#111;align-items:center;justify-content:center}.panelbody{align-items:center;justify-content:center;font-size:3.4cqw;line-height:1.2;color:#333}
+.cells{display:flex;justify-content:space-around;align-items:center;width:100%}.cell{display:flex;flex-direction:column;align-items:center;width:30%}.cell img{width:70%}.cell b{font-size:6cqw}
 .rec{position:absolute;border:1px dashed #c0392b;box-sizing:border-box;z-index:1;pointer-events:none}
 `;
 
