@@ -13,7 +13,7 @@ from pdfio import CENTER, Source, data_dir, trim_clip
 from redactive import layout
 
 
-def build(key, entry, lay, data=None):
+def build(key, entry, lay, data=None, grade=None):
     data = data or data_dir()
     F = lay['floor']
     W, H = LAND_SIZE
@@ -53,4 +53,4 @@ def build(key, entry, lay, data=None):
         mask = white_overlay((cw, ph), 1.0, radii=(0, 0, r, 0)).getchannel('A')
         col.putalpha(mask)
         over(out, col, (body_right, py0))
-    return finish(out, LAND_SIZE)
+    return finish(out, LAND_SIZE, grade)

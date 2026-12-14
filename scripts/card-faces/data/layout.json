@@ -33,19 +33,22 @@
         895,
         113
       ],
-      "text": [
-        455,
-        146,
-        965,
-        400
-      ],
-      "figure": [
-        455,
-        400,
-        965,
-        690
-      ]
-    }
+      "textLeft": 455,
+      "textRight": 965,
+      "textTop": 146,
+      "figureBottom": 690
+    },
+    "textBottom": {
+      "I01": 292,
+      "I02": 258,
+      "I03": 378,
+      "I04": 390,
+      "I05": 281,
+      "I06": 303,
+      "I07": 387,
+      "I08": 359
+    },
+    "figureGap": 12
   },
   "enhanced": {
     "erase": {
@@ -357,7 +360,22 @@
       "nameHeight": 0.19,
       "recallHeight": 0.155,
       "recallBottom": 0.012,
-      "textPad": 0.024
+      "textPad": 0.024,
+      "levelW": 0.14,
+      "levelH": 0.12,
+      "noW": 0.22,
+      "noH": 0.07,
+      "edge": 0.03
+    }
+  },
+  "residue": {
+    "_comment": "残りかす検査の許容（仕様書 012 §3.2）。glyphLike = 消した範囲の字のような暗い塊の数。強化自我は下のパズルの継ぎ目の線が範囲に入る（5 枚とも同じ位置の 2 つ）。",
+    "glyphLikeMax": {
+      "ego": 0,
+      "enhanced": 2,
+      "objective": 0,
+      "spirit": 0,
+      "erev": 0
     }
   }
 }

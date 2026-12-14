@@ -7,6 +7,7 @@ import os
 
 from compose import LAND_SIZE, finish, PPP, SS
 from pdfio import CENTER, Source, data_dir, redacted_doc, trim_clip
+import residue
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -97,7 +98,7 @@ def _ground_yellow(px):
     return (r > 205) & (g > 205) & (b > 90) & (b < 215) & (abs(r - g) < 30)
 
 
-def build(kind, key, entry, lay, data=None):
+def build(kind, key, entry, lay, data=None, grade=None):
     data = data or data_dir()
     src = Source(os.path.join(data, 'illustrator', entry['ai']))
     rects = rects_for(kind, key, lay)
@@ -106,8 +107,13 @@ def build(kind, key, entry, lay, data=None):
     im = src.render(trim_clip(*CENTER), ppp, doc=d, rot=entry['rot'], alpha=True)
     if kind in ('ego', 'enhanced'):
         im = restore_ground(im, src, entry['rot'], rects[1:], LAND_SIZE)
+    info = dict(liveText=residue.live_text_residue(d))
     if kind == 'objective':
         e = lay['objective']['erase']
         im = flatten(im, [e['condition']], LAND_SIZE, _ground_black)
         im = flatten(im, [e['score']], LAND_SIZE, _ground_yellow)
-    return finish(im, LAND_SIZE)
+    out = finish(im, LAND_SIZE, grade)
+    n, found = residue.glyph_like_components(out, rects)
+    info['glyphLike'] = n
+    info['glyphAt'] = found[:4]
+    return out, info

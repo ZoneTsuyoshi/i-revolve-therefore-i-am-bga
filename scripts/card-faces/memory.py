@@ -162,7 +162,7 @@ class MemoryBuilder:
         pb = H - p['bottom'] * W
         return dict(frame=(fx, fy, fw, fh), paper=(px, py, pw, pb - py))
 
-    def build(self, key, entry):
+    def build(self, key, entry, grade=None):
         no = int(key[1:])
         has_effect = no in self.M['effectCards']
         lvl = 1 if no <= 84 else 2
@@ -195,7 +195,12 @@ class MemoryBuilder:
         out.alpha_composite(cr, dest=(round(W * s - Sc['right'] * W * s - cr.width), round(Sc['top'] * W * s)))
         # 5. 鍵
         nkeys = self.paste_keys(out, entry, s)
-        return finish(out, MEM_SIZE), dict(effect=has_effect, level=lvl, keys=nkeys)
+        ox, oy, hw, hh = self.last_hole
+        info = dict(effect=has_effect, level=lvl, keys=nkeys,
+                    hole=[round((ox + 3 * s) / s, 1), round((oy + 3 * s) / s, 1), round((hw - 6 * s) / s, 1), round((hh - 6 * s) / s, 1)],
+                    blob=[round(blob.width / s, 1), round(blob.height / s, 1)],
+                    crystal=[round(cr.width / s, 1), round(cr.height / s, 1)])
+        return finish(out, MEM_SIZE, grade), info
 
     def paste_frame_and_art(self, out, b, entry, key, g, s):
         fx, fy, fw, fh = g['frame']
