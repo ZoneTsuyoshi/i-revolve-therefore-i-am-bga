@@ -70,7 +70,14 @@ function syncFaceLayer(div, key, imgUrl) {
     layer.remove();
   }
   delete div.dataset.irLayerKey;
-  const layer = buildFaceLayer(key, imgUrl);
+  /** @type {HTMLElement | null} */
+  let layer = null;
+  try {
+    layer = buildFaceLayer(key, imgUrl);
+  } catch (error) {
+    // 層だけを諦める。1 枚の文字・数値の不備で、盤面全体の描画を止めない（013 §3.10 N-15 と同じ考え）
+    console.error('[IR] face layer failed', key, error);
+  }
   if (layer !== null) {
     div.append(layer);
     div.dataset.irLayerKey = key;

@@ -147,3 +147,21 @@ test('部品の縦横比が UI スプライトの絵と 3% 以内で合う（実
   }
   assert.ok(iconBox('alt') !== undefined);
 });
+
+test('層を作る途中で例外が起きても、paintCardFace は例外を出さず、層の無い面になる（盤面の描画を止めない）', () => {
+  const original = console.error;
+  const logged = [];
+  console.error = (...args) => logged.push(args);
+  try {
+    // 効果のある想い出カードの文字・数値の表が壊れている（texts のカードが getter で例外を出す）
+    const broken = { ...texts, cards: new Proxy({}, { get() { throw new Error('broken'); } }) };
+    setFaceContext({ texts: broken, catalog });
+    const div = new FakeElement('div');
+    assert.doesNotThrow(() => paintCardFace(div, 'M052', (file) => file));
+    assert.equal(div.children.filter((child) => child.classList.contains('ir-face-layer')).length, 0);
+    assert.equal(logged.length, 1);
+  } finally {
+    console.error = original;
+    setFaceContext({ texts, catalog });
+  }
+});
