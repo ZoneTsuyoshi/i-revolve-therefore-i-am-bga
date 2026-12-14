@@ -34,3 +34,6 @@ h3 { font-size: 14px; margin: 12px 0 4px; }
 .faces-icon .ir-fx { font-size: 18px; }
 .faces-icon .ir-fx.big { font-size: 30px; }
 .faces-warn { font: 12px/1.4 Arial, sans-serif; color: #b3201d; margin: 2px 0; }
+
+.faces-card { position: relative; background: #3a3a3a; border-radius: 4px; }
+.faces-bad { outline: 2px solid #d8232a; }

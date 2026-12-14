@@ -329,7 +329,8 @@ export class Tips {
             /** @type {Array<number | null>} */
             const widths = [...imageWidthSteps(imageWidthRange({ landscape, tableWidth })), null];
             const info = buildInfo(model, this.deps.imgUrl);
-            tip.classList.toggle('ir-tip-stacked', landscape);
+            // 横長のカードと、狭い画面（画像を文の上に置く。幅は画面幅 − 16 まで。012 §12）は、画像を文の上に積む
+            tip.classList.toggle('ir-tip-stacked', landscape || window.innerWidth < 600);
             this.arrange(tip, rect, widths, touch, (width) => {
                 tip.replaceChildren();
                 if (width !== null) {

@@ -94,23 +94,23 @@ test('placeTip: 返す矩形は、どの側でも対象と交差しない', () =
   }
 });
 
-test('imageWidthRange: 希望は縦長 220・横長 300、最小は 120・180。卓の同じカードの 1.25 倍以上', () => {
-  assert.deepEqual(imageWidthRange({ landscape: false }), { want: 220, min: 120 });
-  assert.deepEqual(imageWidthRange({ landscape: true }), { want: 300, min: 180 });
+test('imageWidthRange: 希望は縦長 300・横長 360、最小は 120・180。卓の同じカードの 1.25 倍以上', () => {
+  assert.deepEqual(imageWidthRange({ landscape: false }), { want: 300, min: 120 });
+  assert.deepEqual(imageWidthRange({ landscape: true }), { want: 360, min: 180 });
   // 手札 84〜128、部屋の床 150〜213、精神・目標 105〜114
-  assert.deepEqual(imageWidthRange({ landscape: false, tableWidth: 128 }), { want: 220, min: 160 });
-  assert.deepEqual(imageWidthRange({ landscape: true, tableWidth: 213 }), { want: 300, min: 267 });
-  assert.deepEqual(imageWidthRange({ landscape: true, tableWidth: 114 }), { want: 300, min: 180 });
+  assert.deepEqual(imageWidthRange({ landscape: false, tableWidth: 128 }), { want: 300, min: 160 });
+  assert.deepEqual(imageWidthRange({ landscape: true, tableWidth: 213 }), { want: 360, min: 267 });
+  assert.deepEqual(imageWidthRange({ landscape: true, tableWidth: 114 }), { want: 360, min: 180 });
   // 卓のカードが大きいときは、希望も最小に合わせる（常に 1.25 倍以上）
-  assert.deepEqual(imageWidthRange({ landscape: false, tableWidth: 220 }), { want: 275, min: 275 });
+  assert.deepEqual(imageWidthRange({ landscape: false, tableWidth: 260 }), { want: 325, min: 325 });
 });
 
 test('imageWidthSteps: 希望から最小まで大きい順。最後は最小', () => {
-  const steps = imageWidthSteps({ want: 220, min: 120 });
-  assert.equal(steps[0], 220);
+  const steps = imageWidthSteps({ want: 300, min: 120 });
+  assert.equal(steps[0], 300);
   assert.equal(steps[steps.length - 1], 120);
   assert.deepEqual([...steps].sort((a, b) => b - a), steps);
-  assert.deepEqual(imageWidthSteps({ want: 275, min: 275 }), [275]);
+  assert.deepEqual(imageWidthSteps({ want: 325, min: 325 }), [325]);
 });
 
 test('imageHeight: 縦長 280:390、横長 400:287', () => {

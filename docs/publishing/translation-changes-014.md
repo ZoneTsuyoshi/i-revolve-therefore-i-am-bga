@@ -1,9 +1,9 @@
 # 014 想い出カードの英語名の意訳で原文が変わった文字列（日本語訳の入れ直し）
 
-仕様書 014 §7 で、想い出カード 43 枚の英語名を 1 行に収まる名前に変えた（L-2a）。名前は JS の `_()`（`ui/texts.js`）と PHP の `clienttranslate()`（`php/Material/TranslatableNames.php`。ログの `i18n` 引数）の両方にあり、同じ文字列で変えた。BGA の翻訳は英語の原文をキーにするので、**下の「旧」の名前に付いていた日本語訳は外れる**。作者が Studio の翻訳ツールで「新」の名前に日本語訳を付け直す（作者の作業。日本語は印刷のカード名と同じ）。
+仕様書 014 §7 で、想い出カード 44 枚の英語名（L-2b で M081 を足した。`Nameless Longing` が 1 行の下限を切ったため）を 1 行に収まる名前に変えた（L-2a）。名前は JS の `_()`（`ui/texts.js`）と PHP の `clienttranslate()`（`php/Material/TranslatableNames.php`。ログの `i18n` 引数）の両方にあり、同じ文字列で変えた。BGA の翻訳は英語の原文をキーにするので、**下の「旧」の名前に付いていた日本語訳は外れる**。作者が Studio の翻訳ツールで「新」の名前に日本語訳を付け直す（作者の作業。日本語は印刷のカード名と同じ）。
 
-- 旧（消えた原文）: 43 件
-- 新（増えた原文）: 43 件
+- 旧（消えた原文）: 44 件
+- 新（増えた原文）: 44 件
 - 名前の ID（`name_id`）・カード番号・日本語名は変えていない。
 
 | カード | 日本語（印刷） | 旧 | 新 |
@@ -41,6 +41,7 @@
 | M073 | 断絶した思考の輪 | Severed Ring of Thought | Severed Thought |
 | M075 | 友情の証 | Proof of Friendship | True Friendship |
 | M080 | 赦しの言葉 | Words of Forgiveness | Forgiving Words |
+| M081 | 無名の憧れ | Nameless Longing | Nameless Desire |
 | M082 | 有限と無限の間 | Between Finite and Infinite | Finite & Infinite |
 | M084 | 走り続けた脚 | Legs That Kept Running | Tireless Legs |
 | M085 | 照らすもの | That Which Illuminates | Illuminator |

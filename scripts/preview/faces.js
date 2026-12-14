@@ -1,54 +1,38 @@
-// 全カードの効果の式の一覧のプレビュー（仕様書 014 §9。012 §14.1 の `?demo=faces` にあたる。カードの面ができるまでは「式の一覧」）。
-// 開き方: npm run preview で起動し、/scripts/preview/faces.html を開く。引数: `w`（想い出カードの幅 px。カンマ区切り。既定 99,128,176）、
-// `lw`（横長カードの幅。既定 118,160）、`fw`（床の幅。既定 150,89）、`only`（icons / mem / land / floor）、`from`・`count`（想い出カードの範囲）。
-// 測ったもの: 枠からのはみ出し、アイコンの高さ（W に対する比）、数字の大きさ、名前の 1 行の収まり。警告は `window.__facesReport` と画面の上に出す。
-import { createFormula, createFormulaIcon } from '/src/modules/js/ui/effect-formula-dom.js';
-import { FACE_REGIONS, ICON_SPEC, LANDSCAPE_REGIONS, fitFormula } from '/src/modules/js/ui/effect-formula.js';
-import { EGO_FORMULAS, FLOOR_FORMULAS, MEMORY_EFFECT_FORMULAS, OBJECTIVE_FORMULAS, SPIRIT_FORMULAS, recallFormula } from '/src/modules/js/ui/effect-formulas.js';
+// 全カードの面（文字なしの画像 + 面の上の層。012・014）の一覧のプレビュー。実物の `paintCardFace` で全カードを並べ、はみ出し・アイコンと数字の大きさ・名前の収まりを測る。
+// 開き方: npm run preview で起動し、/scripts/preview/faces.html を開く。引数: `w`（想い出カードの幅 px。カンマ区切り。既定 99,128,176）、`lw`（横長の幅。既定 118,137,176）、
+// `fw`（床の幅。既定 166,160,89,81）、`zoom`（1 でツールチップの拡大の大きさも並べる。既定 1）、`only`（mem / ego / enhanced / goal / spirit / floor / zoom）、
+// `from`・`count`（想い出カードの範囲）、`pseudo=1`（名前を約 40% 長くする疑似翻訳）。警告は `window.__facesReport` と画面の上に出す。
+import { paintCardFace } from '/src/modules/js/cards/card-face.js';
+import { setFaceContext } from '/src/modules/js/cards/face-context.js';
+import { buildCardTexts } from '/src/modules/js/ui/texts.js';
 
 const params = new URLSearchParams(location.search);
 const list = (/** @type {string} */ name, /** @type {number[]} */ fallback) =>
   params.has(name) ? /** @type {string} */ (params.get(name)).split(',').map(Number) : fallback;
 const MEM_WIDTHS = list('w', [99, 128, 176]);
-const LAND_WIDTHS = list('lw', [118, 160]);
-const FLOOR_WIDTHS = list('fw', [150, 89]);
+const LAND_WIDTHS = list('lw', [118, 137, 176]);
+const FLOOR_WIDTHS = list('fw', [166, 160, 89, 81]);
 const only = params.get('only');
 const show = (/** @type {string} */ part) => only === null || only === part;
+const pseudo = params.get('pseudo') === '1';
 
-/** アイコンの高さの下限（想い出カード: 幅 128 px で 18 px = 0.14 W。数字は 0.095 W）。横長・床は 18 px / 12 px */
-const MEM_MIN_ICON = 0.14;
-const MEM_MIN_TEXT = 0.095;
-const LAND_MIN_ICON_PX = 18;
-const LAND_MIN_TEXT_PX = 12;
+const MEM_RATIO = 1006 / 722;
+const LAND_RATIO = 723 / 1007;
+/** 下限: 想い出は幅 128 px で 18 px = 0.14 W（アイコンの高さ）・数字 0.095 W。横長・床は 18 px・12 px */
+const MIN = { memIcon: 0.14, memText: 0.095, iconPx: 18, textPx: 12 };
 
-/** UI スプライトにまだ無い部品の代用（試作の画像。`prepare-faces-placeholders.mjs` が out/mock-icons/ に写す） */
-const MOCK = {
-  kind_turn_start: 'k_turn', kind_activated: 'k_act', kind_constant: 'k_const', kind_instant: 'k_inst', kind_held: 'k_hand',
-  act_construct: 'brush', act_analysis: 'brain', move_phase: 'move', icon_draw: 'draw', icon_open: 'open1', icon_discard: 'discard',
-  icon_energy: 'energy', icon_energy_free: 'free', icon_swap: 'swap',
-};
-const ctx = {
-  imgUrl: (/** @type {string} */ file) => `/src/img/${file}`,
-  placeholder: (/** @type {string} */ sprite) => {
-    if (sprite === 'icon_alt') {
-      const span = document.createElement('span');
-      span.className = 'faces-alt';
-      span.style.cssText = 'display:inline-flex;flex-direction:column;align-items:center;font:900 0.34em/1 Arial,sans-serif;height:100%;justify-content:center';
-      span.innerHTML = '<small style="font:900 1em/1 Arial">ALT</small><span style="font:900 2.1em/0.8 Arial">➔</span>';
-      span.style.aspectRatio = '1.1';
-      return span;
+const imgUrl = (/** @type {string} */ file) => `/src/img/${file}`;
+const catalog = await (await fetch('/scripts/preview/fixtures/catalog.json')).json();
+const texts = buildCardTexts();
+if (pseudo) {
+  // 疑似翻訳: 名前を約 40% 長くする（末尾に先頭の文字列を足す）
+  for (const t of Object.values(texts.cards)) {
+    if (typeof t.name === 'string' && !/^[A-Z]+$/.test(t.name) && !/^Tier/.test(t.name)) {
+      t.name = `${t.name} ${t.name.slice(0, Math.ceil(t.name.length * 0.4))}`;
     }
-    const name = /** @type {Record<string, string>} */ (MOCK)[sprite];
-    if (name === undefined) {
-      return undefined;
-    }
-    const img = document.createElement('img');
-    img.src = `/scripts/preview/out/mock-icons/${name}.png`;
-    img.alt = '';
-    img.onerror = () => img.remove();
-    return img;
-  },
-};
+  }
+}
+setFaceContext({ texts, catalog });
 
 const root = /** @type {HTMLElement} */ (document.getElementById('faces-root'));
 /** @type {string[]} */
@@ -73,237 +57,155 @@ function el(tag, cls, text) {
 }
 
 /**
- * 式を箱に置いて測る。
- * @param {HTMLElement} box 式を置く枠（大きさは呼び出し側が決めている）
- * @param {string} src
- * @param {import('/src/modules/js/ui/effect-formula.js').FaceRegion} region
- * @param {{ W: number, minIcon: number, minText: number, label: string, cap?: HTMLElement }} info 幅と下限（W に対する比ではなく px の下限は minIcon・minText に入れる。px）
+ * カード 1 枚を並べる。
+ * @param {HTMLElement} grid
+ * @param {string} key
+ * @param {number} W
+ * @param {number} ratio
+ * @param {'base' | 'zoom'} tier
  */
-function place(box, src, region, info) {
-  const fit = fitFormula(src, { ...region, minU: info.minIcon / info.W });
-  const fx = createFormula(src, ctx);
-  fx.style.fontSize = `${fit.u * info.W}px`;
-  box.append(fx);
-  measured += 1;
-  box.dataset.irLabel = info.label;
-  box.dataset.irSrc = src;
-  box.dataset.irW = String(info.W);
-  box.dataset.irMinIcon = String(info.minIcon);
-  box.dataset.irMinText = String(info.minText);
+function addCard(grid, key, W, ratio, tier = 'base') {
+  const item = el('div', 'faces-item');
+  const cell = el('div', 'faces-card');
+  cell.style.width = `${W}px`;
+  cell.style.height = `${Math.round(W * ratio)}px`;
+  cell.dataset.irW = String(W);
+  const face = el('div', 'ir-card');
+  face.style.cssText = 'width:100%;height:100%;position:relative';
+  paintCardFace(face, key, imgUrl, tier);
+  cell.append(face);
+  item.append(cell, el('div', 'faces-cap', key));
+  grid.append(item);
 }
 
-/** 描画後に全部の箱を測る */
+/** 描画後に全部の層を測る */
 function audit() {
-  for (const box of root.querySelectorAll('[data-ir-src]')) {
-    const b = /** @type {HTMLElement} */ (box);
-    const fx = /** @type {HTMLElement | null} */ (b.querySelector('.ir-fx'));
-    if (fx === null) {
+  for (const c of root.querySelectorAll('.faces-card')) {
+    const cell = /** @type {HTMLElement} */ (c);
+    const W = Number(cell.dataset.irW);
+    const layer = /** @type {HTMLElement | null} */ (cell.querySelector('.ir-face-layer'));
+    const key = /** @type {HTMLElement} */ (cell.querySelector('[data-ir-key]')).dataset.irKey ?? '';
+    const memory = /^M/.test(key);
+    const floor = /^F/.test(key);
+    if (layer === null) {
+      warnings.push(`${key} W=${W}: 層が無い`);
       continue;
     }
-    const W = Number(b.dataset.irW);
-    const minIcon = Number(b.dataset.irMinIcon);
-    const minText = Number(b.dataset.irMinText);
-    const boxRect = b.getBoundingClientRect();
-    const fxRect = fx.getBoundingClientRect();
-    const u = parseFloat(getComputedStyle(fx).fontSize);
+    measured += 1;
     const problems = [];
-    if (fxRect.width > boxRect.width + 0.5 || fxRect.height > boxRect.height + 0.5) {
-      problems.push(`はみ出し（式 ${fxRect.width.toFixed(1)}×${fxRect.height.toFixed(1)}、枠 ${boxRect.width.toFixed(1)}×${boxRect.height.toFixed(1)}）`);
+    for (const b of layer.querySelectorAll('.ir-fl-box')) {
+      const box = /** @type {HTMLElement} */ (b);
+      if (getComputedStyle(box).display === 'none') {
+        continue;
+      }
+      const br = box.getBoundingClientRect();
+      // 中身（式・床アクション・錠前の列・文字）が箱からはみ出さないか
+      for (const inner of box.querySelectorAll('.ir-fx, .ir-fl-act, .ir-fl-lock, .ir-fl-token, .ir-fl-foot')) {
+        const fr = inner.getBoundingClientRect();
+        if (fr.width > br.width + 0.8 || fr.height > br.height + 0.8) {
+          problems.push(`はみ出し ${box.className.replace('ir-fl-box ', '')}（${fr.width.toFixed(1)}×${fr.height.toFixed(1)} / 枠 ${br.width.toFixed(1)}×${br.height.toFixed(1)}）`);
+          box.classList.add('faces-over');
+        }
+      }
+      if (box.firstChild !== null && box.firstChild.nodeType === Node.TEXT_NODE) {
+        const range = document.createRange();
+        range.selectNodeContents(box);
+        const rr = range.getBoundingClientRect();
+        if (rr.width > br.width + 0.8 || (getComputedStyle(box).whiteSpace !== 'nowrap' && rr.height > br.height + 0.8)) {
+          problems.push(`文字のはみ出し ${box.className.replace('ir-fl-box ', '')} "${box.textContent}"（${rr.width.toFixed(1)}×${rr.height.toFixed(1)} / 枠 ${br.width.toFixed(1)}×${br.height.toFixed(1)}）`);
+          box.classList.add('faces-over');
+        }
+      }
+      // 式の大きさ（1 行の高さ u。アイコンの見かけの下限と数字 0.7 u の下限）
+      const fx = /** @type {HTMLElement | null} */ (box.querySelector('.ir-fx, .ir-fl-act'));
+      if (fx !== null && !box.classList.contains('ir-fl-bonus')) {
+        const u = parseFloat(getComputedStyle(fx).fontSize);
+        const minIcon = memory ? MIN.memIcon * W : MIN.iconPx;
+        const minText = memory ? MIN.memText * W : MIN.textPx;
+        const hasNumber = fx.querySelector('.ir-fx-t') !== null;
+        const numPx = hasNumber ? parseFloat(getComputedStyle(/** @type {Element} */ (fx.querySelector('.ir-fx-t'))).fontSize) : u;
+        if (u < minIcon - 0.05) {
+          problems.push(`アイコン ${u.toFixed(1)}px < ${minIcon.toFixed(1)}px（${box.className.replace('ir-fl-box ', '')} ${fx.dataset.irFx ?? ''}）`);
+        }
+        if (hasNumber && numPx < minText - 0.05) {
+          problems.push(`数字 ${numPx.toFixed(1)}px < ${minText.toFixed(1)}px（${box.className.replace('ir-fl-box ', '')}）`);
+        }
+      }
     }
-    if (u < minIcon - 0.05) {
-      problems.push(`アイコン ${u.toFixed(1)}px（下限 ${minIcon.toFixed(1)}px = ${(u / W).toFixed(3)} W）`);
+    // 名前（1 行に収めた幅 W に対する比）
+    for (const n of layer.querySelectorAll('.ir-fl-name')) {
+      const name = /** @type {HTMLElement} */ (n);
+      if (name.dataset.irFit === '2') {
+        problems.push(`名前が 2 行（${name.textContent}）`);
+      }
     }
-    const textPx = u * 0.7;
-    if (fx.querySelector('.ir-fx-t') !== null && textPx < minText - 0.05) {
-      problems.push(`数字 ${textPx.toFixed(1)}px（下限 ${minText.toFixed(1)}px）`);
-    }
-    // 画像が空（読めない）部品
-    const empties = fx.querySelectorAll('.ir-fx-empty').length;
-    const broken = [...fx.querySelectorAll('img')].filter((i) => !i.complete || i.naturalWidth === 0).length;
-    if (empties + broken > 0) {
-      problems.push(`画像の無い部品 ${empties + broken} 個`);
-    }
-    b.dataset.irU = u.toFixed(2);
-    const cap = b.parentElement?.querySelector('.faces-cap');
-    if (cap !== null && cap !== undefined) {
-      cap.textContent = `${b.dataset.irLabel} u=${u.toFixed(1)}px (${(u / W).toFixed(3)}W)`;
-    }
-    if (problems.some((p) => !p.startsWith('画像'))) {
-      b.classList.add('faces-over');
-      cap?.classList.add('bad');
+    if (floor) {
+      const num = layer.querySelector('.ir-fl-n');
+      if (num !== null && parseFloat(getComputedStyle(num).fontSize) < MIN.textPx - 0.05) {
+        problems.push(`床の数字 ${parseFloat(getComputedStyle(num).fontSize).toFixed(1)}px < 12px`);
+      }
     }
     if (problems.length > 0) {
-      warnings.push(`${b.dataset.irLabel} W=${W}: ${problems.join(' / ')} ${b.dataset.irSrc}`);
+      cell.classList.add('faces-bad');
+      warnings.push(`${key} W=${W}: ${problems.join(' / ')}`);
     }
   }
 }
 
-// ---- 部品 ----
-function iconsSection() {
-  root.append(el('h2', undefined, '部品（18px・30px。左が高さ 18px）'));
-  const wrap = el('div', 'faces-icons');
-  for (const key of Object.keys(ICON_SPEC)) {
-    const item = el('div', 'faces-icon');
-    const row = el('div', 'row');
-    for (const px of [18, 30]) {
-      const fx = el('span', 'ir-fx');
-      fx.style.fontSize = `${px}px`;
-      const line = el('span', 'ir-fx-line');
-      const icon = createFormulaIcon(key, ctx);
-      if (icon !== undefined) {
-        line.append(icon);
-      }
-      fx.append(line);
-      row.append(fx);
-    }
-    item.append(row, el('span', undefined, key));
-    wrap.append(item);
-  }
-  root.append(wrap);
-}
-
-// ---- 想い出カード ----
-/** @param {{ id: string, nameEn: string, level: number, recall: string, effectKind: string }[]} memory */
-function memorySection(memory) {
-  const from = Number(params.get('from') ?? 1);
-  const count = Number(params.get('count') ?? 99);
-  const cards = memory.filter((m) => Number(m.id.slice(1)) >= from && Number(m.id.slice(1)) < from + count);
-  for (const W of MEM_WIDTHS) {
-    root.append(el('h2', undefined, `想い出カード（紙の面。幅 ${W}px。効果の欄は白、想起効果の欄はベージュ）`));
-    const grid = el('div', 'faces-grid');
-    for (const m of cards) {
-      const effect = /** @type {Record<string, string>} */ (MEMORY_EFFECT_FORMULAS)[m.id];
-      const recall = recallFormula(m.recall, effect !== undefined);
-      const item = el('div', 'faces-item');
-      item.style.width = `${0.72 * W}px`;
-      const cap = el('div', 'faces-cap', `${m.id}`);
-      const paper = el('div', `faces-paper${m.level === 2 ? ' lv2' : ''}`);
-      paper.style.width = `${0.72 * W}px`;
-      // 名前（最大 0.084 W。1 行に収まる大きさまで縮める。下限 0.0775 W）
-      const name = el('div', 'faces-name', m.nameEn);
-      name.style.height = `${0.135 * W}px`;
-      name.style.fontSize = `${0.084 * W}px`;
-      name.style.padding = `0 ${0.015 * W}px`;
-      name.dataset.irName = m.id;
-      paper.append(name);
-      const inner = 0.69 * W;
-      if (effect !== undefined) {
-        const eff = el('div', 'faces-eff');
-        eff.style.height = `${0.42 * W}px`;
-        paper.append(eff);
-        const box = el('div');
-        box.style.cssText = `width:${inner}px;height:100%;display:flex;align-items:center;justify-content:center`;
-        eff.append(box);
-        place(box, effect, FACE_REGIONS.memEffect, { W, minIcon: MEM_MIN_ICON * W, minText: MEM_MIN_TEXT * W, label: `${m.id} 効果` });
-      }
-      const rec = el('div', 'faces-rec');
-      rec.style.height = `${(effect === undefined ? 0.44 : 0.185) * W}px`;
-      paper.append(rec);
-      const rbox = el('div');
-      rbox.style.cssText = `width:${inner}px;height:100%;display:flex;align-items:center;justify-content:center`;
-      rec.append(rbox);
-      place(rbox, /** @type {string} */ (recall), effect === undefined ? FACE_REGIONS.memRecallBig : FACE_REGIONS.memRecall, {
-        W,
-        minIcon: MEM_MIN_ICON * W,
-        minText: MEM_MIN_TEXT * W,
-        label: `${m.id} 想起`,
-      });
-      item.append(cap, paper);
-      grid.append(item);
-    }
-    root.append(grid);
-  }
-}
-
-/** 名前が 1 行に収まるか（DOM で測る。幅 W ごとに、下限 0.0775 W まで縮められるか） */
-function auditNames() {
-  for (const W of MEM_WIDTHS) {
-    for (const n of root.querySelectorAll('.faces-name')) {
-      const name = /** @type {HTMLElement} */ (n);
-      const avail = 0.69 * W;
-      name.style.display = 'block';
-      const probe = el('span', undefined, name.textContent ?? '');
-      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:700 100px Arial,Helvetica,sans-serif';
-      document.body.append(probe);
-      const em = probe.getBoundingClientRect().width / 100;
-      probe.remove();
-      const size = Math.min(0.084 * W, avail / em);
-      name.style.fontSize = `${size}px`;
-      name.style.display = 'flex';
-      if (size < 0.0775 * W - 0.01) {
-        warnings.push(`名前 ${name.dataset.irName} W=${W}: ${size.toFixed(2)}px（下限 ${(0.0775 * W).toFixed(2)}px）${name.textContent}`);
-        name.classList.add('faces-over');
-      }
-    }
-    break; // 名前は幅に比例するので、最初の幅だけで足りる（比で測る）
-  }
-}
-
-// ---- 横長カード・床 ----
 /**
  * @param {string} title
+ * @param {string[]} keys
  * @param {number[]} widths
- * @param {{ label: string, src: string, region: string, kind: string }[]} items
+ * @param {number} ratio
+ * @param {'base' | 'zoom'} [tier]
  */
-function landscapeSection(title, widths, items) {
+function section(title, keys, widths, ratio, tier = 'base') {
   for (const W of widths) {
     root.append(el('h2', undefined, `${title}（幅 ${W}px）`));
     const grid = el('div', 'faces-grid');
-    for (const it of items) {
-      const region = /** @type {Record<string, import('/src/modules/js/ui/effect-formula.js').FaceRegion>} */ (LANDSCAPE_REGIONS)[it.region];
-      const item = el('div', 'faces-item');
-      const cap = el('div', 'faces-cap', it.label);
-      const box = el('div', `faces-box ${it.kind}`);
-      box.style.width = `${region.w * W}px`;
-      box.style.height = `${region.h * W}px`;
-      item.append(cap, box);
-      grid.append(item);
-      place(box, it.src, region, { W, minIcon: LAND_MIN_ICON_PX, minText: LAND_MIN_TEXT_PX, label: it.label });
+    for (const key of keys) {
+      addCard(grid, key, W, ratio, tier);
     }
     root.append(grid);
   }
 }
 
-const catalog = await (await fetch('/scripts/preview/fixtures/catalog.json')).json();
-/** @type {Record<string, string>} */
-const egoNames = {};
-for (const e of catalog.ego) {
-  egoNames[e.id] = e.nameEn;
-}
+const memoryKeys = catalog.memory.map((/** @type {{ id: string }} */ m) => m.id);
+const from = Number(params.get('from') ?? 1);
+const count = Number(params.get('count') ?? 99);
+const mem = memoryKeys.filter((/** @type {string} */ k) => Number(k.slice(1)) >= from && Number(k.slice(1)) < from + count);
+const ids = (/** @type {{ id?: string, code?: string }[]} */ defs) => defs.map((d) => d.code ?? d.id ?? '');
+const egoIds = ids(catalog.ego);
 
-if (show('icons')) {
-  iconsSection();
-}
 if (show('mem')) {
-  memorySection(catalog.memory);
+  section('想い出カード', mem, MEM_WIDTHS, MEM_RATIO);
 }
-if (show('land')) {
-  landscapeSection('自我（効果文と図の範囲）', LAND_WIDTHS, Object.entries(EGO_FORMULAS).map(([id, src]) => ({
-    label: `${id} ${egoNames[id] ?? ''}`,
-    src,
-    region: id.startsWith('E') ? 'egoEnhanced' : 'ego',
-    kind: '',
-  })));
-  landscapeSection('精神カードの BONUS', LAND_WIDTHS, Object.entries(SPIRIT_FORMULAS).map(([id, src]) => ({ label: id, src, region: 'spiritBonus', kind: 'spirit' })));
-  landscapeSection('目標カードの CONDITION', LAND_WIDTHS, Object.entries(OBJECTIVE_FORMULAS).map(([id, o]) => ({ label: `${id} 条件`, src: o.condition, region: 'goalCondition', kind: 'goal' })));
-  landscapeSection('目標カードの X', LAND_WIDTHS, Object.entries(OBJECTIVE_FORMULAS).map(([id, o]) => ({ label: `${id} X`, src: o.x, region: 'goalX', kind: 'goal' })));
+if (show('ego')) {
+  section('初期自我', egoIds.filter((k) => k.startsWith('I')), LAND_WIDTHS, LAND_RATIO);
+}
+if (show('enhanced')) {
+  section('強化自我（と裏）', [...egoIds.filter((k) => k.startsWith('E')), 'Erev'], LAND_WIDTHS, LAND_RATIO);
+}
+if (show('goal')) {
+  section('目標', ids(catalog.objective), LAND_WIDTHS, LAND_RATIO);
+}
+if (show('spirit')) {
+  section('精神', ids(catalog.spirit), LAND_WIDTHS, LAND_RATIO);
 }
 if (show('floor')) {
-  landscapeSection('床アクション（部屋名の下）', FLOOR_WIDTHS, Object.entries(FLOOR_FORMULAS).map(([id, src]) => ({
-    label: id,
-    src,
-    region: ['F01', 'F04', 'F07', 'F10'].includes(id) ? 'floorActionLv2' : 'floorAction',
-    kind: 'floor',
-  })));
+  section('床', ids(catalog.floor), FLOOR_WIDTHS, LAND_RATIO);
+}
+if (show('zoom') && params.get('zoom') !== '0') {
+  section('ツールチップの拡大（縦長）', ['M001', 'M052', 'M095', 'M090'], [300], MEM_RATIO, 'zoom');
+  section('ツールチップの拡大（横長）', ['F01', 'F07', 'F12', 'I03', 'E02', 'O003', 'R2', 'R3A', 'R5'], [360], LAND_RATIO, 'zoom');
 }
 
 await document.fonts.ready;
-await Promise.all([...root.querySelectorAll('img')].map((i) => (i.complete ? undefined : new Promise((r) => { i.onload = r; i.onerror = r; }))));
+await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 audit();
-auditNames();
 
 const summary = /** @type {HTMLElement} */ (document.getElementById('faces-summary'));
-summary.textContent = `式 ${measured} 個を測定。警告 ${warnings.length} 件（想い出カードは幅 ${MEM_WIDTHS.join('・')}px、横長は ${LAND_WIDTHS.join('・')}px、床は ${FLOOR_WIDTHS.join('・')}px。デバイスピクセル比 ${window.devicePixelRatio}）`;
+summary.textContent = `カード ${measured} 枚を測定。警告 ${warnings.length} 件（想い出は幅 ${MEM_WIDTHS.join('・')}px、横長は ${LAND_WIDTHS.join('・')}px、床は ${FLOOR_WIDTHS.join('・')}px。デバイスピクセル比 ${window.devicePixelRatio}${pseudo ? '。疑似翻訳' : ''}）`;
 summary.classList.toggle('bad', warnings.length > 0);
 for (const w of warnings) {
   root.before(el('div', 'faces-warn', w));

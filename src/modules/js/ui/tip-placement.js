@@ -8,8 +8,8 @@
 const PORTRAIT_RATIO = 390 / 280;
 const LANDSCAPE_RATIO = 287 / 400;
 /** 画像の幅の希望（想い出カード / 横長カード）と最小 */
-const PORTRAIT_WANT_W = 220;
-const LANDSCAPE_WANT_W = 300;
+const PORTRAIT_WANT_W = 300;
+const LANDSCAPE_WANT_W = 360;
 const PORTRAIT_MIN_W = 120;
 const LANDSCAPE_MIN_W = 180;
 /** 卓の上の同じカードに対する画像の幅の倍率の下限（B.1。画面の見え方と明確に違うこと） */

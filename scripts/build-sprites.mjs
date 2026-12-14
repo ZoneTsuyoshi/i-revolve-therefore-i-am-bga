@@ -1,26 +1,40 @@
 // 原本（data/）から WebP スプライトと配置表を生成する（仕様書 009 §10・§11）。ローカルのみで実行。
-// 使い方: npm run build:sprites [-- --data <原本の絶対パス>] [--out <dir>] [--js <path>]
-// ワークツリーでは data/ が見えないので --data で指定する。data/ は読み取りのみ。
+// 使い方: npm run build:sprites [-- --data <原本の絶対パス>] [--faces <build/card-faces の絶対パス>] [--out <dir>] [--js <path>]
+// ワークツリーでは data/ と build/ が見えないので --data・--faces で指定する（--faces の既定は、リポジトリ本体の build/card-faces）。data/ は読み取りのみ。
+// カードの表は文字なしの面（`npm run build:card-faces` の出力。012 §13.3）から、想い出・床の裏は印刷版（data/cards）から作る。
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import {
-  SHEETS, SHEET_IDS, SOURCE_SIZE, UI_ITEMS, TRIM_ALPHA, cardSource, trimPlan, uiOutputSize,
+  SHEETS, SHEET_IDS, SOURCE_SIZE, UI_ITEMS, TRIM_ALPHA, cardSource, faceSource, isFaceKey, trimPlan, uiOutputSize,
   buildTable, renderTable, cellOf,
 } from './lib/sprite-layout.mjs';
 import { checkSprites } from './check-sprites.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
+/** git のワークツリーでも、リポジトリ本体の直下（data/・build/ がある所）を返す */
+function mainRoot() {
+  try {
+    const common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: ROOT, encoding: 'utf8' }).trim();
+    return path.resolve(common, '..');
+  } catch {
+    return ROOT;
+  }
+}
+
 function parseArgs(argv) {
   const o = {
     data: path.join(ROOT, 'data'),
+    faces: path.join(mainRoot(), 'build/card-faces'),
     out: path.join(ROOT, 'src/img'),
     js: path.join(ROOT, 'src/modules/js/ui/sprites.js'),
   };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--data') o.data = path.resolve(argv[++i]);
+    else if (argv[i] === '--faces') o.faces = path.resolve(argv[++i]);
     else if (argv[i] === '--out') o.out = path.resolve(argv[++i]);
     else if (argv[i] === '--js') o.js = path.resolve(argv[++i]);
     else throw new Error(`不明なオプション: ${argv[i]}`);
@@ -48,16 +62,18 @@ async function alphaBounds(buf) {
 
 const within = (v, [lo, hi]) => v >= lo && v <= hi;
 
-async function loadSource(data, rel, label) {
+async function loadSource(data, rel, label, { faces = false } = {}) {
   const file = path.join(data, rel);
   try {
     await stat(file);
   } catch {
-    throw new Error(`原本が見つかりません: ${file}（${label}）`);
+    throw new Error(faces
+      ? `文字なしの面が見つかりません: ${file}（${label}）。先に npm run build:card-faces を実行してください`
+      : `原本が見つかりません: ${file}（${label}）`);
   }
   const buf = await readFile(file);
   const meta = await sharp(buf).metadata();
-  if (!meta.hasAlpha) throw new Error(`原本が透過(RGBA)ではありません: ${rel}`);
+  if (!faces && !meta.hasAlpha) throw new Error(`原本が透過(RGBA)ではありません: ${rel}`);
   return { buf, w: meta.width, h: meta.height };
 }
 
@@ -76,8 +92,9 @@ async function main() {
     if (s.kind === 'ui') continue;
     for (const key of s.keys) {
       if (sources.has(key)) continue;
-      const rel = cardSource(key);
-      const src = await loadSource(opts.data, rel, key);
+      const face = isFaceKey(key);
+      const rel = face ? faceSource(key) : cardSource(key);
+      const src = await loadSource(face ? opts.faces : opts.data, rel, key, { faces: face });
       const range = SOURCE_SIZE[s.kind];
       if (!within(src.w, range.w) || !within(src.h, range.h)) {
         throw new Error(`原本の寸法が想定外: ${rel} は ${src.w}x${src.h}`);
@@ -88,10 +105,12 @@ async function main() {
   const uiSources = new Map();
   const uiSizes = {};
   for (const item of UI_ITEMS) {
-    const src = await loadSource(opts.data, item.src, item.key);
+    const src = item.face === undefined
+      ? await loadSource(opts.data, item.src, item.key)
+      : await loadSource(opts.faces, item.face, item.key, { faces: true });
     if (item.size === 'trim') {
       const bbox = await alphaBounds(src.buf);
-      src.plan = trimPlan(bbox);
+      src.plan = trimPlan(bbox, item);
       uiSizes[item.key] = uiOutputSize(item, src.w, src.h, bbox);
     } else {
       uiSizes[item.key] = uiOutputSize(item, src.w, src.h);
@@ -111,9 +130,14 @@ async function main() {
       for (const item of UI_ITEMS) {
         const r = table.ui[item.key];
         const src = uiSources.get(item.key);
+        // 切り詰めの余白が原画の外に出ることがある（絵が枠の端に接する）ので、透明な余白を足してから切り出す
+        const PAD = 64;
+        const padded = src.plan === undefined
+          ? null
+          : await sharp(src.buf).ensureAlpha().extend({ top: PAD, bottom: PAD, left: PAD, right: PAD, background: transparent }).png().toBuffer();
         const base = src.plan === undefined
           ? sharp(src.buf)
-          : sharp(src.buf).extract({ left: src.plan.left, top: src.plan.top, width: src.plan.width, height: src.plan.height });
+          : sharp(padded).extract({ left: src.plan.left + PAD, top: src.plan.top + PAD, width: src.plan.width, height: src.plan.height });
         const buf = await base.resize(r.w, r.h, { fit: 'fill', kernel: 'lanczos3' }).png().toBuffer();
         inputs.push({ input: buf, left: r.x, top: r.y });
       }

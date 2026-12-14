@@ -25,6 +25,10 @@
  * ここの値は JS が動く前の既定値（wide・Wc = 1100 の値）。
  */
 :root {
+    /* カードの面の層・ツールチップの想起効果の欄の色（014 §6。ベージュは作者が選択） */
+    --ir-recall-bg: #f0dfbd;
+    --ir-recall-line: #b9a273;
+    --ir-face-ink: #1b1b1b;
     --ir-gap: 8px;
     --ir-room-w: 171px;
     --ir-w: 102px;
@@ -870,6 +874,39 @@ body::before {
     background-repeat: no-repeat;
 }
 
+/* 原稿のベクター（インライン SVG）の絵 */
+.ir-ui-vec > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/*
+ * 小さい版（高さ 40px 前後）と大きい版（96px）を持つ絵。背景画像の縮小は平滑化が弱く、縮小率が 2 倍を超えると線が欠けるので、
+ * 表示の大きさ × devicePixelRatio に近いほうを選ぶ。既定は小さい版（パネル・ステータスバー・部屋の錠前は高さ 18〜24px）。
+ * カードの面の層（名前付きの container ir-face）の中だけ、幅が大きいとき（DPR 1 は 260px 以上、DPR 2 は 151px 以上）に大きい版にする。
+ */
+.ir-ui-dual {
+    background-size: var(--ir-sp-size);
+    background-position: var(--ir-sp-pos);
+}
+
+@container ir-face (min-width: 260px) {
+    .ir-ui-dual {
+        background-size: var(--ir-sp-size-l);
+        background-position: var(--ir-sp-pos-l);
+    }
+}
+
+@media (resolution >= 1.5dppx) {
+    @container ir-face (min-width: 151px) {
+        .ir-ui-dual {
+            background-size: var(--ir-sp-size-l);
+            background-position: var(--ir-sp-pos-l);
+        }
+    }
+}
+
 /* スプライトに無いキー: 空の面（破線だけ見える） */
 .ir-sprite-missing {
     outline: 1px dashed var(--ir-line-strong);
@@ -961,8 +998,8 @@ body::before {
 
 /*
  * カードの下の英語名（プレイヤー設定 100 Card captions。cssPref のクラスが html または body に付く。009 §8.7、011 §7.3）。
- * 出す行は手札・自己構成済み・場札・自我・目標だけ（環の床カード・山札・精神トラックには出さない）。12px、--ir-ink-dim。
- * カードの下に 16px の行の余白を確保し、次の行のカードに重ならないようにする（bga-cards の .card-stock.line-stock の gap に勝つよう !important）。
+ * 出す行は手札・自己構成済み・場札・自我・目標だけ（環の床カード・山札・精神トラックには出さない）。12px、--ir-ink-dim。既定は Off（012 §13.1。面に名前が出る）。On のときは「…」で切らず 2 行まで折り返す。
+ * カードの下に 2 行ぶん（30px）の行の余白を確保し、次の行のカードに重ならないようにする（bga-cards の .card-stock.line-stock の gap に勝つよう !important）。
  */
 .ir-caption {
     display: none;
@@ -975,34 +1012,35 @@ body::before {
     left: 0;
     right: 0;
     padding-top: 2px;
+    max-height: 2.4em;
     overflow: hidden;
     font-size: 12px;
     line-height: 1.2;
     text-align: center;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    white-space: normal;
     color: var(--ir-ink-dim);
     pointer-events: none;
 }
 
 .ir-captions-on :is(.ir-hand, .ir-composed, .ir-open, .ir-goals, .ir-owned-goals) {
-    row-gap: calc(var(--ir-gap) + 18px) !important;
+    row-gap: calc(var(--ir-gap) + 30px) !important;
 }
 
 .ir-captions-on :is(.ir-hand, .ir-composed, .ir-open, .ir-owned-goals) {
-    padding-bottom: 18px;
+    padding-bottom: 30px;
 }
 
 /* 自我・獲得した目標の下に、折り返したトークンの行が来るので行の間を空ける。行の下端（自我とトークンが 1 行に収まるとき）にも、英語名の分の余白を取り、直後のレールのラベルと重ならないようにする */
 .ir-captions-on .ir-player-top {
-    row-gap: calc(var(--ir-gap) + 18px);
-    padding-bottom: 18px;
+    row-gap: calc(var(--ir-gap) + 30px);
+    padding-bottom: 30px;
 }
 
 /* 共通の目標は現在値の注記（.ir-goal-badge）も下に出るので、英語名の下へ送り、2 行ぶん空ける */
 .ir-captions-on .ir-goals {
-    row-gap: calc(var(--ir-gap) + 34px) !important;
-    padding-bottom: 34px;
+    row-gap: calc(var(--ir-gap) + 46px) !important;
+    padding-bottom: 46px;
 }
 
 /*
@@ -1121,14 +1159,25 @@ body::before {
 
 .ir-spirit-slot > .ir-cubes {
     position: absolute;
-    right: 0;
-    bottom: 2%;
-    left: 0;
+    top: 2%;
+    left: 2%;
     z-index: 2;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    width: 36%;
+}
+
+/*
+ * 精神カードのコマ（キューブ）は、COST・BONUS の欄の数字を隠さないよう、カードの上の道の絵の所に置く（012 L-2b）。
+ * 第一〜第三階層は「Tier N」（中央）の左、第四・第五階層は「Tier N」（左）の右。4 人でも 2 段に折り返して欄（カードの高さの下半分）に届かない。
+ */
+.ir-spirit-slot:is([data-tier="4"], [data-tier="5"]) > .ir-cubes {
+    left: 26%;
+    width: 46%;
 }
 
 .ir-cube {
-    height: calc(var(--ir-c) * 0.12);
+    height: calc(var(--ir-c) * 0.1);
 }
 
 /* 階層 0 の帯（第一階層の下） */
@@ -1364,6 +1413,12 @@ body::before {
     outline: none;
 }
 
+.ir-fx-img > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
 .ir-fx-img > img {
     display: block;
     height: 100%;
@@ -1375,6 +1430,215 @@ body::before {
     inset: 0;
     width: 100%;
     height: 100%;
+}
+
+/*
+ * カードの面の上の層（012 §10・014 §6。cards/card-face-layer.js）。大きさはすべてカードの幅に比例（cqw）、位置はカードの幅・高さの %。
+ * 操作・選択は下の .ir-card が受ける。使用済みのフィルターは面の要素（[data-ir-key]）に掛かるので、層にも効く。
+ */
+.ir-face-layer {
+    position: absolute;
+    inset: 0;
+    container: ir-face / inline-size;
+    pointer-events: none;
+    user-select: none;
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1;
+}
+
+.ir-fl-box {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    white-space: nowrap;
+    font-weight: 700;
+    color: var(--ir-face-ink);
+}
+
+.ir-fl-name {
+    text-align: center;
+}
+
+.ir-fl-name-2 {
+    white-space: normal;
+    line-height: 1.02;
+    text-wrap: balance;
+}
+
+.ir-fl-rule {
+    height: 0;
+    border-top: max(1px, 0.4cqw) solid #c9bfa8;
+}
+
+.ir-fl-recall {
+    background: var(--ir-recall-bg);
+    border-top: max(1px, 0.4cqw) solid var(--ir-recall-line);
+}
+
+.ir-fl-num {
+    font-weight: 900;
+}
+
+.ir-fl-energy {
+    color: #fff;
+    text-shadow: 0 0.01em 0.04em #2a1240, 0 0 0.08em #2a1240;
+}
+
+.ir-fl-score {
+    padding-top: 1.5cqw;
+    text-shadow: 0 0 0.05em #fff, 0 0 0.05em #fff, 0 0 0.05em #fff;
+}
+
+.ir-fl-level {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 900;
+    color: #6f6a62;
+}
+
+.ir-fl-level-2 {
+    color: #a97a10;
+}
+
+.ir-fl-no {
+    justify-content: flex-end;
+    color: #4a463f;
+}
+
+/* 床 */
+.ir-fl-room {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 900;
+    color: #666;
+    letter-spacing: 0.02em;
+}
+
+.ir-fl-room-2 {
+    color: #a97a10;
+}
+
+.ir-fl-act-box {
+    top: var(--ir-top);
+    height: var(--ir-h);
+}
+
+.ir-fl-act {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.14em;
+    font-size: var(--ir-u-row);
+    color: #141010;
+}
+
+.ir-fl-col .ir-fl-act {
+    font-size: var(--ir-u-col);
+}
+
+.ir-fl-grp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.14em;
+}
+
+.ir-fl-col .ir-fl-grp {
+    flex-direction: column;
+    gap: 0.06em;
+}
+
+.ir-fl-icons {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.08em;
+}
+
+.ir-fl-n {
+    font: 900 max(12px, 0.7em) / 1 Arial, Helvetica, sans-serif;
+}
+
+.ir-fl-bonus {
+    flex-direction: column;
+    gap: 2cqw;
+}
+
+.ir-fl-foot {
+    font-size: 12cqw;
+}
+
+.ir-fl-token {
+    font-size: 18.5cqw;
+}
+
+/* 部屋の幅 110px 未満（スマホ）: 名前を隠し、パネル全体を数字とアイコンに使う。数字は 12px を守る（012 §5.3） */
+@container (max-width: 109.9px) {
+    .ir-fl-room {
+        display: none;
+    }
+
+    .ir-fl-act-box {
+        top: var(--ir-top-m);
+        height: var(--ir-h-m);
+    }
+
+    .ir-fl-act {
+        font-size: var(--ir-u-colm);
+    }
+
+    .ir-fl-grp {
+        flex-direction: column;
+        gap: 0.06em;
+    }
+}
+
+/* 自我 */
+.ir-fl-ego-name {
+    /* パズルの継ぎ目が文字を横切るので、パズルの絵が透ける薄い地と、文字の明るい縁取りで読ませる（012 Q7。画像は編集しない） */
+    font-weight: 900;
+    color: #2e1f0c;
+    background: rgb(252 242 214 / 38%);
+    border-radius: 3px;
+    text-shadow: 0 0 0.05em #fff6dc, 0 0 0.05em #fff6dc, 0 0 0.1em #fff6dc, 0 0 0.1em #fff6dc;
+}
+
+.ir-fl-plate {
+    background: #f6f2b0;
+    border-radius: 3px;
+}
+
+/* 精神 */
+.ir-fl-tier {
+    font-weight: 900;
+    color: #141010;
+    text-shadow: 0.03em 0 #fff, -0.03em 0 #fff, 0 0.03em #fff, 0 -0.03em #fff;
+}
+
+.ir-fl-head {
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #3b3b3b;
+}
+
+.ir-fl-cost {
+    gap: 0.25em;
+}
+
+.ir-fl-times {
+    font: 900 max(12px, 0.7em) / 1 Arial, Helvetica, sans-serif;
+}
+
+.ir-fl-lock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.ir-fl-erev {
+    /* パズルの列の上（カードの上側の余白）に置く。板は敷かない（パズルを隠さない） */
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #4a3115;
 }
 
 /*
@@ -1449,6 +1713,14 @@ body::before {
     margin-top: 6px;
 }
 
+.ir-info-recall {
+    padding: 3px 6px;
+    border-left: 4px solid var(--ir-recall-line);
+    border-radius: 2px;
+    background: var(--ir-recall-bg);
+    color: #1b1b1b;
+}
+
 .ir-info-label {
     font-weight: bold;
 }
@@ -1483,6 +1755,7 @@ body::before {
 }
 
 .ir-tip-image {
+    position: relative;
     flex: none;
 }
 

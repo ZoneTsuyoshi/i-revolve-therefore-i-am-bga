@@ -174,7 +174,7 @@
 ### 7. 想い出カードの英語名
 
 - 1 行に収める。名前の最大は 0.084 W、下限は 0.0775 W（太字の Arial で測って、紙の面の内側の幅 0.69 W に入る長さ）。
-- 次の 43 枚を変える。残りの 56 枚は今の名前で入る。`ui/texts.js`・`MemoryCards.php`・対照表・テストを一緒に変える。
+- 次の 44 枚を変える（L-2b で M081 を足した）。残りの 55 枚は今の名前で入る。`ui/texts.js`・`MemoryCards.php`・対照表・テストを一緒に変える。
 
 | カード | 日本語 | 今 | 新しい名前 |
 | --- | --- | --- | --- |
@@ -211,6 +211,7 @@
 | M073 | 断絶した思考の輪 | Severed Ring of Thought | **Severed Thought** |
 | M075 | 友情の証 | Proof of Friendship | **True Friendship** |
 | M080 | 赦しの言葉 | Words of Forgiveness | **Forgiving Words** |
+| M081 | 無名の憧れ | Nameless Longing | **Nameless Desire** |
 | M082 | 有限と無限の間 | Between Finite and Infinite | **Finite & Infinite** |
 | M084 | 走り続けた脚 | Legs That Kept Running | **Tireless Legs** |
 | M085 | 照らすもの | That Which Illuminates | **Illuminator** |
@@ -243,6 +244,14 @@
 - 想い出カード 99 枚（効果 42・想起 99）は、幅 99・128・176 px のすべてで、はみ出し 0・アイコン 0.14 W 以上・数字 0.095 W 以上に収まった（`npm run preview:faces`。等倍と 2 倍で撮影）。想起効果は効果のあるカードで 1 行・効果の無いカードで 2 行まで。
 - 横長カード（幅 118・160 px）は、印刷の文・図があった範囲（012 §6〜§8 の実測。`LANDSCAPE_REGIONS`）に式だけを置いた場合の測定。160 px では自我 13・精神 9・目標の条件 7 がほぼ 18 px に収まるが、**118 px ではどれも 18 px に届かない**（欄の幅が 0.31〜0.51 W で、3〜4 個のアイコンしか横に並ばない）。目標の X（`X = {built} {mem2}` など）と精神の BONUS の枠は、160 px でも狭い。欄の取り方（式を置く範囲を広げる・図の位置を動かす）は、面の組み込み（L-2b）で決める。
 - 目標の CONDITION は黒地の上に置かれる。式の色は紙の上の黒に固定しているので、面では薄い地の板を敷く（試作の一覧は薄い地の上で測った）。
+
+### 11. 実装メモ（L-2b。面の組み込み）
+
+- 部品は実物の切り出しに差し替えた。`ICON_SPEC` の縦横比は UI スプライトの絵と 3 % 以内で合う（`card-faces.test.mjs` が検査）。`faces.js` の代用の仕組み（試作の画像）は外した。
+- `{alt}`: ALT の語と矢印を 1 つの図形（`effect-icons.js` の `alt`）に直した。ほかの部品と中央が揃い、想起の欄で切れない。
+- I05: 「人格のいない部屋」の条件を、灰色の人格に × を付けた部品（`no_meeple`）にして `{mem_back}` の前に置いた（`{turn_start} : {no_meeple}{mem_back} {swap} {mem}`）。得になる方向への誤解を避ける。
+- R3 の BONUS は `{ego} / +1`。`{ego}` は切り出した `tile_enhanced_ego` の札（高さ 0.9 u）。
+- 面での置き場は 012 §18。ツールチップの想起効果の行はベージュの印（面と同じ色。`--ir-recall-bg`）。
 
 ## エッジケース
 

@@ -29,12 +29,13 @@ import { toInt } from '../board/view-model.js';
  * @typedef {object} InfoSection
  * @property {string} [label]
  * @property {string} text アイコン記法つきの英語
+ * @property {'recall'} [tone] 想起効果の印（面のベージュの欄と同じ色の印。014 §6）
  */
 
 /**
  * @typedef {object} InfoModel
- * @property {string} title 見出し（例: No.1 Abandoned Idea）
- * @property {string} [subtitle] Level 1 など
+ * @property {string} title 見出し（例: No.1 Abandoned Idea）。面に名前が出るカード（想い出・床・精神・自我）は空（外す。012 §12）
+ * @property {string} [subtitle] Level 1 など（面に出ないものだけ）
  * @property {string[]} stats 数値・アイコンの行（アイコン記法つき）
  * @property {InfoSection[]} sections 本文
  * @property {boolean} landscape 横長のカードか（拡大画像の幅と比率を決める）
@@ -241,21 +242,6 @@ function tourBonusText(bonus) {
 }
 
 /**
- * 精神カードのコスト（`{ WISDOM: 2 }`）→ 錠前のアイコンの並び。
- * @param {unknown} cost
- * @returns {string}
- */
-function spiritCostIcons(cost) {
-    let icons = '';
-    if (cost !== null && typeof cost === 'object' && !Array.isArray(cost)) {
-        for (const type of ['WISDOM', 'EMOTION', 'WILL']) {
-            icons += lockIcon(type).repeat(toInt(/** @type {Record<string, unknown>} */ (cost)[type]));
-        }
-    }
-    return icons;
-}
-
-/**
  * カードの下に出す短い英語名（プレイヤー設定 Card captions。009 §8.7）。裏面・不明なキーは undefined。
  * @param {string} key
  * @param {import('./texts.js').CardTexts} texts
@@ -302,11 +288,8 @@ function describeMemory(key, ctx) {
     const stats = [];
     /** @type {InfoSection[]} */
     const sections = [];
-    let subtitle;
     if (def !== undefined) {
-        subtitle = fmt(_('Level ${level}'), { level: toInt(def.level) });
-        stats.push(`${_('Energy')}: {energy} ${toInt(def.energy)}`);
-        stats.push(`${_('Score')}: {score} ${toInt(def.score)}`);
+        // 名前・レベル・エネルギー・スコアは面に出る（外す）。鍵と錠前の意味だけ残す
         stats.push(`${_('Keys')}: ${(def.keys ?? []).map(keyIcon).join('')}`);
         const lock = describeLock(String(def.back ?? ''));
         if (lock !== null) {
@@ -319,9 +302,9 @@ function describeMemory(key, ctx) {
     }
     const recall = def?.recall === undefined ? undefined : ctx.texts.recall[def.recall];
     if (recall !== undefined) {
-        sections.push({ label: _('Recall'), text: recall });
+        sections.push({ label: _('Recall'), text: recall, tone: 'recall' });
     }
-    return { title: memoryTitle(key, text.name), subtitle, stats, sections, landscape: false };
+    return { title: '', stats, sections, landscape: false };
 }
 
 /**
@@ -368,13 +351,8 @@ function describeFloor(key, ctx) {
     if (lock !== null) {
         sections.push({ label: _('Face-down Memory card'), text: `${lock.icons} ${lockCostText(lock)}`.trim() });
     }
-    return {
-        title: text.name,
-        subtitle: def === undefined ? undefined : fmt(_('Level ${level} room'), { level: toInt(def.level) }),
-        stats,
-        sections,
-        landscape: true,
-    };
+    // 部屋名・レベルは面に出る（外す）
+    return { title: '', stats, sections, landscape: true };
 }
 
 /**
@@ -391,10 +369,7 @@ function describeSpirit(key, ctx) {
     /** @type {string[]} */
     const stats = [];
     if (def !== undefined) {
-        const icons = spiritCostIcons(def.cost);
-        if (icons !== '') {
-            stats.push(`${_('Cost')}: ${icons}`);
-        }
+        // コスト（錠前と ×N）は面の COST の欄に出る（外す）
         if (def.hasLight === true) {
             const now = ctx.spiritHasLight?.(key) ?? true;
             stats.push(`${_('Psychic Light')}: ${now ? '{light}' : _('taken')}`);
@@ -402,7 +377,8 @@ function describeSpirit(key, ctx) {
     }
     /** @type {InfoSection[]} */
     const sections = text.bonus === undefined ? [] : [{ label: _('Bonus'), text: text.bonus }];
-    return { title: text.name, stats, sections, landscape: true };
+    // 「Tier N」は面に出る（外す）
+    return { title: '', stats, sections, landscape: true };
 }
 
 /**
@@ -421,7 +397,7 @@ function describeEgo(key, ctx) {
     /** @type {InfoSection[]} */
     const sections = text.effect === undefined ? [] : [{ label: kind, text: text.effect }];
     return {
-        title: text.name,
+        title: '',
         subtitle: enhanced ? _('Enhanced Ego') : _('Initial Ego'),
         stats: [],
         sections,

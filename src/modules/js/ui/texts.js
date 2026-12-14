@@ -211,7 +211,7 @@ export function buildCardTexts() {
                 effect: _('When you move up a Mind Track tier, reduce energy {energy} by 1 on your next construction this turn'),
             },
             M081: {
-                name: _('Nameless Longing'),
+                name: _('Nameless Desire'),
                 effect: _('When you move up a Mind Track tier, take 1 open card {open}'),
             },
             M082: { name: _('Finite & Infinite') },

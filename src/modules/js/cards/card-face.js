@@ -3,8 +3,10 @@
  * 見つからないキーでも例外を出さず、`ir-sprite-missing` を付けて空の面にする。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
-import { CARDS, SHEETS, UI, ZOOM } from '../ui/sprites.js';
-import { gridCellStyle, isPortraitKey, rectStyle } from './sprite-css.js';
+import { CARDS, SHEETS, ZOOM } from '../ui/sprites.js';
+import { buildFaceLayer } from './card-face-layer.js';
+import { gridCellStyle, isPortraitKey } from './sprite-css.js';
+import { hasUiSprite, paintUiSprite } from './ui-sprite.js';
 
 /** @typedef {'base' | 'zoom'} Tier */
 /** @typedef {{ sheet: string, col: number, row: number }} CardCell */
@@ -14,7 +16,6 @@ import { gridCellStyle, isPortraitKey, rectStyle } from './sprite-css.js';
 const CARD_TABLE = /** @type {Record<string, CardCell>} */ (/** @type {unknown} */ (CARDS));
 const ZOOM_TABLE = /** @type {Record<string, CardCell>} */ (/** @type {unknown} */ (ZOOM));
 const SHEET_TABLE = /** @type {Record<string, SheetInfo>} */ (/** @type {unknown} */ (SHEETS));
-const UI_TABLE = /** @type {Record<string, { sheet: string, x: number, y: number, w: number, h: number }>} */ (/** @type {unknown} */ (UI));
 /** @typedef {(file: string) => string} ImgUrl 画像ファイル名 → URL（BGA では `bga.images.getImgUrl`） */
 
 /**
@@ -25,15 +26,6 @@ const UI_TABLE = /** @type {Record<string, { sheet: string, x: number, y: number
  */
 export function hasCard(key, tier = 'base') {
   return (tier === 'zoom' ? ZOOM_TABLE : CARD_TABLE)[key] !== undefined;
-}
-
-/**
- * UI スプライトにキーがあるか（効果の式の部品が、スプライトに入ったかどうかの判定。014）。
- * @param {string} key
- * @returns {boolean}
- */
-export function hasUiSprite(key) {
-  return UI_TABLE[key] !== undefined && SHEET_TABLE[UI_TABLE[key].sheet] !== undefined;
 }
 
 /**
@@ -50,6 +42,7 @@ export function paintCardFace(div, key, imgUrl, tier = 'base') {
   div.dataset.irKey = key;
   div.classList.add('ir-face');
   div.classList.toggle('ir-sprite-missing', cell === undefined || sheet === undefined);
+  syncFaceLayer(div, key, imgUrl);
   if (cell === undefined || sheet === undefined || sheet.cols === undefined || sheet.rows === undefined) {
     div.style.backgroundImage = '';
     return;
@@ -61,26 +54,34 @@ export function paintCardFace(div, key, imgUrl, tier = 'base') {
 }
 
 /**
- * 要素の背景に UI スプライト（トークン・ミープル・キューブ・鍵・アイコン）を描く。要素の縦横比は矩形の w : h に合わせること。
+ * 面の上の層（名前・数字・効果の式。仕様書 012 §10・014）を、キーに合わせて 1 か所で作り直す（唯一の入口）。
+ * 使い回し（bga-cards がカード要素のキーを替える）で古い層が残らないよう、キーが同じで層があるときだけ残し、それ以外は必ず消して作り直す。
+ * 裏面・不明なキー（`Rev1B`・`Frev1`・空）には層を作らない（表の情報を DOM・data 属性に入れない）。
  * @param {HTMLElement} div
- * @param {string} key `token_light`・`meeple_red`・`key_wisdom` など
+ * @param {string} key
  * @param {ImgUrl} imgUrl
  */
-export function paintUiSprite(div, key, imgUrl) {
-  const rect = UI_TABLE[key];
-  const sheet = rect === undefined ? undefined : SHEET_TABLE[rect.sheet];
-  div.dataset.irUi = key;
-  div.classList.add('ir-ui-sprite');
-  div.classList.toggle('ir-sprite-missing', rect === undefined || sheet === undefined);
-  if (rect === undefined || sheet === undefined) {
-    div.style.backgroundImage = '';
+function syncFaceLayer(div, key, imgUrl) {
+  const existing = Array.from(div.children).filter((child) => child.classList.contains('ir-face-layer'));
+  if (existing.length === 1 && existing[0].getAttribute('data-ir-layer-key') === key && div.dataset.irLayerKey === key) {
     return;
   }
-  const bg = rectStyle(rect, sheet);
-  div.style.backgroundImage = `url(${imgUrl(sheet.file)})`;
-  div.style.backgroundSize = bg.size;
-  div.style.backgroundPosition = bg.position;
-  div.style.aspectRatio = `${rect.w} / ${rect.h}`;
+  for (const layer of existing) {
+    layer.remove();
+  }
+  delete div.dataset.irLayerKey;
+  /** @type {HTMLElement | null} */
+  let layer = null;
+  try {
+    layer = buildFaceLayer(key, imgUrl);
+  } catch (error) {
+    // 層だけを諦める。1 枚の文字・数値の不備で、盤面全体の描画を止めない（013 §3.10 N-15 と同じ考え）
+    console.error('[IR] face layer failed', key, error);
+  }
+  if (layer !== null) {
+    div.append(layer);
+    div.dataset.irLayerKey = key;
+  }
 }
 
-export { isPortraitKey };
+export { hasUiSprite, isPortraitKey, paintUiSprite };

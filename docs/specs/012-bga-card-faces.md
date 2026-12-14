@@ -487,7 +487,7 @@ Lv2 は 0.10 W / 0.19 W、3 要素は数字 0.092 W・アイコン 0.145 W な�
 | M078 Twilight Promise | Activated | 78 | ○ | Each time you construct a Memory card with a Will key {will}, take 1 {open} |
 | M079 Door to the Past | Activated | 56 | ◎ | When you move up a Mind Track tier, gain 1 {light} |
 | M080 Words of Forgiveness | Activated | 95 | △長 | When you move up a Mind Track tier, energy {energy} -1 on your next construction this turn |
-| M081 Nameless Longing | Activated | 56 | ◎ | When you move up a Mind Track tier, take 1 {open} |
+| M081 Nameless Desire | Activated | 56 | ◎ | When you move up a Mind Track tier, take 1 {open} |
 | M085 That Which Illuminates | Activated | 70 | ○ | When you gain {light} from a floor card {floor}, gain 1 additional {light} |
 | M086 Spray of Melody | Activated | 79 | ○ | When you draw from the deck by a floor card {floor}, draw 1 additional {draw} |
 | M087 Lingering Scent of Courage | Activated | 76 | ○ | When you take open cards by a floor card {floor}, take 1 additional {open} |
@@ -640,6 +640,19 @@ Lv2 は 0.10 W / 0.19 W、3 要素は数字 0.092 W・アイコン 0.145 W な�
 ### 17. 参照する公式文書
 
 - [Game art（Text on game art）](https://doc.studio.boardgamearena.com/framework-documentation/front-end/game-art/)、[UX ガイドライン](https://doc.studio.boardgamearena.com/framework-documentation/guidelines/)（B.1、C.1）、[Translations](https://en.doc.boardgamearena.com/Translations)。実装時に最新の文面を再確認する（CLAUDE.md の方針）。**本書の作成では未再確認**（姉妹 015 の記述に従った。【未確認】）。
+
+### 18. 実装メモ（L-2b。2026-12-14）
+
+- **スプライト**: `npm run build:sprites` は、カードの表（想い出・床・精神・自我・目標・Erev）を `build/card-faces/<キー>.png` から、想い出の裏・床の裏を印刷版（`data/cards`）から作る（`--faces` で面の場所を指定。既定はリポジトリ本体の `build/card-faces`。面が無ければ `build:card-faces` を案内して失敗）。画面に出ない裏面（`Irev`・`Orev`・`Rrev1〜5`）は外した（Q4）。切り出したアイコン 14 個（`kind_*`・`act_*`・`move_phase`・`icon_foot`・`icon_discard`・`icon_energy_free`・`icon_swap`・`meeple_gray`・`tile_enhanced_ego`）を UI シートに足し、既存の `icon_draw`・`icon_open`・`icon_energy`・`icon_score`・鍵・錠前は切り出した絵に差し替えた（絵の外接矩形で切り詰め、高さ 96 px = 表示の 2 倍以上。`tile_enhanced_ego` は高さ 80・幅 320 まで）。総量 約 4.3 MB。
+- **小さいアイコンの崩れ対策（レビュー後）**: 背景画像の縮小は平滑化が弱く、高さ 18〜22px に 96px の絵を縮めると線が欠けた。(1) 単純な絵（歯車・稲妻・砂時計・手・∞・交換の矢印・山札・場札・捨て札・足跡＋扉・人格）は、`scripts/card-faces/vectors.py`（`npm run build:card-faces -- --vectors-js src/modules/js/ui/icon-vectors.js`）が icons.ai の描画命令（PyMuPDF の `get_drawings`）から塗り・線・パスをそのまま取り出し、`ui/icon-vectors.js`（生成物。コミット）のデータにして、インライン SVG で描く（`paintUiSprite` と式の部品が共通。UI スプライトからは外した）。黒の細い輪郭は同色の細い線を足して太らせ、線の下限は絵の高さの 3 %。(2) 複雑な絵（鍵・錠前・筆・脳・エネルギー・×つきエネルギー・スコア・トークン・強化自我の札）は、小さい版（キーそのまま。高さ 40px 前後）と大きい版（キー + `_l`。96px）を持ち、CSS が表示の大きさ × devicePixelRatio に近いほうを選ぶ（既定は小さい版。面の層の幅が DPR 1 で 260px 以上、DPR 2 で 151px 以上なら大きい版）。小さい版は大きい版と同じ切り出しを縮めて作り、縦横比が合う。総量は約 4.3MB のまま。
+- **重ね**: `cards/card-face-layer.js` が `paintCardFace`（唯一の入口）から層 `.ir-face-layer` を作る。表のキーだけ（裏面・不明は作らない。data 属性にも入れない）。キーが変わると必ず作り直し、同じキーなら残す。文字・式はカードの幅に比例（`cqw`）、`pointer-events: none`。文字と数値は `cards/face-context.js`（`Game.setup` が `texts` と `catalog` を入れる）から引く。式の大きさは `fitFormula`（計算）、名前の 1 行の収まりだけキャンバスで文字の幅を測って縮める。**012 §10.3 の縮小率の二分探索・`card-fit.js`・`face` 系の文は作らない**（014 で取り下げ）。
+- **想い出**: 紙の面の中を、名前（0.135 W）→ 線 → 効果の式（0.42 W）→ 想起効果の欄（0.185 W。ベージュ。効果の無いカードは 0.44 W）。エネルギー（白）・スコア（黒に白縁）の数字は 0.15 W の HTML、I / II（0.11 W の明朝）、No.N（0.062 W）。
+- **床**: 部屋名（Lv1 灰・Lv2 金。幅 110 px 未満は隠す）、床アクションはアイコンと数字を組にして並べる。3 組以上、または「どちらか」で 1 組に 2 つ以上のアイコンがある床（F07・F12）は、いつもアイコンの下に数字。それ以外も幅 110 px 未満では縦並び。数字は `max(12px, …)`。幅 110 px 未満では部屋名の行までパネル全体を使う。Lv2 の周遊ボーナスは足跡（小）とトークン（欄の幅の約 85 %）。
+- **自我**: 名前（パズルの上。継ぎ目が文字を横切るので、パズルが透ける薄い地と明るい縁取りで読ませる。Q7）と、右半分いっぱい・名前以外の全部の欄に式を中央揃えで置く。**目標**: 条件は文と図を合わせた欄に淡い黄の板（角丸 3 px）を敷いて置く。X は SCORE 側。O003 の X は `X = MAX` のまま（`X = MAX({will},{wisdom},{emotion})` にすると 118 px で約 10 px になるため戻さない）。**精神**: `Tier N`（0.06 W）、COST・BONUS の見出し、COST は錠前 + ×N（`×N` は 12 px 以上）、BONUS は式（R3 は `{ego} / +1` で、`tile_enhanced_ego` の札 + 次の行に +1）。**Erev**: `ENHANCED EGO`（大文字）を、パズルの列の上（カードの上側の余白）に置く。板は敷かない。精神カードのコマ（キューブ）は、COST・BONUS の欄の数字を隠さないよう、カードの上の道の絵の所（第一〜第三階層は `Tier N` の左、第四・第五階層は右。2 段に折り返す）に置く。
+- **ツールチップ**: 画像を縦長 300 px・横長 360 px にし、層も重ねる（拡大シート）。縦長も画面幅 600 px 未満では画像を文の上に積む。欄から外したもの: 名前・レベル・エネルギー・スコア（想い出）、部屋名・レベル（床）、`Tier N`・コスト（精神）、自我の名前。残したもの: 鍵・錠前、効果（種類の語つき）、想起効果（ベージュの印）、床アクション・周遊ボーナス、条件・X・得点表、心光の状態。目標の名前は面に無いので残す。
+- **キャプション**: 既定 Off（`gamepreferences.jsonc` の 100）。On のときは `…` で切らず 2 行まで折り返し、行の余白を 30 px（目標は 46 px）にした。
+- **検査**: `npm run preview:faces`（`faces.html`）が実物の `paintCardFace` で全カードを、想い出 99・128・176 px、横長 118・137・176 px、床 166・160・89・81 px、ツールチップの拡大（300・360 px）で並べ、はみ出し・アイコンと数字の見かけの下限・名前の収まり（`--pseudo` で名前を約 40 % 長くした疑似翻訳）を測る。`preview:shots` に検査 14（表のカードに層があり、裏向きに無い）を足した。検査 5（12 px 未満の文字）は、面の層の文字を除外する（紙のカードと同じ縮尺で幅に比例し、全文はツールチップで 12 px 以上。**床の数字 `.ir-fl-n` と `×N` は除外しない**）。検査 11（アイコン 18 px）も面の層は除外し、一覧のプレビューで幅ごとに測る。単体テスト `tests/js/card-faces.test.mjs`（全キーに層・裏に無い・使い回し・数字がカタログと一致・部品の縦横比が実物と合う）。
+- **下限に届かないもの**（作者の判断を仰ぐ）: 床の幅 81・89 px でアイコンが約 15〜17 px（3 組の F07・F12 は約 10〜12 px。数字の 12 px は守る）、精神の R2・R4 の BONUS（3 つ並び）が幅 118 px で約 15 px、R3 の札が 12 px 前後、目標の X（O002・O007）が幅 176 px でも 16〜17 px。ほかの横長カード（自我・精神・目標）の幅 118 px は式のアイコンが 18 px 前後で、一覧で目視した（未確認の幅は報告のとおり）。
 
 ## エッジケース
 

@@ -14,7 +14,8 @@
  * - 12: `.ir-pp-item` の中で、アイコンと値の矩形が交わらない（013 §3.1）
  * - 13: 部屋の扉（裏向きの想い出カード）が床カードの下半分（上端から 50% より下）を覆わない（013 §3.3）
  * （検査 9 は `runBlockedClickCheck`。検査 7 は `locateTipTarget` / `measureTip`）
- * @returns {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[] }}
+ * - 14: 表のカード（`[data-ir-key]` が `M001`・`F01`・`R1A`・`I01`・`E01`・`O001`・`Erev`）に面の層（`.ir-face-layer`。`data-ir-layer-key` がキーと同じ）が 1 つあり、裏向き（`Rev1B`・`Frev1`・不明）のカードには層も `data-ir-layer-key` も無い（012 §10.2）
+ * @returns {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[], 14: string[] }}
  */
 export function runChecks() {
   /** 検査 8 で角丸を許す部品（物理的に丸い部品の画像の要素。仕様書 011 §1.1） */
@@ -31,8 +32,8 @@ export function runChecks() {
     return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden';
   };
   const uniq = (/** @type {string[]} */ list) => [...new Set(list)];
-  /** @type {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[] }} */
-  const out = { 2: [], 3: [], 4: [], 5: [], 6: [], 8: [], 10: [], 11: [], 12: [], 13: [] };
+  /** @type {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[], 14: string[] }} */
+  const out = { 2: [], 3: [], 4: [], 5: [], 6: [], 8: [], 10: [], 11: [], 12: [], 13: [], 14: [] };
 
   // 2: 浮いた要素
   for (const e of document.querySelectorAll(scope)) {
@@ -59,6 +60,11 @@ export function runChecks() {
   for (const e of document.querySelectorAll(scopeAndTips)) {
     const hasText = [...e.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '');
     if (!hasText || !visible(e)) {
+      continue;
+    }
+    // カードの面の上の層の文字（名前・エネルギー・スコア・No.・I/II・Tier・COST/BONUS など）は、紙のカードと同じ縮尺で幅に比例するので除外する
+    // （全文はツールチップで 12px 以上）。床の数字（.ir-fl-n）は除外しない（012 §5.3。12px の下限を CSS で守る）
+    if (e.closest('.ir-face-layer') !== null && !e.classList.contains('ir-fl-n') && !e.classList.contains('ir-fl-times')) {
       continue;
     }
     const size = parseFloat(getComputedStyle(e).fontSize);
@@ -136,7 +142,8 @@ export function runChecks() {
   const artRatio = (/** @type {string} */ key) => (key.startsWith('key_') || key.startsWith('lock_') ? 54 / 56 : (key === 'icon_score' ? 60 / 64 : 1));
   for (const e of document.querySelectorAll('#ir-root [data-ir-ui], .ir-pp [data-ir-ui], .ir-tip [data-ir-ui]')) {
     const key = /** @type {HTMLElement} */ (e).dataset.irUi ?? '';
-    if (!/^(key_|lock_|icon_|token_)/.test(key) || !visible(e) || e.classList.contains('ir-light')) {
+    // 面の層の中のアイコンは、一覧のプレビュー（faces.js）で幅ごとに測る（紙のカードと同じ縮尺。床の幅 81〜89px は許容。012 §5.3）
+    if (!/^(key_|lock_|icon_|token_)/.test(key) || !visible(e) || e.classList.contains('ir-light') || e.closest('.ir-face-layer') !== null) {
       continue;
     }
     const seen = rectOf(e).height * artRatio(key);
@@ -174,7 +181,21 @@ export function runChecks() {
     }
   }
 
-  for (const key of /** @type {const} */ ([2, 3, 4, 5, 6, 8, 10, 11, 12, 13])) {
+  // 14: 面の層（表のカードに有る・裏向きに無い）
+  const FRONT = /^(M\d{3}|F\d{2}|R[1-5][ABC]?|[IE]\d{2}|O\d{3}|Erev)$/;
+  for (const e of document.querySelectorAll('[data-ir-key]')) {
+    const key = /** @type {HTMLElement} */ (e).dataset.irKey ?? '';
+    const layers = [...e.children].filter((c) => c.classList.contains('ir-face-layer'));
+    if (FRONT.test(key)) {
+      if (layers.length !== 1 || layers[0].getAttribute('data-ir-layer-key') !== key) {
+        out[14].push(`${label(e)} ${key}: 層が ${layers.length} 個（${layers.map((l) => l.getAttribute('data-ir-layer-key')).join(',')}）`);
+      }
+    } else if (layers.length > 0 || e.querySelector('[data-ir-layer-key]') !== null || /** @type {HTMLElement} */ (e).dataset.irLayerKey !== undefined) {
+      out[14].push(`${label(e)} ${key}: 裏向きなのに層がある`);
+    }
+  }
+
+  for (const key of /** @type {const} */ ([2, 3, 4, 5, 6, 8, 10, 11, 12, 13, 14])) {
     out[key] = uniq(out[key]);
   }
   return out;
