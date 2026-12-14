@@ -1,0 +1,36 @@
+/* 全カードの式の一覧のプレビュー（014 §9）。開発用。BGA へは同期しない */
+html, body {
+  background: #f4f1ea !important;
+}
+
+body {
+  margin: 12px 16px;
+  color: #1c1612;
+  font: 14px/1.4 "Hiragino Sans", Arial, sans-serif;
+}
+
+h1 { font-size: 20px; margin: 0 0 6px; }
+h2 { font-size: 16px; margin: 22px 0 6px; border-bottom: 2px solid #8a6a3a; }
+h3 { font-size: 14px; margin: 12px 0 4px; }
+.faces-summary { margin: 2px 0 8px; color: #5b4f42; }
+.faces-summary.bad { color: #b3201d; font-weight: 700; }
+.faces-grid { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: flex-start; }
+.faces-item { display: flex; flex-direction: column; gap: 1px; }
+.faces-cap { font: 10px/1.2 Arial, sans-serif; color: #6a5c4c; white-space: nowrap; overflow: hidden; }
+.faces-cap.bad { color: #b3201d; font-weight: 700; }
+.faces-paper { background: #fffffa; box-shadow: 0 0 0 1px #c9bfa8; overflow: hidden; position: relative; }
+.faces-paper.lv2 { box-shadow: 0 0 0 1px #c9bfa8, 0 0 0 2px #d9b34a; }
+.faces-name { font-family: Arial, Helvetica, sans-serif; font-weight: 700; text-align: center; white-space: nowrap; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #1b1b1b; }
+.faces-eff { display: flex; align-items: center; justify-content: center; border-top: 1px solid #c9bfa8; box-sizing: border-box; }
+.faces-rec { display: flex; align-items: center; justify-content: center; background: #f0dfbd; border-top: 1px solid #b9a273; box-sizing: border-box; }
+.faces-box { box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: #fffffa; box-shadow: 0 0 0 1px #c9bfa8; }
+.faces-box.spirit { background: #ece7f4; }
+.faces-box.goal { background: #f3ead2; }
+.faces-box.floor { background: #e8e3df; }
+.faces-over { outline: 2px solid #d8232a; }
+.faces-icons { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.faces-icon { display: flex; flex-direction: column; align-items: center; gap: 2px; background: #fffdf8; box-shadow: 0 0 0 1px #cfc6b5; padding: 4px 6px; font-size: 10px; min-width: 70px; }
+.faces-icon .row { display: flex; gap: 8px; align-items: center; }
+.faces-icon .ir-fx { font-size: 18px; }
+.faces-icon .ir-fx.big { font-size: 30px; }
+.faces-warn { font: 12px/1.4 Arial, sans-serif; color: #b3201d; margin: 2px 0; }

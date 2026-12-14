@@ -1312,6 +1312,72 @@ body::before {
 }
 
 /*
+ * カード効果の式（014）。大きさは親の font-size（= 1 行の高さ u）に比例する（em）。font-size は呼び出し側が cqw で決める。
+ * 色は固定（紙の上の黒。014 §1）。記号の文字は u の 0.7 倍（アイコンの下限 0.14 W のとき 0.098 W）。
+ */
+.ir-fx {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.08em;
+    color: #141010;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+}
+
+.ir-fx-line {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ir-fx-sp {
+    margin-inline-start: 0.14em;
+}
+
+.ir-fx-t {
+    font: 900 0.7em/1 Arial, Helvetica, sans-serif;
+}
+
+.ir-fx-ic {
+    flex: none;
+    display: inline-flex;
+    height: calc(1em * var(--ir-fx-h, 1));
+    width: auto;
+}
+
+.ir-fx-svg {
+    aspect-ratio: var(--ir-fx-ar);
+}
+
+.ir-fx-raster {
+    position: relative;
+}
+
+.ir-fx-img {
+    display: block;
+    height: 100%;
+    width: auto;
+    outline: none;
+}
+
+.ir-fx-img > img {
+    display: block;
+    height: 100%;
+    width: auto;
+}
+
+.ir-fx-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/*
  * 英語テキストの中のアイコン（本文の文字の 1.6 倍の高さで描く。幅は縦横比で決まる）。013 §3.1: 見かけの高さは 18px 以上（下限 20px。切り詰めたスプライトの絵は枠の 96%、スコアは 94%）。
  * 鍵・錠前は 013 でスプライトを絵の外接矩形に切り詰めたので、余白を見込まず 1.4em（本文 14px で 19.6px）で足りる。
  */

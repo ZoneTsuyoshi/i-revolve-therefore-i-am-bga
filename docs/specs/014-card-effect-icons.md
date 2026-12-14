@@ -20,7 +20,7 @@
 | 3 | アイコンの原稿は `data/illustrator/icons/icons.ai` を使う。無いアイコンは作ってよい |
 | 4 | 想い出カードの配置は 012 の案 A（絵の上下を切る）。No.2 と同じ問いに含めて尋ね、異論が無かったので進める（案 B へは設定 1 か所で戻せる） |
 | 5 | 一覧を見た作者の指摘「想い出カードの札とかそれで読めるのかなあ。波線の枠線はそれでいいかな」: 実際の表示の大きさで読めることを条件にし、部品を描き直す。自己構成済みの破線の枠は確定 |
-| 6 | アイコンが途中で切れないようにする（見本の歯車が切れていた）。カード効果と想起効果は背景色を変えて見分けやすくする |
+| 6 | アイコンが途中で切れないようにする（見本の歯車が切れていた）。カード効果と想起効果は背景色を変えて見分けやすくする。想起効果はベージュ |
 
 ## スコープ
 
@@ -39,7 +39,7 @@
 | アクション | `construct`（筆） `analyze`（脳） `move`（足跡＋開いた扉） | icons.ai |
 | カードを得る | `draw`（山札＋矢印） `open`（場札＋矢印） `open_row`（場札だけ） `discard`（白い札＋矢印） | icons.ai |
 | 資源 | `light` `wildkey` `energy` `energy_free`（×つきのエネルギー） `score` `wisdom` `will` `emotion` `wild` | icons.ai |
-| つなぎ | `swap` `alt`、`=>`（⇒）・`:`・`+1` などは文字 | icons.ai |
+| つなぎ | `swap` `alt`、`:`・`+1` などは文字 | icons.ai |
 | 人格 | `meeple_go`（黒の人格＋矢印） | icons.ai の黒い人格に矢印を足す |
 
 **新しく作るもの**（SVG。L-2）:
@@ -55,8 +55,10 @@
 | with_other / pass_other | 他の人格がいる部屋 / 通り過ぎる | 黒と灰色の人格（部屋は描かない） / 灰色の人格を越える矢印 |
 | first | そのターンで最初の | 白い丸に 1st |
 | tier_up / tier | 階層を上げる / 階層 | 階段＋上矢印 / 階段 |
-| light_table | 心光の行使の割引 | 心光と `1·1·2·2·3`（何回目かの番号と 6 回目以降はツールチップ） |
-| tap | カードを横向きにする | 横向きのカードと曲がった矢印 |
+| ~~light_table~~ | 心光の行使の割引 | 部品にせず、式に `{light} 1·1·2·2·3` と書く（記号の文字。何回目かの番号と 6 回目以降はツールチップ）。（L-2 で調整） |
+| open_row | 場札だけ（矢印なし） | 破線の枠に札 2 × 3。icons.ai に単独の絵が無いので SVG で描いた。（L-2 で追加） |
+| arrow / or | `=>`（⇒）/ 「どちらか」の斜線（床アクション） | 二重線の矢印を線で描く（フォントの ⇒ に頼らない）/ `per` と同じ斜線。（L-2 で追加） |
+| tap | カードを横向きにする | 横向きのカードと曲がった矢印（L-2 で調整: 幅 66 → 54。矢印を札の左上に重ねて、式を 1 行に収める） |
 | built / under | 自己構成済みカード / その下に重ねる | 破線の枠に 1 枚（自我 I01・I08 の印刷と同じ） |
 | per | 1 つにつき | 斜線 |
 | warp | 好きな部屋へワープ | 人格から ? の部屋へ飛ぶ破線の矢印 |
@@ -70,12 +72,14 @@
 - 新しい部品は、原稿の様式（黒の太い線、白い面、大理石の地、破線の枠）に合わせた**単純な図形**にし、SVG をコードとして手で書く。画像生成の AI は使わない。作者が描き直した絵が届いたら差し替えられるよう、キーで引く。
 - 試作: `build/design-notes/mock/`（Git 管理外）の `icon-parts.png`・`icon-effects.png`・`icon-cards-and-names.png`・`icons.py`。試作の「移動フェイズ」（人格＋矢印）と「エネルギー 0」は、原稿にある**足跡＋扉**と**×つきのエネルギー**に替えた。
 - **新しい部品は、高さ 18 px・22 px・30 px の等倍（DPR 1）で見て読めるものだけを採る**（拡大した絵だけで決めない）。規則: 高さ 48 の座標で、輪郭の線は 3.2 以上、中の線は 2.6 以上、1 つの部品に要素は 2〜3 個まで、薄い灰色の細い線を使わない、色は 1〜2 色のはっきりした面で付ける。最初の案（細い線の札、裏と表を 2 枚並べた想起効果など）は 18 px でつぶれたので取り下げた。実寸の見本: `build/design-notes/mock/icon-real-size.png`、図形は `final.py`（Git 管理外。L-2 で SVG としてリポジトリに入れる）。
-- 文字を含む部品は `1st` だけ。`≥4`・`+1`・`-X`・`LV`・ローマ数字は記号として扱い、翻訳しない。
+- 文字を含む部品は `1st` と `?`（warp）だけ。`≥4`・`+1`・`-X`・`LV` は記号として扱い、翻訳しない。ローマ数字（mem1・mem2・floor1・room1・room2）は、フォントに頼らず線で描いた（L-2 で調整）。
+- 実装（L-2a）: 図形は `src/modules/js/ui/effect-icons.js`、部品の仕様（原稿の絵と SVG の対応・高さの比）は `ui/effect-formula.js` の `ICON_SPEC`、式のデータは `ui/effect-formulas.js`、DOM は `ui/effect-formula-dom.js`。原稿の絵は UI スプライトのキー（`kind_*`・`act_*`・`move_phase`・`icon_*`・`key_*`・`lock_*`・`token_*`）で引く。`ICON_SPEC` の `h`（高さの比）は試作の見かけに合わせた値で、スプライトが入ったら見て直す。
 
 ### 2. 式の書き方
 
 - 式は 1 つの文字列で持つ。`{key}` はアイコン、それ以外は太字の記号、` / ` は改行（面では最大 2 行）、`=>` は ⇒。翻訳の対象にしない（`_()` を通さない）。
 - 読み方の型: `種類 : きっかけ / => 結果`。種類の印は印刷と同じ（砂時計 = ターン開始時、歯車 = 起動、∞ = 常時、稲妻 = 即時、手 = 保有時）。
+- 床アクションの「どちらか」は `{or}`（斜線のアイコン）で書く。` / `（空白つきの斜線）は改行だけを表す。
 - 「してもよい」「この効果では第五階層に…」などの細かい条件は、式に入れずツールチップの全文に任せる。ただし、式だけを読んで**得になる方向に誤解する**場合は、記号を足す（例: M088 の `(≤ IV)`）。
 
 ### 3. 想い出カードの効果（42 枚）
@@ -85,16 +89,16 @@
 | M052–M054 | 同レベルの想い出カード 2 枚を入れ替え | `{turn_start} : {mem_back} {swap} {mem_back}` |
 | M055–M057 | レベル 1 の床 2 枚を入れ替え | `{turn_start} : {floor1} {swap} {floor1}` |
 | M058 | 心光の無い精神カードを精神分析 → 心光 +1 | `{activated} : {analyze} {spirit_empty} / => {light} +1` |
-| M059 | 精神分析で心光の行使が割引 | `{constant} : {analyze} / {light_table}` |
+| M059 | 精神分析で心光の行使が割引 | `{constant} : {analyze} / {light} 1·1·2·2·3` |
 | M060 | レベル 2 を自己構成するとき エネルギー −1 | `{constant} : {construct} {mem2} / => {energy} -1` |
 | M061 | 移動で 3 種類の鍵を全部使ったら 山札 +1 | `{activated} : {move} {wisdom} {will} {emotion} / => {draw} +1` |
 | M062 | 他の人格がいる部屋で移動を終えたら 想起効果を 2 回 | `{activated} : {with_other} / => {recall} ×2` |
-| M063 | 移動フェイズで心光の行使が割引 | `{constant} : {move} / {light_table}` |
+| M063 | 移動フェイズで心光の行使が割引 | `{constant} : {move} / {light} 1·1·2·2·3` |
 | M064–M066 | ターンで最初に入るレベル 2 の部屋の移動コスト −1 | `{activated} : {first} {room2} / => {lock_any} -1` |
 | M067 | 4 部屋以上移動したら 心光 +1 | `{activated} : {move} ≥4 / => {light} +1` |
-| M068 | 4 部屋以上移動したら 最初の自己構成のエネルギー −1 | `{activated} : {move} ≥4 / => {first} {construct} {energy} -1` |
+| M068 | 4 部屋以上移動したら 最初の自己構成のエネルギー −1 | `{activated} : {move} ≥4 / => {first}{construct} {energy}-1`（L-2 で調整: 2 行目が 0.69 W に入らなかったので、{first} と {construct}、{energy} と -1 の間をあけない） |
 | M069 | 4 部屋以上移動したら 場札 +1 | `{activated} : {move} ≥4 / => {open} +1` |
-| M070 | 自己構成で心光の行使が割引 | `{constant} : {construct} / {light_table}` |
+| M070 | 自己構成で心光の行使が割引 | `{constant} : {construct} / {light} 1·1·2·2·3` |
 | M071 | 自己構成したカードの想起効果を使ってよい | `{activated} : {construct} {mem} / => {recall}` |
 | M072 | 好きな部屋へワープ | `{turn_start} : {warp}` |
 | M073・M074・M075 | その鍵を持つカードを自己構成するたび 山札 +1 | `{activated} : {construct} {wisdom} / => {draw} +1（M074 は {emotion}、M075 は {will}）` |
@@ -111,7 +115,7 @@
 | M089 | エネルギーを払わずにレベル 1 を 1 枚自己構成 | `{instant} : {construct} {mem1} {energy_free}` |
 | M090 | 自己構成済み 3 枚につき 万能移動鍵 +1 | `{instant} : {wildkey} +1 / {per} {built} ×3` |
 | M094 | 精神分析時、知恵鍵を万能鍵として使える | `{constant} : {analyze} / {wisdom} = {wild}` |
-| M095 | 自己構成時、感情鍵のカードを X 枚横向きにして エネルギー −X | `{constant} : {construct} {emotion} {tap} ×X / => {energy} -X` |
+| M095 | 自己構成時、感情鍵のカードを X 枚横向きにして エネルギー −X | `{constant} : {construct} {emotion}{tap} / ×X => {energy} -X`（L-2 で調整: 1 行目が入らなかったので ×X を 2 行目へ） |
 | M096 | 移動フェイズ中、意志鍵を万能鍵として使える | `{constant} : {move} / {will} = {wild}` |
 | M097 | 自己構成済みの知恵鍵 1 つにつき 心光 +1 | `{instant} : {light} +1 {per} {wisdom}` |
 | M098 | 保有時、感情鍵 1 つにつき このカードのエネルギー −1 | `{held} : {energy} -1 {per} {emotion}` |
@@ -126,36 +130,36 @@
 | LIGHT_1 | `{light} +1` |
 | NEXT_COMPOSE_DISCOUNT_1 | `{construct} {energy} -1（印刷は {energy} -1 だけ。床アクションなどと同じく「自己構成の」を補う）` |
 | DISCARD_FOR_LIGHT | `{mem} -X => {light} +X` |
-| SWAP_HAND_FIELD | `{open_row} {swap} X` |
-| SWAP_SAME_COST | `{built} {swap} {mem} (= {energy})` |
+| SWAP_HAND_FIELD | `{hand} {swap} {open_row} ×X`（L-2 で調整: 手札と場札の入れ替えと分かるよう、手札を足した） |
+| SWAP_SAME_COST | `{built} {swap} {mem} ={energy}`（L-2 で調整: 括弧を外して 1 行に収めた） |
 | ALT_ANALYSIS / ALT_COMPOSE | `{floor} {alt} {analyze} / {floor} {alt} {construct}` |
-| ALT_…_DISCOUNT_1 | `{floor} {alt} {analyze} (-1) / {floor} {alt} {construct} (-1)` |
-| MOVE_NEXT_LV1 / LV2 | `{meeple_go} {room1} => {open} +1 {floor}（LV2 は {room2}）` |
+| ALT_…_DISCOUNT_1 | `{floor} {alt} {analyze} -1` / `{floor} {alt} {construct} -1`（L-2 で調整: 括弧を外して 1 行に収めた） |
+| MOVE_NEXT_LV1 / LV2 | 効果の無いカード（2 行の大きな欄）: `{meeple_go} {room1} / => {open} +1 {floor}`（LV2 は `{room2}`）。効果のあるカード（1 行の欄）: `{meeple_go}{room1} {open} +1`（LV2 は `{room2}`。L-2 で調整: ⇒ と床アクションを省いて 1 行に収めた。`RECALL_COMPACT_FORMULAS`） |
 
 ### 5. 自我・精神・目標
 
 | カード | 式 |
 | --- | --- |
-| I01 巨匠 | `{built} 1/3/5/7/9 => {draw} +1` |
-| I02 領事 | `{spirit} {light} => {light} +1` |
-| I03 建築家 | `{construct} {alt} / {built} {discard} => {construct} ({energy} ≤ +2) {energy_free}` |
+| I01 巨匠 | `{built} 1/3/5/7/9 / => {draw} +1`（横長カードの欄は幅が狭いので、I01・I02・I03・I06・I07・I08 は L-2 で行を分けた） |
+| I02 領事 | `{spirit} {light} / => {light} +1` |
+| I03 建築家 | `{construct} {alt} / {built} {discard} / {mem} {energy} ≤ +2 / => {construct} {energy_free}` |
 | I04 論理学者 | `{analyze} {mem} => {floor} / {meeple_go} {floor} => {mem}` |
 | I05 起業家 | `{turn_start} : {mem_back} {swap} {mem}（人格のいない部屋。印刷の回廊の図を使ってよい）` |
-| I06 擁護者 | `{move} {wildkey_unused} => {draw} +1` |
-| I07 冒険家 | `{first} {pass_other} => {draw} +1` |
-| I08 主人公 | `{construct} {mem} ×0–2 => {under} / {score} +1 {per} {mem_back}` |
-| E01 / E02 | `{construct} : {energy} -1 / {analyze} : {lock_any} -1` |
+| I06 擁護者 | `{move} {wildkey_unused} / => {draw} +1` |
+| I07 冒険家 | `{first} {pass_other} / => {draw} +1` |
+| I08 主人公 | `{construct} {mem} ×0–2 / => {under} / {score} +1 {per} {mem_back}` |
+| E01 / E02 | E01: `{construct} : {energy} -1`、E02: `{analyze} : {lock_any} -1`（別々のカード） |
 | E03 / E04 / E05 | `{turn_start} : {draw} +1 / {light} +1 / {wildkey} +1` |
 | R1a〜c | `{draw} +1（印刷のまま）` |
 | R2 / R4 | `{construct} {mem1} {energy_free} / {construct} {mem} {energy_free}` |
 | R3 / R5 | `{ego} +1 / {win}` |
-| O001 | `{move} ≥6 ｜ X = {wildkey}` |
-| O002 | `{mem2} ≥2 ｜ X = {built} {mem2}` |
-| O003 | `MAX({will},{wisdom},{emotion}) ≥4 ｜ X = MAX(…)` |
-| O004 | `{turn_end} {hand} ≥6 ｜ X = {hand}` |
-| O005 | `{light} ≥4（1 ターンに獲得） ｜ X = {light}` |
-| O006 | `{analyze} ≥2 ｜ X = {tier}` |
-| O007 | `{will}{wisdom}{emotion}{wild} ｜ X = ({will},{wisdom},{emotion})` |
+| O001 | 条件 `{move} ≥6`、X `X = {wildkey}` |
+| O002 | 条件 `{built} {mem2} / ≥2`、X `X = {built} {mem2}`（L-2 で調整: 条件に `{built}` を足した。`{mem2}` だけだと手札のレベル 2 と読めて、条件が易しく見える） |
+| O003 | 条件 `{will}{wisdom}{emotion} / MAX ≥4`、X `X = MAX`（L-2 で調整: 欄の幅に入れるため） |
+| O004 | 条件 `{turn_end} {hand} / ≥6`、X `X = {hand}` |
+| O005 | 条件 `+{light} ≥4`（L-2 で調整: 1 ターンに獲得する意味で `+` を付けた）、X `X = {light}` |
+| O006 | 条件 `{analyze} ≥2`、X `X = {tier}` |
+| O007 | 条件 `{will}{wisdom}{emotion}{wild}`、X `X = ({will},{wisdom},{emotion})` |
 
 - 自我・目標の印刷の図（回廊の図、MAX の式、得点表など）は、読める大きさなら原稿の図を使ってよい。見出し（CONDITION / SCORE）・得点表は印刷のまま。
 - 名前（自我のパズルの名前、`Tier N`、`Enhanced Ego`）は文字のまま（012）。
@@ -164,7 +168,7 @@
 
 - 想い出カード（012 §4 の案 A の紙の面）: 上から、名前（1 行、高さ 0.135 W）→ 効果の式（中央揃え、最大 2 行）→ 細い線 → 想起効果の式（1 行、高さ 0.185 W）。効果の無い 57 枚は、想起効果の式を 0.44 W の高さに大きく出す（長い式は 2 行）。右下に I / II と No.。
 - 大きさ: 式は枠に収まる最大の大きさにする（式ごとに 1 回だけ測る。012 §10.3 の収め方）。**下限はアイコンの高さ 0.14 W（幅 128 px で 18 px）、数字 0.095 W（12 px）**。枠に入らない式は全体を縮め、下限に届かなければ、行の分け方か部品の省略で直す。
-- **想起効果の欄は背景色を変える**（作者の要望 2026-12-14）。効果の欄は紙の白、想起効果の欄は青灰色 `#d3dde8`（案 1。扉の冷たい色に寄せる。ベージュの案 2、左端に想起の印を付ける案 3 と並べて作者に見せた。色は CSS 変数 1 つで持ち、返事で替えられるようにする）。効果の無い 57 枚も、下の大きな欄を同じ色にする。ツールチップの想起効果の行にも同じ色の印を付ける。
+- **想起効果の欄は背景色を変える**（作者の決定 2026-12-14）。効果の欄は紙の白、想起効果の欄は**ベージュ `#f0dfbd`**（青灰色・ベージュ・青灰色＋想起の印の 3 案から作者が選択）。色は CSS 変数 1 つで持つ。効果の無い 57 枚も、下の大きな欄を同じ色にする。ツールチップの想起効果の行にも同じ色の印を付ける。レベル 2 の金色の縁・大理石と並んでも欄の境目が分かるよう、欄の上に細い線を引く。
 - 読み上げ: 式の要素は `aria-hidden` にし、カードの `aria-label` に名前を出す（今のまま）。全文はツールチップ。
 
 ### 7. 想い出カードの英語名
@@ -231,6 +235,14 @@
 - アイコンの切り出しで、絵が切り抜きの枠の端に触れていないこと（途中で切れていないこと）を、生成のときに全アイコンで検査し、触れていたら失敗にする。
 - 全カードの一覧のプレビュー（012 §14.1）を**等倍（DPR 1）でも撮って目で見る**。式のはみ出し・アイコンと数字の見かけの下限（§6）を、幅 99・128・176 px で測る。
 - 単体テスト: 効果のある全カードに式がある、式のキーがすべて部品にある、`EffectKind` と式の先頭の種類が一致する、名前が幅の規則に入る、client と server の英語名が一致する。
+
+### 10. 実装メモ（L-2a。部品・式・一覧・名前）
+
+- 床アクションの式（012 §5。`FLOOR_FORMULAS`）: F01 `{draw} +3`、F02・F06 `{analyze}`、F03・F08 `{draw} +3 {discard} -1`、F04 `{construct} {energy} -1`、F05・F11 `{open} +1 {light} +1`、F07 `{open} +1 {draw} +1 {light} +1`、F09 `{open} +2 {or} {light} +2`、F10 `{analyze} {light} +1`、F12 `{construct} {energy} -1 {or} {draw} +2`。面の数字は 012 §5.2 のとおり HTML の文字で別に置く（式は読み合わせ・検査用）。
+- 大きさ: 1 行の高さ u（アイコンの高さ）を親の `font-size` に決めさせる（em。呼び出し側が `cqw` で与える）。記号の文字は 0.7 u。隙間は 0.14 u、行間は 0.08 u。枠への収め方は、式の自然な大きさを部品の縦横比と文字幅の表（太字の Arial）から**計算で**求め、(式, 領域) ごとに 1 回だけ縮小率を出して使い回す（`fitFormula`。言語と無関係なので DOM を測らない）。想い出カードの領域は `FACE_REGIONS`（効果 0.69 × 0.42 W・最大 0.17 W、想起 0.69 × 0.185 W・最大 0.15 W、効果なしの想起 0.69 × 0.44 W・最大 0.30 W。下限はアイコン 0.14 W）、横長・床は `LANDSCAPE_REGIONS`。
+- 想い出カード 99 枚（効果 42・想起 99）は、幅 99・128・176 px のすべてで、はみ出し 0・アイコン 0.14 W 以上・数字 0.095 W 以上に収まった（`npm run preview:faces`。等倍と 2 倍で撮影）。想起効果は効果のあるカードで 1 行・効果の無いカードで 2 行まで。
+- 横長カード（幅 118・160 px）は、印刷の文・図があった範囲（012 §6〜§8 の実測。`LANDSCAPE_REGIONS`）に式だけを置いた場合の測定。160 px では自我 13・精神 9・目標の条件 7 がほぼ 18 px に収まるが、**118 px ではどれも 18 px に届かない**（欄の幅が 0.31〜0.51 W で、3〜4 個のアイコンしか横に並ばない）。目標の X（`X = {built} {mem2}` など）と精神の BONUS の枠は、160 px でも狭い。欄の取り方（式を置く範囲を広げる・図の位置を動かす）は、面の組み込み（L-2b）で決める。
+- 目標の CONDITION は黒地の上に置かれる。式の色は紙の上の黒に固定しているので、面では薄い地の板を敷く（試作の一覧は薄い地の上で測った）。
 
 ## エッジケース
 
