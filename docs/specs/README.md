@@ -21,3 +21,4 @@
 | 009 | UI・アセット設計 | Approved | T-009 |
 | 010 | Public Alpha 審査に向けた UI の見直し | Approved（実装済み。Studio での確認待ち） | T-010 |
 | 011 | UI の再設計（姉妹 PROJECT EDGEWORTH の審査の指摘への先回り） | Approved（実装済み。Studio での確認待ち） | T-011 |
+| 013 | UI の仕上げ（審査前の 2 回目の点検で見つかった点の修正） | Draft | T-013 |
