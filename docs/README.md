@@ -11,11 +11,14 @@
 | [development/git-workflow.md](development/git-workflow.md) | Git 運用ルール（ブランチ・ワークツリー・コミット・PR・後始末） |
 | [development/task-workflow.md](development/task-workflow.md) | タスクの進め方とサブエージェントへの委託方法 |
 | [development/cicd.md](development/cicd.md) | CI（lint）と BGA Studio への自動同期の方針 |
+| [development/ui-conventions.md](development/ui-conventions.md) | UI を変えるときの決まり（方針・使わないもの・操作のクラス・カードの面の層・アイコン・ツールチップ・確認の道具） |
 | [development/rule-questions.md](development/rule-questions.md) | 作者への質問と回答の記録 |
 | [development/faq-workflow.md](development/faq-workflow.md) | FAQ・カードデータ（サイト側の `faq.csv` / `card.csv`）の起票・改修と同期の手順 |
 | [publishing/game-description.md](publishing/game-description.md) | 英語のゲーム紹介文と BGG 登録の手順 |
 | [publishing/bga-license.md](publishing/bga-license.md) | BGA のライセンス申請の手順とフォームへの記入例 |
 | [publishing/card-texts-review.md](publishing/card-texts-review.md) | カードの英語テキストの対照表（日本語の原文と英語案。作者の確認用） |
+| [publishing/translations-ja.md](publishing/translations-ja.md) | 日本語訳の一覧（`npm run build:translations-ja`）と、BGA の翻訳画面への入力の手順 |
+| [publishing/alpha-request.md](publishing/alpha-request.md) | BGA の Public Alpha 審査の依頼文（英語の案と日本語訳）と、送る前の確認事項 |
 | [publishing/translation-changes-013.md](publishing/translation-changes-013.md) | 013 の用語の統一で原文が変わった文字列の一覧（日本語訳の入れ直し用） |
 | [publishing/translation-changes-014.md](publishing/translation-changes-014.md) | 014 の想い出カードの英語名の意訳で原文が変わった名前の一覧（日本語訳の入れ直し用） |
 | [publishing/alpha-studio-check.md](publishing/alpha-studio-check.md) | Public Alpha 審査の前の、Studio での UI の確認の依頼（作者向けのチェックリスト） |

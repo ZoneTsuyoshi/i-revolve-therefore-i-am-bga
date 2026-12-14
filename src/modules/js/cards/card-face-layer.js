@@ -476,6 +476,9 @@ function objectiveLayer(layer, key, card, imgUrl) {
   if (def === undefined) {
     return;
   }
+  // 見出し（CONDITION・SCORE）。面には字を焼かず、翻訳できる文字で重ねる（左は淡い黄、右は黒。大文字は CSS）
+  textBox(layer, 'ir-fl-ohead ir-fl-ohead-cond', r.conditionTitle, _('Condition'), 0.039);
+  textBox(layer, 'ir-fl-ohead ir-fl-ohead-score', r.scoreTitle, _('Score'), 0.039);
   // 条件: 左は黒地なので、SCORE 側と同じ淡い黄の板を敷く
   const cond = { x: r.condition.x, y: r.condition.y, w: r.condition.w, h: r.conditionFigure.y + r.conditionFigure.h - r.condition.y };
   const plate = box(layer, 'ir-fl-plate', cond);

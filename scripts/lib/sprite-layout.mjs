@@ -86,7 +86,7 @@ export function cardSource(key) {
 const BASE_UI_ITEMS = [
   { key: 'token_light', src: 'tokens/tokenHR.png', size: 'token', dual: true },
   { key: 'token_wildkey', src: 'tokens/tokenM.png', size: 'token', dual: true },
-  { key: 'token_wildkey_used', src: 'tokens/tokenMrev.png', size: 'token', dual: true },
+  { key: 'token_wildkey_used', face: 'icons/token_used.png', size: 'token', dual: true },
   { key: 'token_compose', src: 'tokens/tokenC.png', size: 'token', dual: true },
   { key: 'token_analysis', src: 'tokens/tokenR.png', size: 'token', dual: true },
   { key: 'meeple_red', src: 'piecies/meeple/meeple_r@4x.png', size: 'native' },

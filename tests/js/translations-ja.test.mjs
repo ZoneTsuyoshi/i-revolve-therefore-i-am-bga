@@ -1,0 +1,56 @@
+// 翻訳の一覧（012 §15）: 原文の抜け・使われなくなった案・変数の食い違いを検査する。
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { buildRows, iconize, placeholdersOf, staleDraftKeys } from '../../scripts/lib/translations-ja.mjs';
+import { extractCalls, parseJsonc } from '../../scripts/lib/translation-sources.mjs';
+
+const rowsPromise = buildRows();
+
+test('extractCalls: エスケープ・コメントの例・連結の断片の扱い', () => {
+  const source = [
+    "const a = _('Don\\'t stop');",
+    "// _('commented out')",
+    ' * `_(\'in doc\')`',
+    "const b = _('first' + x);",
+    "const c = clienttranslate('${you} may \"go\"');",
+  ].join('\n');
+  assert.deepEqual(extractCalls(source, /(?<![\w$.])_\(\s*/g).map((c) => c.text), ["Don't stop"]);
+  assert.deepEqual(extractCalls(source, /(?<![\w$])clienttranslate\(\s*/g).map((c) => c.text), ['${you} may "go"']);
+});
+
+test('parseJsonc: コメントと末尾のカンマを許す。文字列の中の // は壊さない', () => {
+  assert.deepEqual(parseJsonc('{ // c\n "a": "http://x", /* b */ "b": [1,], }'), { a: 'http://x', b: [1] });
+});
+
+test('iconize: 002 のアイコンの記法を波括弧にする。未知の記法は失敗', () => {
+  assert.equal(iconize('[山札]+3 と [心光]'), '{draw}+3 と {light}');
+  assert.throws(() => iconize('[未知]'));
+});
+
+test('原文が集まり、すべてに日本語の案がある（抜けなし）', async () => {
+  const rows = await rowsPromise;
+  assert.ok(rows.length > 500, `原文が少なすぎます: ${rows.length}`);
+  assert.deepEqual(rows.filter((r) => r.ja === '').map((r) => r.en), []);
+});
+
+test('scripts/data/translations-ja.json に、使われなくなった原文の案が残っていない', async () => {
+  assert.deepEqual(staleDraftKeys(await rowsPromise), []);
+});
+
+test('案の日本語は、原文と同じ変数（${...}・{icon}）を持つ。印刷どおりの日本語は ${...} だけ比べる', async () => {
+  const rows = await rowsPromise;
+  const bad = [];
+  for (const r of rows) {
+    const keep = r.status === 'draft' ? placeholdersOf : (t) => placeholdersOf(t).filter((p) => p.startsWith('${'));
+    if (keep(r.en).join() !== keep(r.ja).join()) bad.push(`${r.en} => ${r.ja}`);
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('カード名・効果の日本語が 002 の印刷どおりで入っている', async () => {
+  const rows = await rowsPromise;
+  const row = rows.find((r) => r.en === 'Memory Catalog');
+  assert.equal(row?.status, 'print');
+  assert.ok(row.ja !== '');
+  assert.equal(rows.find((r) => r.en === 'Turn start')?.ja, 'ターン開始時');
+});

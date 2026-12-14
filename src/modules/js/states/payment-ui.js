@@ -70,7 +70,8 @@ export function neededText(needed) {
  */
 export function statusText({ paid, total, needed, unused, keys = false, iconHtml }) {
   const out = [];
-  const keysHtml = textToHtml(needed, iconHtml);
+  // 「2 {wisdom}」の数と鍵を改行で離さない（390px で最後の鍵だけ次の行に落ちた。V-3）。組と組の間（「 + 」）では折り返してよい
+  const keysHtml = needed === '' ? '' : needed.split(' + ').map((pair) => `<span class="ir-nowrap">${textToHtml(pair, iconHtml)}</span>`).join(' + ');
   if (keys) {
     out.push(needed === '' ? _('All keys are paid') : _('Pay the keys: ${keys}').replace('${keys}', keysHtml));
   } else if (needed === '') {
