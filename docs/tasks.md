@@ -91,7 +91,7 @@ BGA の審査の指摘 5（カードの文字が小さい）への対応とし�
 | T-014 | カード効果のアイコン表記の仕様（部品、全効果の式、想い出カードの 1 行の英語名、ツールチップ） | `specs/014-card-effect-icons.md` | T-012 | 仕様承認済み（#54） |
 | L-1 | 生成の道具（`scripts/card-faces/`、`npm run build:card-faces`）と位置のデータ（`card-regions.js`）。スプライトは差し替えない（画面は変えない） | 012 §3〜§9、§13.4 | T-012 | 完了（#57） |
 | L-2 | （014: 文でなくアイコンの式を重ねる）文字の重ね・面用の短い文・ツールチップ・キャプション・検査・プレビューと、スプライトの差し替え（文字の無いカードが出る期間を作らないため一緒に入れる） | 012 §10〜§14 | L-1 | 完了（#56・#58） |
-| L-3 | 翻訳 CSV の道具と仕上げ（009・011 への反映、作者の Studio での確認の依頼） | 012 §15 | L-2 | 未着手 |
+| L-3 | 翻訳の一覧の道具 `npm run build:translations-ja`（原文の集計・日本語の案・検査。[publishing/translations-ja.md](publishing/translations-ja.md)）と仕上げ（009・010・011 への反映、`alpha-studio-check.md` の更新） | 012 §15 | L-2 | 完了（本 PR） |
 
 ## フェーズ 7: UI の仕上げ（審査前の 2 回目の点検）
 
@@ -101,8 +101,8 @@ BGA の審査の指摘 5（カードの文字が小さい）への対応とし�
 | --- | --- | --- | --- | --- |
 | T-013 | UI の仕上げの仕様（アイコンの大きさ、枚数の札、扉と環の大きさ、使用済み、配置と手札の大きさ、中央の列、用語、描画の保護と Studio の検査） | `specs/013-ui-finish.md` | T-011 | 仕様承認済み（#51） |
 | V-1 | 見た目の不具合・用語・保護・lint（A アイコンの切り詰め、B 枚数の札、C 扉 0.415 W・張り出し 0.22 W・錠前アイコンの常時表示・W の下限 160、G 使用済み、I 用語、J ステータスバーの文、K 保護と Studio の検査） | 013 §3.1〜§3.4・§3.6・§3.9・§3.10 | T-013 | 完了（#53・#55） |
-| V-2 | 配置（D・E・F・H。xl は案 B: 右の列 = 自分の名前〜手札、環の下の全幅 = 自分の自己構成済み → 他プレイヤー。自己構成済みのレールの付け替え。手札の大きさ、中央の列、キャプション） | 013 §3.5・§3.7・§3.8 | V-1、012 の L-2 | 完了（本 PR） |
-| V-3 | 仕上げ（`ui-conventions.md`、`alpha-studio-check.md` の更新、審査の依頼文 `alpha-request.md`。プレイヤー設定による印〔プレイヤー番号〕の検討） | 013 §3.12 | V-2 | 未着手 |
+| V-2 | 配置（D・E・F・H。xl は案 B: 右の列 = 自分の名前〜手札、環の下の全幅 = 自分の自己構成済み → 他プレイヤー。自己構成済みのレールの付け替え。手札の大きさ、中央の列、キャプション） | 013 §3.5・§3.7・§3.8 | V-1、012 の L-2 | 完了（#59） |
+| V-3 | 仕上げ（[development/ui-conventions.md](development/ui-conventions.md)、`alpha-studio-check.md` の更新、審査の依頼文 `alpha-request.md`、390px の移動の支払いの文と山札の札の細かい直し。プレイヤー設定による印〔プレイヤー番号〕の検討は見送り） | 013 §3.12 | V-2 | 完了（本 PR） |
 
 ## ユーザー側の準備事項
 
@@ -115,3 +115,6 @@ BGA の審査の指摘 5（カードの文字が小さい）への対応とし�
 | GitHub リポジトリの設定（ブランチ自動削除、squash merge のみ許可。`main` の保護は任意） | T-004 の導入時 | 済（2026-10-20。エージェントが設定。`main` の保護はしない） |
 | BGA のライセンス確認（作者が権利者であることを BGA に示す。[Pre-release checklist](https://en.doc.boardgamearena.com/Pre-release_checklist)） | アルファ申請まで | 公式サイトに告知を公開（2026-10-22）。X への投稿と申請フォームの送信は作者（手順と記入例は [publishing/bga-license.md](publishing/bga-license.md)） |
 | 英語版ルールブック（PDF）の公開。手元で `npm run prepare:rulebook-en`（初回だけ）→ `npm run build:rulebook-en` を実行すると `build/rulebook-en/I-Revolve-Therefore-I-Am-Rulebook-EN.pdf` ができる（原本の図版を含むため PDF はコミットしていない）。確認事項と回答は [publishing/rulebook-en.md](publishing/rulebook-en.md) の「作者に確認したい点」 | 公開するとき | 済（2026-11-27）。作者が確認し（8 件とも案のとおり）、公式サイトの英語ページにリンクを足した |
+| Studio での確認（[publishing/alpha-studio-check.md](publishing/alpha-studio-check.md)。012〜014 の変更点に絞った 30 分以内の一覧。管理画面の Reload〔gamepreferences〕から始める） | 審査の依頼の前 | 未（作者） |
+| 日本語訳の入力（`npm run build:translations-ja` の CSV の日本語の案を直し、BGA の翻訳画面へ入れる。手順と未確認の点は [publishing/translations-ja.md](publishing/translations-ja.md)。Beta 後の翻訳者の作業になる見込みで、Alpha の前に必須ではない） | Beta の前後 | 案は用意済み（作者が確認）。入力は未 |
+| BGA の Public Alpha の審査の依頼（文面と送る前の確認事項は [publishing/alpha-request.md](publishing/alpha-request.md)。Pre-release checklist の未対応は同書の表） | Studio での確認の後 | 未（作者） |

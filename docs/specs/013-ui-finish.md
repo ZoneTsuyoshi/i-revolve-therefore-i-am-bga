@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| ステータス | Approved（実装中） |
+| ステータス | Approved（実装済み。作者の Studio での確認待ち） |
 | 対応タスク | T-013 |
 | 作成日 | 2026-12-14 |
 | 関連仕様書 | 011（UI の再設計。本書はその上に積む）、010（Public Alpha 審査に向けた UI の見直し。作者決定を維持する）、009（UI・アセット設計）、012（英語のカード面。別の仕様書。本書は参照だけ）、006（状態遷移）、004（lint）。姉妹 PROJECT EDGEWORTH の `docs/development/ui-conventions.md`・仕様書 014・`scripts/lint/check-studio.mjs` |
