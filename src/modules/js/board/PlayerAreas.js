@@ -272,6 +272,10 @@ export class PlayerAreas {
         for (const { kind, sprite } of TOKEN_KINDS) {
             const icon = el('span', { class: 'ir-token-icon', attrs: { 'aria-hidden': 'true' } });
             paintUiSprite(icon, sprite, this.imgUrl);
+            if (kind === 'wildUsed') {
+                // 使用済みの絵には字を焼かない（原稿の「USED」を消した絵）。翻訳できる文字を重ねる
+                icon.append(el('span', { class: 'ir-token-used' }, [_('Used')]));
+            }
             const count = el('span', { class: 'ir-token-count' });
             // 使用済みの万能移動鍵（新しい要素）には title を付けない（011 §6.5。ラベルは aria-label）
             const root = el('span', { class: 'ir-token', data: { kind }, attrs: kind === 'wildUsed' ? { role: 'img' } : tipAttrs(tokenTitle(kind)) }, [icon, count]);

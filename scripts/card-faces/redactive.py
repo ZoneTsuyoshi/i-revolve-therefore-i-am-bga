@@ -7,7 +7,8 @@ from PIL import Image
 import os
 
 from compose import LAND_SIZE, finish, PPP, SS
-from pdfio import CENTER, Source, data_dir, redacted_doc, trim_clip
+import pymupdf
+from pdfio import CENTER, Source, card_rect_to_page, data_dir, redacted_doc, trim_clip
 import residue
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,7 +27,7 @@ def rects_for(kind, key, lay):
     if kind == 'enhanced':
         return [L['erase']['name'], L['erase']['body']]
     if kind == 'objective':
-        return [L['erase']['condition'], L['erase']['score']]
+        return [L['erase']['condition'], L['erase']['score'], L['erase']['conditionHeading'], L['erase']['scoreHeading']]
     if kind == 'erev':
         return [L['erase']]
     if kind == 'spirit':
@@ -97,12 +98,19 @@ def objective_ground(data, table, lay, path):
     import numpy as np
     e = lay['objective']['erase']
     rects = [e['condition'], e['score']]
+    heads = [e['conditionHeading'], e['scoreHeading']]
     ims = []
     for key, ent in sorted(table['objective'].items()):
         src = Source(os.path.join(data, 'illustrator', ent['ai']))
         # 図形は消さず（宝石の面は矩形に完全に入る小さな多角形で、消すと欠ける）、生きた文字だけを消す。
         # 図は 7 枚で位置が違うので、画素ごとの中央値で消える
         d = redacted_doc(src, rects, LAND_SIZE, ent['rot'], drop_enclosed=False, graphics=0)
+        # 見出し（CONDITION・SCORE）の字は、7 枚で同じ位置に同じ形で残るので中央値では消えない。矩形に覆われた図形（字の輪郭）として消す
+        # （飾りの枠は矩形の外まで続く線なので消えない）
+        p = d[0]
+        for pr in heads:
+            p.add_redact_annot(pymupdf.Rect(*card_rect_to_page(pr, LAND_SIZE, ent['rot'])), fill=False)
+        p.apply_redactions(images=0, graphics=1, text=0)
         ims.append(np.asarray(src.render(trim_clip(*CENTER), PPP * SS, doc=d, rot=ent['rot'], alpha=True)))
     st = np.stack(ims)  # (7, H, W, 4)
     # 画素ごとの最頻値: 地・宝石は 7 枚で同じ値、図は枚ごとに違う値。図が重なる画素でも、7 枚のうち同じ値が最も多いものを選ぶ
@@ -198,7 +206,7 @@ def build(kind, key, entry, lay, data=None, grade=None, objective_ground_path=No
         im, info['ringCleaned'] = restore_ground(im, src, entry['rot'], rects[1:], LAND_SIZE)
     if kind == 'objective':
         e = lay['objective']['erase']
-        im = paste_median(im, objective_ground_path, [e['condition'], e['score']], LAND_SIZE)
+        im = paste_median(im, objective_ground_path, [e['condition'], e['score'], e['conditionHeading'], e['scoreHeading']], LAND_SIZE)
         # 7 枚で共通に残る小さな色つきの残り（地でない画素）を、その矩形の地の色で塗り直す
         im = flatten(im, [e['condition']], LAND_SIZE, _ground_black)
         im = flatten(im, [e['score']], LAND_SIZE, _ground_yellow)

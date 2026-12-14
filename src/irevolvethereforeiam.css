@@ -744,8 +744,24 @@ body::before {
 }
 
 .ir-token-icon {
+    position: relative;
     display: inline-block;
     width: 40px;
+}
+
+/* 使用済みの万能移動鍵の「Used」（絵には字が無い。12px 以上。鍵の軸にかかるので縁取りで読ませる） */
+.ir-token-used {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+    color: #fff;
+    font: bold 12px/1 Arial, Helvetica, sans-serif;
+    text-align: center;
+    text-shadow: 0 0 2px #000, 0 1px 1px #000;
+    text-transform: uppercase;
+    transform: translateY(-50%);
+    pointer-events: none;
 }
 
 .ir-token-count {
@@ -1785,6 +1801,22 @@ body::before {
 .ir-fl-plate {
     background: #f6f2b0;
     border-radius: 3px;
+}
+
+/* 目標の見出し（CONDITION・SCORE。字は面に焼かず重ねる。原稿は黒地に淡い黄、淡い黄の地に黒の太い書体） */
+.ir-fl-ohead {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.ir-fl-ohead-cond {
+    color: #f6f2b0;
+}
+
+.ir-fl-ohead-score {
+    color: #141010;
 }
 
 /* 精神 */

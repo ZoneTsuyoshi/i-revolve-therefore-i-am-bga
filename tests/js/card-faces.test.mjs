@@ -131,6 +131,8 @@ test('自我・目標・Erev: 名前・式・文字が出る', () => {
     const layer = /** @type {any} */ (buildFaceLayer(def.code, imgUrl));
     assert.equal(find(layer, 'ir-fl-plate').length, 1);
     assert.equal(find(layer, 'ir-fl-x').length, 1);
+    // 見出しは画像に焼かず、翻訳できる文字で重ねる（C.1）。大文字の見え方は CSS
+    assert.equal(find(layer, 'ir-fl-ohead').map((e) => e.textContent).join(), 'Condition,Score');
   }
   assert.equal(find(/** @type {any} */ (buildFaceLayer('Erev', imgUrl)), 'ir-fl-erev')[0].textContent, 'Enhanced Ego');
 });
