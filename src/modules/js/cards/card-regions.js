@@ -1,6 +1,7 @@
 // 文字なしの面に、画面で文字・アイコンを重ねる領域（仕様書 012 §13.4）。
 // 生成物: `npm run build:card-faces`（scripts/build-card-regions.mjs）が scripts/card-faces/data/ の定数から書く。手で編集しない。
 // 領域は {x, y, w, h}（カードの幅・高さに対する %。CSS の left・top・width・height にそのまま使える）。
+// floorSlot: 部屋の想い出カードの置き場（床の面に印刷された扉の台座。床の幅 W に対する比 left・width・bottom。bottom は床の上端から台座の下端まで。015 §1）。iconCenters: 結晶・塊の本体の重心（015 §3）。
 // memory: frame 額 / art 絵の窓 / paper 紙の面（無地）/ name 名前 / text 効果文（効果のあるカードだけ）/ recall 想起効果の列 /
 //   energy・score 塊・結晶 / energyNum・scoreNum その本体の重心を中心にした数字の箱（015 §3）/ keys 鍵の置き場（鍵の本数だけ）/ level（I・II）/ no（No.N）。
 // floor: panel 下のパネル / name 部屋名 / actions アイコンと数字の列 / bonus 周遊ボーナスの欄（レベル 2 のみ）。
@@ -18,6 +19,17 @@ export const CARD_REGIONS = {
    0.438,
    0.393
   ]
+ },
+ floorSlot: {
+  bottom: 0.3178,
+  left: 0.143,
+  px: [
+   144,
+   865,
+   320,
+   1007
+  ],
+  width: 0.716
  },
  cards: {
   M001: {

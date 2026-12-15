@@ -169,6 +169,8 @@ def main():
         mp = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'measured.json')
         meas = json.load(open(mp, encoding='utf-8'))
         meas['_icons'] = bodies.icon_centers(os.path.join(a.out, 'icons'))
+        # 床の面の想い出カードの置き場（扉の台座。015 §1.2）。12 枚から測る
+        meas['_slot'] = bodies.measure_slot(a.out)
         with open(mp, 'w', encoding='utf-8') as f:
             json.dump(meas, f, ensure_ascii=False, indent=1, sort_keys=True)
             f.write('\n')

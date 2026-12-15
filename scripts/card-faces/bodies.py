@@ -59,3 +59,38 @@ def icon_centers(icons_dir):
         im = Image.open(os.path.join(icons_dir, name)).convert('RGBA')
         out[key] = body_center(trimmed(im), kind)
     return out
+
+
+def measure_slot(faces_dir):
+    """床の面（F01〜F12。1007×723）の上半分に印刷された、想い出カードの置き場（扉の台座）の位置を測る（仕様書 015 §1.2）。
+    扉の台座は大理石の白より暗く、黒い縁より明るい面。中央から左右へ広がる範囲と、中央の縦の下端を測り、
+    床の幅 W に対する比 {left, width, bottom}（bottom = 床の上端から台座の下端まで）で返す。12 枚で 1 画素以上ずれたら例外（床ごとの値が要る）。"""
+    import os
+    found = []
+    for n in range(1, 13):
+        im = np.asarray(Image.open(os.path.join(faces_dir, f'F{n:02d}.png')).convert('RGB')).astype(int)
+        h, w, _ = im.shape
+        luma = im.mean(axis=2)
+        mid = w // 2
+
+        def span(y):
+            row = luma[y]
+            lo = mid
+            while lo > 0 and 40 < row[lo - 1] < 225:
+                lo -= 1
+            hi = mid
+            while hi < w - 1 and 40 < row[hi + 1] < 225:
+                hi += 1
+            return lo, hi + 1
+
+        spans = [span(y) for y in (210, 230, 260, 280)]
+        lo, hi = max(s[0] for s in spans), min(s[1] for s in spans)
+        col = luma[:, mid]
+        y = 200
+        while y < 400 and 40 < col[y + 1] < 225:
+            y += 1
+        found.append((w, lo, hi, y + 1))
+    if len(set(found)) != 1:
+        raise ValueError(f'床 12 枚で台座の位置が違う（床ごとの値が必要）: {sorted(set(found))}')
+    w, lo, hi, bottom = found[0]
+    return {'left': round(lo / w, 4), 'width': round((hi - lo) / w, 4), 'bottom': round(bottom / w, 4), 'px': [lo, hi, bottom, w]}

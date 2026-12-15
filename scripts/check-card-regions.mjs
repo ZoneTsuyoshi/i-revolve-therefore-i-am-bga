@@ -67,6 +67,11 @@ export function validateRegions(data) {
     const c = data.iconCenters?.[name];
     if (!Array.isArray(c) || c.length !== 2 || !c.every((v) => Number.isFinite(v) && v > 0.25 && v < 0.75)) errors.push(`iconCenters.${name} が不正: ${JSON.stringify(c)}`);
   }
+  // 部屋の想い出カードの置き場（015 §1）: 幅 0.6〜0.8、左右対称（中央が 0.5 ± 0.01）、下端は床の上半分（W に対して 0.2〜0.36）
+  const slot = data.floorSlot;
+  if (!slot || !(slot.width > 0.6 && slot.width < 0.8) || Math.abs(slot.left + slot.width / 2 - 0.5) > 0.01 || !(slot.bottom > 0.2 && slot.bottom < 0.36)) {
+    errors.push(`floorSlot が不正: ${JSON.stringify(slot)}`);
+  }
   return errors;
 }
 

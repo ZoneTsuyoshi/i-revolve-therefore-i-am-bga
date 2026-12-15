@@ -66,6 +66,8 @@ export class Layout {
         style.setProperty('--ir-wh', `${sizes.handCardW}px`);
         style.setProperty('--ir-pm', `${sizes.mineW}px`);
         style.setProperty('--ir-room-card-w', `${sizes.roomCardW}px`);
+        style.setProperty('--ir-room-card-vis', `${sizes.roomCardVis}px`);
+        style.setProperty('--ir-room-card-left', `${sizes.roomCardLeft}px`);
         this.root.dataset.layout = sizes.layout;
         // 山札・捨札の札 `Lv1 Discard 15` が 1 行に収まらない幅（カード幅 104 未満）では、短い形 `Lv1 15` にする（V-2）
         if (sizes.cardW < 104) {
