@@ -1,7 +1,7 @@
 // card-regions.js の検査（仕様書 012 §13.4）。data/ なしで動く（lint に含む）。
 // (1) コミット済みの card-regions.js が、定数（layout.json・measured.json）からの再計算と一致する
 // (2) 全キーに領域があり、値が 0〜100 の範囲に収まる
-// (3) 名前・効果文・想起効果の領域が重ならない、領域がカードの中に収まる
+// (3) 名前・効果文・想起効果の領域が重ならない、領域がカードの中に収まる（数字の箱 energyNum・scoreNum と、結晶・塊の本体の中心 iconCenters も）
 // (4) 原稿との対応表（card-sources.json）がそろっている（重複・不足なし）
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -62,6 +62,11 @@ export function validateRegions(data) {
     }
   }
   for (const key of Object.keys(data.cards)) if (!keys.includes(key)) errors.push(`余分なキー: ${key}`);
+  // 結晶・塊の本体の中心（015 §3）: 箱の中（0.25〜0.75）にある
+  for (const name of ['score', 'energy']) {
+    const c = data.iconCenters?.[name];
+    if (!Array.isArray(c) || c.length !== 2 || !c.every((v) => Number.isFinite(v) && v > 0.25 && v < 0.75)) errors.push(`iconCenters.${name} が不正: ${JSON.stringify(c)}`);
+  }
   return errors;
 }
 

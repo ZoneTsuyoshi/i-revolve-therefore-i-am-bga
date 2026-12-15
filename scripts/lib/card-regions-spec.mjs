@@ -41,6 +41,12 @@ export function memoryGeometry(L, hasEffect) {
   return { W, H, P, frame: [fx, fy, fw, fh], paper: [px, py, pw, pb - py] };
 }
 
+/** 領域（%）の箱の中の比 [fx, fy] を中心にした、数字の箱（幅は箱と同じ、高さは 6 割）。 */
+function numberBox(rect, c) {
+  const h = rect.h * 0.6;
+  return { x: r2(rect.x + c[0] * rect.w - rect.w / 2), y: r2(rect.y + c[1] * rect.h - h / 2), w: rect.w, h: r2(h) };
+}
+
 export function memoryRegions(L, key, m) {
   const g = memoryGeometry(L, m.effect);
   const { W, H, P } = g;
@@ -48,7 +54,7 @@ export function memoryRegions(L, key, m) {
   const R = L.memory.regions;
   const [px, py, pw, ph] = g.paper;
   const nameH = R.nameHeight * W;
-  const recH = (m.effect ? R.recallHeight : 0.36) * W;
+  const recH = m.effect ? R.recallHeight * W : ph - nameH - R.recallBottom * W;
   const recTop = py + ph - R.recallBottom * W - recH;
   const out = {
     frame: pct(size, ...g.frame),
@@ -62,6 +68,9 @@ export function memoryRegions(L, key, m) {
     level: pct(size, W - R.edge * W - R.levelW * W, H - R.edge * W - R.noH * W - R.levelH * W, R.levelW * W, R.levelH * W),
     no: pct(size, W - R.edge * W - R.noW * W, H - R.edge * W - R.noH * W, R.noW * W, R.noH * W),
   };
+  // 数字の箱（仕様書 015 §3）: 結晶・塊の「本体の重心」（measured の crystalC・blobC。画像の箱に対する比）を中心にする。幅は箱と同じ、高さは 6 割
+  out.energyNum = numberBox(out.energy, m.blobC);
+  out.scoreNum = numberBox(out.score, m.crystalC);
   if (m.effect) {
     const top = py + nameH;
     out.text = pct(size, px + R.textPad * W, top, pw - 2 * R.textPad * W, recTop - top);
@@ -166,7 +175,8 @@ export function buildRegions(layout, measured) {
   for (const key of KEYS.objective) cards[key] = { kind: 'objective', regions: objectiveRegions(layout) };
   for (const key of KEYS.spirit) cards[key] = { kind: 'spirit', regions: spiritRegions(layout, key) };
   cards.Erev = { kind: 'erev', regions: erevRegions(layout) };
-  return { version: 1, memoryVariant: layout.memory.variant, cards };
+  // UI スプライトの結晶（score）・塊（energy）の本体の中心（スプライトの切り詰めた箱に対する比。目標の得点表などで数字を重ねる）
+  return { version: 1, memoryVariant: layout.memory.variant, iconCenters: measured._icons, cards };
 }
 
 export function renderModule(data) {
@@ -179,7 +189,7 @@ export function renderModule(data) {
 // 生成物: \`npm run build:card-faces\`（scripts/build-card-regions.mjs）が scripts/card-faces/data/ の定数から書く。手で編集しない。
 // 領域は {x, y, w, h}（カードの幅・高さに対する %。CSS の left・top・width・height にそのまま使える）。
 // memory: frame 額 / art 絵の窓 / paper 紙の面（無地）/ name 名前 / text 効果文（効果のあるカードだけ）/ recall 想起効果の列 /
-//   energy・score 塊・結晶（数字を重ねる）/ keys 鍵の置き場（鍵の本数だけ）/ level（I・II）/ no（No.N）。
+//   energy・score 塊・結晶 / energyNum・scoreNum その本体の重心を中心にした数字の箱（015 §3）/ keys 鍵の置き場（鍵の本数だけ）/ level（I・II）/ no（No.N）。
 // floor: panel 下のパネル / name 部屋名 / actions アイコンと数字の列 / bonus 周遊ボーナスの欄（レベル 2 のみ）。
 // ego・enhanced: name / text / figure。objective: conditionTitle・scoreTitle（見出し CONDITION・SCORE の位置。字は面に焼かず画面で重ねる）/ condition / conditionFigure / x / xFigure。
 // spirit: title（Tier N）/ costTitle・costBody / bonusTitle・bonusBody（欄の見出しの行と中身の行。第三の強化自我の札は icons の tile_enhanced_ego）。erev: name。

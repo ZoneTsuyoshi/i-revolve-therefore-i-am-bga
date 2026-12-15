@@ -39,8 +39,20 @@ test('想い出: 案 A の幾何（試作の値）', () => {
   assert.equal(Math.round(g.paper[1]), Math.round(0.62 * 722));
   assert.equal(Math.round(g.paper[1] + g.paper[3]), Math.round(1006 - 0.03 * 722));
   const none = memoryGeometry(layout, false);
-  assert.equal(Math.round(none.paper[1]), Math.round(0.78 * 722));
-  assert.equal(Math.round(none.frame[3]), Math.round(0.72 * 722));
+  // 効果なしも額縁・紙の面は効果ありと同じ大きさ（015 §2）
+  assert.deepEqual(none.frame, g.frame);
+  assert.deepEqual(none.paper, g.paper);
+});
+
+test('想い出: 数字の箱は結晶・塊の本体の重心が中心（015 §3）', () => {
+  for (const key of ['M001', 'M052', 'M090']) {
+    const m = measured[key];
+    const r = memoryRegions(layout, key, m);
+    for (const [box, num, c] of [[r.score, r.scoreNum, m.crystalC], [r.energy, r.energyNum, m.blobC]]) {
+      assert.ok(Math.abs(num.x + num.w / 2 - (box.x + c[0] * box.w)) < 0.02, `${key} 横`);
+      assert.ok(Math.abs(num.y + num.h / 2 - (box.y + c[1] * box.h)) < 0.02, `${key} 縦`);
+    }
+  }
 });
 
 test('想い出: 案 B に切り替えられ、領域が重ならない', () => {

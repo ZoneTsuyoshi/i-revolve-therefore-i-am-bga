@@ -11,6 +11,7 @@ import os
 import numpy as np
 from PIL import Image, ImageDraw
 
+import bodies
 from compose import MEM_SIZE, PPP, SS, alpha_bbox, finish, over, trim
 from pdfio import (CENTER, Source, data_dir, probe_bbox, range_doc, render_box, trim_clip)
 
@@ -199,7 +200,8 @@ class MemoryBuilder:
         info = dict(effect=has_effect, level=lvl, keys=nkeys,
                     hole=[round((ox + 3 * s) / s, 1), round((oy + 3 * s) / s, 1), round((hw - 6 * s) / s, 1), round((hh - 6 * s) / s, 1)],
                     blob=[round(blob.width / s, 1), round(blob.height / s, 1)],
-                    crystal=[round(cr.width / s, 1), round(cr.height / s, 1)])
+                    crystal=[round(cr.width / s, 1), round(cr.height / s, 1)],
+                    blobC=bodies.body_center(blob, 'blob'), crystalC=bodies.body_center(cr, 'crystal'))
         return finish(out, MEM_SIZE, grade), info
 
     def paste_frame_and_art(self, out, b, entry, key, g, s):

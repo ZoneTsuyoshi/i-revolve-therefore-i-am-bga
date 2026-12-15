@@ -201,7 +201,8 @@ export function buildFaceLayer(key, imgUrl) {
 const MEM_NAME_H = 0.135;
 const MEM_EFFECT_H = 0.42;
 const MEM_RECALL_H = 0.185;
-const MEM_RECALL_BIG_H = 0.44;
+/** 効果なしのカードの想起効果の欄の下限の高さ。実際は紙の面の残り全部（015 §2。額縁が効果ありと同じ大きさなので、紙の面も同じ高さ） */
+const MEM_RECALL_BIG_GAP = 0.01;
 const MEM_PAPER_PAD = 1.5;
 
 /**
@@ -237,7 +238,7 @@ function memoryLayer(layer, key, card, imgUrl) {
     formulaBox(layer, 'ir-fl-effect', { x: innerX, y: py + wy(MEM_NAME_H) + 0.3, w: innerW, h: wy(MEM_EFFECT_H) }, effectSrc, FACE_REGIONS.memEffect, imgUrl);
   }
   const recallId = def?.recall;
-  const recallH = hasEffect ? MEM_RECALL_H : MEM_RECALL_BIG_H;
+  const recallH = hasEffect ? MEM_RECALL_H : paperH - MEM_NAME_H - MEM_RECALL_BIG_GAP;
   const recallRect = { x: innerX, y: py + wy(paperH - recallH - 0.004), w: innerW, h: wy(recallH) };
   const recallSrc = recallId === undefined ? undefined : recallFormula(recallId, hasEffect);
   if (recallSrc !== undefined) {
@@ -247,8 +248,9 @@ function memoryLayer(layer, key, card, imgUrl) {
   }
   // 数字（エネルギー・スコア）、レベル、No.
   if (def !== undefined) {
-    textBox(layer, 'ir-fl-num ir-fl-energy', r.energy, String(def.energy ?? ''), 0.15);
-    textBox(layer, 'ir-fl-num ir-fl-score', r.score, String(def.score ?? ''), 0.15);
+    // 数字の箱は、結晶・塊の本体の重心が中心（015 §3。箱の中心ではない）
+    textBox(layer, 'ir-fl-num ir-fl-energy', r.energyNum, String(def.energy ?? ''), 0.15);
+    textBox(layer, 'ir-fl-num ir-fl-score', r.scoreNum, String(def.score ?? ''), 0.15);
   }
   textBox(layer, `ir-fl-level ir-fl-level-${card.level}`, r.level, card.level === 2 ? 'II' : 'I', 0.11);
   textBox(layer, 'ir-fl-no', r.no, `No.${Number(key.slice(1))}`, 0.062);

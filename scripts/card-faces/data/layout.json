@@ -344,7 +344,7 @@
         "widthEffect": 0.72,
         "heightEffect": 0.56,
         "widthNone": 0.72,
-        "heightNone": 0.72
+        "heightNone": 0.56
       },
       "energy": {
         "left": 0.01,
@@ -367,7 +367,7 @@
         "left": 0.04,
         "width": 0.72,
         "topEffect": 0.62,
-        "topNone": 0.78,
+        "topNone": 0.62,
         "bottom": 0.03
       }
     },
