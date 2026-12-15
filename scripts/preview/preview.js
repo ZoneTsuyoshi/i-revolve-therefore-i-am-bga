@@ -271,6 +271,8 @@ async function main() {
   }
   window.__irGame = game;
 
+  const { faceFontsLoaded } = await import('/src/modules/js/cards/card-face-layer.js');
+  await faceFontsLoaded();
   await document.fonts.ready;
   await nextFrame();
   root.dataset.ready = '1';

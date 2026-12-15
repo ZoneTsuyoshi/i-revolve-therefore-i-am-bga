@@ -208,22 +208,41 @@ function lockCostText(lock) {
 }
 
 /**
- * 目標カードの得点表（`[[下限, 得点], ...]`）を「1 → 1, 2–3 → 2, 4–5 → 3, 6+ → 4」の形にする。
+ * 目標カードの得点表（`[[下限, 得点], ...]`）を、X の範囲と得点の行にする。範囲の書き方は `scoreRangeLabel`。
+ * ツールチップの表（`formatScoreTable`）と、面に重ねる得点表（015 §4。`card-face-layer.js`）が同じ関数を使う。
  * @param {unknown} table
- * @returns {string}
+ * @returns {{ low: number, high: number | null, points: number }[]} `high` が null なら「下限以上」
  */
-export function formatScoreTable(table) {
+export function scoreTableRows(table) {
     const rows = (Array.isArray(table) ? table : [])
         .map((row) => [toInt(row?.[0]), toInt(row?.[1])])
         .sort((a, b) => a[0] - b[0]);
     return rows.map(([low, points], i) => {
         const next = rows[i + 1];
-        let range = `${low}+`;
-        if (next !== undefined) {
-            range = next[0] - 1 > low ? `${low}–${next[0] - 1}` : String(low);
-        }
-        return `${range} → ${points}`;
-    }).join(', ');
+        return { low, high: next === undefined ? null : next[0] - 1, points };
+    });
+}
+
+/**
+ * X の範囲の書き方（`6+`、`2-3`、`4`）。
+ * @param {{ low: number, high: number | null }} row
+ * @param {string} [dash] 範囲の記号。ツールチップは en dash（既定）、面の得点表は印刷と同じ半角ハイフン
+ * @returns {string}
+ */
+export function scoreRangeLabel(row, dash = '–') {
+    if (row.high === null) {
+        return `${row.low}+`;
+    }
+    return row.high > row.low ? `${row.low}${dash}${row.high}` : String(row.low);
+}
+
+/**
+ * 目標カードの得点表を「1 → 1, 2–3 → 2, 4–5 → 3, 6+ → 4」の形にする。
+ * @param {unknown} table
+ * @returns {string}
+ */
+export function formatScoreTable(table) {
+    return scoreTableRows(table).map((row) => `${scoreRangeLabel(row)} → ${row.points}`).join(', ');
 }
 
 /**

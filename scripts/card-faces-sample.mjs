@@ -55,7 +55,7 @@ function overlay(key, c, iconDir) {
   } else if (c.kind === 'objective') {
     txt(R.condition, icons(t.condition ?? '', iconDir), 'eff cond');
     txt(R.x, icons(t.x ?? '', iconDir), 'eff x');
-    parts.push(`<div class="rec" style="${box(R.conditionFigure)}"></div><div class="rec" style="${box(R.xFigure)}"></div>`);
+    parts.push(`<div class="rec" style="${box(R.conditionFigure)}"></div><div class="rec" style="${box(R.thresholds)}"></div><div class="rec" style="${box(R.crystals)}"></div>`);
   } else if (c.kind === 'spirit') {
     const sp = catalog.spirit.find((x) => x.id === key);
     const LOCK = { WISDOM: 'lock_book', WILL: 'lock_fire', EMOTION: 'lock_heart' };

@@ -4,11 +4,28 @@
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import { CARDS, SHEETS, ZOOM } from '../ui/sprites.js';
-import { buildFaceLayer } from './card-face-layer.js';
+import { buildFaceLayer, onFaceFontsReady } from './card-face-layer.js';
 import { gridCellStyle, isPortraitKey } from './sprite-css.js';
 import { hasUiSprite, paintUiSprite } from './ui-sprite.js';
 
 /** @typedef {'base' | 'zoom'} Tier */
+
+/** 直近の画像 URL の関数。書体の読み込みが終わったあとの層の作り直し（名前の測り直し）に使う */
+/** @type {ImgUrl | null} */
+let lastImgUrl = null;
+
+// 書体（EB Garamond）の読み込みが終わったら、すでにある層を作り直して名前の幅を測り直す（015 §5.4。1 回だけ）
+onFaceFontsReady(() => {
+  if (lastImgUrl === null || typeof document === 'undefined') {
+    return;
+  }
+  for (const div of document.querySelectorAll('[data-ir-layer-key]')) {
+    if (div instanceof HTMLElement && div.dataset.irKey !== undefined) {
+      delete div.dataset.irLayerKey;
+      syncFaceLayer(div, div.dataset.irKey, lastImgUrl);
+    }
+  }
+});
 /** @typedef {{ sheet: string, col: number, row: number }} CardCell */
 /** @typedef {{ file: string, w: number, h: number, cols?: number, rows?: number }} SheetInfo */
 
@@ -37,6 +54,7 @@ export function hasCard(key, tier = 'base') {
  * @param {Tier} [tier]
  */
 export function paintCardFace(div, key, imgUrl, tier = 'base') {
+  lastImgUrl = imgUrl;
   const cell = (tier === 'zoom' ? ZOOM_TABLE[key] : undefined) ?? CARD_TABLE[key];
   const sheet = cell === undefined ? undefined : SHEET_TABLE[cell.sheet];
   div.dataset.irKey = key;

@@ -92,6 +92,73 @@ def restore_ground(im, src, rot, rects, size, ring=24):
     return im, cleaned
 
 
+def _mode_of(ims):
+    """7 枚の描画の、画素ごとの最頻値（7 枚で同じ値が最も多いもの。全部違う画素は中央値）。"""
+    import numpy as np
+    st = np.stack(ims)  # (7, H, W, 4)
+    # 画素ごとの最頻値: 地・宝石は 7 枚で同じ値、図は枚ごとに違う値。図が重なる画素でも、7 枚のうち同じ値が最も多いものを選ぶ
+    packed = (st[..., 0].astype(np.uint32) << 24) | (st[..., 1].astype(np.uint32) << 16) | (st[..., 2].astype(np.uint32) << 8) | st[..., 3]
+    counts = np.stack([(packed == packed[i]).sum(0) for i in range(len(ims))])  # (7, H, W)
+    best = counts.argmax(0)
+    mode = np.take_along_axis(st, best[None, ..., None], axis=0)[0]
+    med = np.median(st, axis=0).astype('uint8')
+    # 同じ値が 2 枚以上無い画素（全部違う）は中央値
+    return np.where((counts.max(0) >= 2)[..., None], mode, med).astype('uint8')
+
+
+def _frame_free(mode, ims_frame_free, rect, size, gem):
+    """得点の側の飾りの枠・得点表（黒い線・色つきの結晶）を、地から消す（仕様書 015 §4.2）。
+    7 枚で共通の枠・表は最頻値の地に残るので、枠を redaction で消した描画（宝石の小さな面も一緒に欠ける）を別に作る。
+    宝石の右半分（多角形 gem の内側）は、地（淡い黄・宝石の面）でない画素（黒い線）だけを、その描画の画素で置き換える。ただしその描画で欠けた小さな面（両隣のどちらとも色が違う画素）は、同じ行の近い隣の地の画素で埋める。
+    宝石の外側は、枠を消した描画をそのまま使う（結晶の淡い輪郭・影など、地と見分けにくい残りも消える）。"""
+    import numpy as np
+    from PIL import ImageFilter
+    free = _mode_of(ims_frame_free)
+    k = mode.shape[1] / size[0]
+    x0, y0, x1, y1 = [int(v * k) for v in rect]
+    sub = mode[y0:y1, x0:x1]
+    r, g, b = sub[..., 0].astype(int), sub[..., 1].astype(int), sub[..., 2].astype(int)
+    ground_like = (r > 170) & (g > 170) & (b < r - 20) & (abs(r - g) < 40)
+    bad = (~ground_like) & (sub[..., 3] > 0)
+    grown = Image.fromarray((bad * 255).astype('uint8')).filter(ImageFilter.MaxFilter(2 * int(k) + 1))
+    m = np.asarray(grown) > 0
+    # 宝石の内側（多角形）: 枠の線（縦の細い帯）は、同じ行の両隣の地の画素で埋める（枠を消した描画には宝石の小さな面が無いので使えない）。
+    # 外側: 枠を消した描画をそのまま使う
+    from PIL import ImageDraw
+    poly = Image.new('L', (mode.shape[1], mode.shape[0]), 0)
+    ImageDraw.Draw(poly).polygon([(px * k, py * k) for px, py in gem], fill=255)
+    inside = np.asarray(poly)[y0:y1, x0:x1] > 0
+    out = mode.copy()
+    region = out[y0:y1, x0:x1]
+    keep = sub.copy()
+    free_sub = free[y0:y1, x0:x1]
+    outside_m = ~inside
+    region[outside_m] = free_sub[outside_m]
+    fill = m & inside
+    for yy in range(fill.shape[0]):
+        row = fill[yy]
+        if not row.any():
+            continue
+        xs = np.nonzero(row)[0]
+        # 連続する区間ごとに、左右の隣（区間の外）の近いほうで埋める
+        start = 0
+        while start < len(xs):
+            end = start
+            while end + 1 < len(xs) and xs[end + 1] == xs[end] + 1:
+                end += 1
+            a, b = xs[start], xs[end]
+            left = keep[yy, a - 1] if a > 0 else None
+            right = keep[yy, b + 1] if b + 1 < keep.shape[1] else None
+            for xx in range(a, b + 1):
+                near = left if (left is not None and (right is None or xx - a < b - xx)) else (right if right is not None else left)
+                cand = free_sub[yy, xx]
+                # 枠を消した描画の画素が、どちらかの隣と同じ色味なら（面の境の上の線）それを使う。どちらとも違えば（その描画では欠けた小さな面）近い隣で埋める
+                same = any(n is not None and int(abs(cand[:3].astype(int) - n[:3].astype(int)).sum()) < 30 for n in (left, right))
+                region[yy, xx] = cand if same else near
+            start = end + 1
+    return out
+
+
 def objective_ground(data, table, lay, path):
     """目標カード 7 枚で地（黒と淡い黄、背景の宝石）は共通なので、文と図を redaction で消した描画を 7 枚ぶん作り、
     画素ごとの最頻値で、カードごとに違う残り（トークン・影など）の無い地を復元する（補完・生成ではなく、7 枚の描画の中央値）。"""
@@ -112,15 +179,14 @@ def objective_ground(data, table, lay, path):
             p.add_redact_annot(pymupdf.Rect(*card_rect_to_page(pr, LAND_SIZE, ent['rot'])), fill=False)
         p.apply_redactions(images=0, graphics=1, text=0)
         ims.append(np.asarray(src.render(trim_clip(*CENTER), PPP * SS, doc=d, rot=ent['rot'], alpha=True)))
-    st = np.stack(ims)  # (7, H, W, 4)
-    # 画素ごとの最頻値: 地・宝石は 7 枚で同じ値、図は枚ごとに違う値。図が重なる画素でも、7 枚のうち同じ値が最も多いものを選ぶ
-    packed = (st[..., 0].astype(np.uint32) << 24) | (st[..., 1].astype(np.uint32) << 16) | (st[..., 2].astype(np.uint32) << 8) | st[..., 3]
-    counts = np.stack([(packed == packed[i]).sum(0) for i in range(len(ims))])  # (7, H, W)
-    best = counts.argmax(0)
-    mode = np.take_along_axis(st, best[None, ..., None], axis=0)[0]
-    med = np.median(st, axis=0).astype('uint8')
-    # 同じ値が 2 枚以上無い画素（全部違う）は中央値
-    mode = np.where((counts.max(0) >= 2)[..., None], mode, med).astype('uint8')
+    mode = _mode_of(ims)
+    # 得点の側の枠・得点表（7 枚で共通）を消す（015 §4.2）。枠は黒い小さな図形の集まりで、矩形に完全に覆われたものを redaction で消せる
+    ims2 = []
+    for key, ent in sorted(table['objective'].items()):
+        src = Source(os.path.join(data, 'illustrator', ent['ai']))
+        d = redacted_doc(src, [e['score']], LAND_SIZE, ent['rot'], drop_enclosed=True, graphics=1)
+        ims2.append(np.asarray(src.render(trim_clip(*CENTER), PPP * SS, doc=d, rot=ent['rot'], alpha=True)))
+    mode = _frame_free(mode, ims2, e['score'], LAND_SIZE, e['gemKeep'])
     Image.fromarray(mode, 'RGBA').save(path)
     return path
 

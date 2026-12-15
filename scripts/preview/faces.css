@@ -1,3 +1,25 @@
+/*
+ * BGA は `fonts/` の書体を自動で読み込む（file 名の - を空白にした名前が font-family、-bold は font-weight: bold。公式 game-fonts）。
+ * ローカルのプレビューにはその仕組みが無いので、同じ対応を @font-face で再現する（ゲームの CSS には書かない。仕様書 015 §5.2）。
+ */
+@font-face {
+  font-family: "eb garamond";
+  font-weight: 400;
+  src: url("/src/fonts/eb-garamond.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "eb garamond";
+  font-weight: 700;
+  src: url("/src/fonts/eb-garamond-bold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "eb garamond heavy";
+  font-weight: 400;
+  src: url("/src/fonts/eb-garamond-heavy.woff2") format("woff2");
+}
+
 /* 全カードの式の一覧のプレビュー（014 §9）。開発用。BGA へは同期しない */
 html, body {
   background: #f4f1ea !important;

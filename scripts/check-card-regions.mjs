@@ -1,7 +1,7 @@
 // card-regions.js の検査（仕様書 012 §13.4）。data/ なしで動く（lint に含む）。
 // (1) コミット済みの card-regions.js が、定数（layout.json・measured.json）からの再計算と一致する
 // (2) 全キーに領域があり、値が 0〜100 の範囲に収まる
-// (3) 名前・効果文・想起効果の領域が重ならない、領域がカードの中に収まる
+// (3) 名前・効果文・想起効果の領域が重ならない、領域がカードの中に収まる（数字の箱 energyNum・scoreNum と、結晶・塊の本体の中心 iconCenters も）
 // (4) 原稿との対応表（card-sources.json）がそろっている（重複・不足なし）
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -27,7 +27,7 @@ const overlap = (a, b) => a.x < b.x + b.w - EPS && b.x < a.x + a.w - EPS && a.y 
 const NO_OVERLAP = [
   ['name', 'text'], ['name', 'recall'], ['text', 'recall'],
   ['name', 'actions'], ['actions', 'bonus'],
-  ['text', 'figure'], ['condition', 'conditionFigure'], ['x', 'xFigure'], ['conditionTitle', 'condition'], ['scoreTitle', 'x'],
+  ['text', 'figure'], ['condition', 'conditionFigure'], ['x', 'thresholds'], ['thresholds', 'crystals'], ['x', 'crystals'], ['conditionTitle', 'condition'], ['scoreTitle', 'x'],
   ['energy', 'score'],
   ['title', 'costTitle'], ['title', 'bonusTitle'], ['costTitle', 'costBody'], ['bonusTitle', 'bonusBody'], ['costBody', 'bonusBody'],
   ['costBody', 'bonusTitle'], ['costTitle', 'bonusBody'], ['costTitle', 'bonusTitle'],
@@ -62,6 +62,16 @@ export function validateRegions(data) {
     }
   }
   for (const key of Object.keys(data.cards)) if (!keys.includes(key)) errors.push(`余分なキー: ${key}`);
+  // 結晶・塊の本体の中心（015 §3）: 箱の中（0.25〜0.75）にある
+  for (const name of ['score', 'energy']) {
+    const c = data.iconCenters?.[name];
+    if (!Array.isArray(c) || c.length !== 2 || !c.every((v) => Number.isFinite(v) && v > 0.25 && v < 0.75)) errors.push(`iconCenters.${name} が不正: ${JSON.stringify(c)}`);
+  }
+  // 部屋の想い出カードの置き場（015 §1）: 幅 0.6〜0.8、左右対称（中央が 0.5 ± 0.01）、下端は床の上半分（W に対して 0.2〜0.36）
+  const slot = data.floorSlot;
+  if (!slot || !(slot.width > 0.6 && slot.width < 0.8) || Math.abs(slot.left + slot.width / 2 - 0.5) > 0.01 || !(slot.bottom > 0.2 && slot.bottom < 0.36)) {
+    errors.push(`floorSlot が不正: ${JSON.stringify(slot)}`);
+  }
   return errors;
 }
 

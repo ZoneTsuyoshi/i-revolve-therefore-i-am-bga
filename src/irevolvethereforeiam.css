@@ -40,7 +40,9 @@
     --ir-cp: 119px;
     --ir-wh: 128px;
     --ir-pm: 548px;
-    --ir-room-card-w: 71px;
+    --ir-room-card-w: 122px;
+    --ir-room-card-vis: 92px;
+    --ir-room-card-left: 24px;
 
     /* 高さはスプライトのセルの縦横比から求める: 想い出 280:390、横長 400:287 */
     --ir-h: calc(var(--ir-w) * 390 / 280);
@@ -51,7 +53,7 @@
     --ir-cph: calc(var(--ir-cp) * 287 / 400);
     --ir-hh: calc(var(--ir-wh) * 390 / 280);
     --ir-room-floor-h: calc(var(--ir-room-w) * 287 / 400);
-    --ir-room-card-h: calc(var(--ir-room-card-w) * 390 / 280);
+    --ir-room-card-h: calc(var(--ir-room-card-w) * 1006 / 722);
     --ir-room-h: calc(var(--ir-room-w) * 287 / 400 + var(--ir-room-w) * 0.22);
 
     /*
@@ -262,7 +264,9 @@ body::before {
 }
 
 /*
- * 部屋: 床カードが下端、裏向きの想い出カードが上端の水平中央（009 §3.1）。
+ * 部屋: 床カードが下端、裏向きの想い出カードは実物どおりの大きさで、床の面に印刷された扉の台座に幅と下端を合わせて置く（009 §3.1、015 §1）。
+ * カードの箱は見える部分（部屋の上端から台座の下端まで）の高さで、上を切る（上端は透明から不透明へぼかす）。
+ * 位置・大きさの変数（--ir-room-card-w・-vis・-left）は JS（ui/Layout.js）が layout-math.js の ROOM_SLOT から px で入れる。
  * 重ねる配置（abs）は、Stock の要素ではなく、その外の箱（-box）に持たせる。
  * bga-cards の CSS が Stock の要素の position を上書きしても（実機で起きた）、箱の位置は変わらない。
  * Stock の要素（.ir-room-floor・.ir-slot-room-card）は箱の中で通常の流れに置く。
@@ -284,12 +288,19 @@ body::before {
 .ir-room-card-box {
     position: absolute;
     top: 0;
-    left: 50%;
+    left: var(--ir-room-card-left);
     z-index: 1;
     width: var(--ir-room-card-w);
-    height: var(--ir-room-card-h);
-    transform: translateX(-50%);
+    height: var(--ir-room-card-vis);
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, transparent 0, #000 18%);
 }
+
+/* 表向き（想起中。キーが M…）は名前が箱の上端のすぐ下に来るので、ぼかさない（読めるようにする） */
+.ir-room-card-box:has([data-ir-key^="M"]) {
+    mask-image: none;
+}
+
 
 /* 枠は outline（寸法を食わない。カードの面が箱にぴったり重なる） */
 .ir-room-floor,
@@ -305,6 +316,10 @@ body::before {
 }
 
 .ir-slot-room-card {
+    /* カード全体（高さ 約 1 W）を箱の下端に合わせる。上は箱が切る（015 §1）。bga-cards が position を上書きしても動くよう !important */
+    position: absolute !important;
+    bottom: 0 !important;
+    left: 0 !important;
     width: var(--ir-room-card-w);
     height: var(--ir-room-card-h);
 }
@@ -1168,7 +1183,7 @@ body::before {
 /*
  * 部屋の裏向きカードの錠前のアイコン（011 §7.2 (a)。013 §3.3 で全配置に常時表示）。印刷の錠前は扉の幅の 17.7%（W = 160 で 11.8px）で「アイコンは見かけ 18px 以上」を満たせないので、
  * 印刷の錠前（カードの縦 58〜70%・レベル 2 は 2 つで 58〜84%）をちょうど覆う位置に、高さ 19px（切り詰めたスプライトの絵は枠の 96%。見かけ 18px 以上）のアイコンを重ねる。表向き（想起中）は空。
- * レベル 1 は印刷の中心（縦 64%）、レベル 2 は 2 つを縦に並べて下端を揃える（扉の下端から 6%。扉が低い narrow でもはみ出さない）。
+ * レベル 1 は印刷の中心（カードの上から 64%）、レベル 2 は 2 つを縦に並べて下端を揃える（カードの下端から 6%）。カードは箱の下端に合わせて置く（015 §1）ので、位置はカードの高さ `--ir-room-card-h` から求める。
  */
 .ir-room-lock {
     position: absolute;
@@ -1179,13 +1194,14 @@ body::before {
     flex-direction: column;
     align-items: center;
     pointer-events: none;
-    top: 64%;
-    transform: translateY(-50%);
+
+    /* 印刷の錠前の中心は、カードの上から 64%（= 下から 36%）。カードの下端は箱の下端と同じ */
+    bottom: calc(var(--ir-room-card-h) * 0.36);
+    transform: translateY(50%);
 }
 
 .ir-room-lock[data-count="2"] {
-    top: auto;
-    bottom: 6%;
+    bottom: calc(var(--ir-room-card-h) * 0.06);
     transform: none;
 }
 
@@ -1640,7 +1656,10 @@ body::before {
     container: ir-face / inline-size;
     pointer-events: none;
     user-select: none;
-    font-family: Arial, Helvetica, sans-serif;
+
+    /* EB Garamond（src/fonts/。BGA が fonts/ を自動で読み込む）。日本語は字が無いので明朝系に落とす（015 §5）。式の数字 .ir-fx-t は下で別にゴシック */
+    font-family: "eb garamond", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    font-variant-numeric: lining-nums;
     line-height: 1;
 }
 
@@ -1685,12 +1704,10 @@ body::before {
 }
 
 .ir-fl-score {
-    padding-top: 1.5cqw;
     text-shadow: 0 0 0.05em #fff, 0 0 0.05em #fff, 0 0 0.05em #fff;
 }
 
 .ir-fl-level {
-    font-family: Georgia, "Times New Roman", serif;
     font-weight: 900;
     color: #6f6a62;
 }
@@ -1706,10 +1723,11 @@ body::before {
 
 /* 床 */
 .ir-fl-room {
-    font-family: Georgia, "Times New Roman", serif;
-    font-weight: 900;
-    color: #666;
-    letter-spacing: 0.02em;
+    /* 太さ 800 を焼き込んだ書体（eb-garamond-heavy.woff2）。地の札は付けず、床の面の上に金茶色で置く（015 §5.1） */
+    font-family: "eb garamond heavy", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    font-weight: 400;
+    color: #8a6a1c;
+    letter-spacing: 0.06em;
 }
 
 .ir-fl-room-2 {
@@ -1805,7 +1823,6 @@ body::before {
 
 /* 目標の見出し（CONDITION・SCORE。字は面に焼かず重ねる。原稿は黒地に淡い黄、淡い黄の地に黒の太い書体） */
 .ir-fl-ohead {
-    font-family: Georgia, "Times New Roman", serif;
     font-weight: 900;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -1817,6 +1834,57 @@ body::before {
 
 .ir-fl-ohead-score {
     color: #141010;
+}
+
+/*
+ * 目標の得点表（015 §4）。しきい値の行は 12px 以上、結晶は見かけの高さ 18px 以上（縮んだら文字を優先）。
+ * 列の幅は文字の幅で決まる（auto）。結晶の数字は、アイコンの本体の重心（JS が left・top を %で入れる）に置く。
+ */
+.ir-fl-score-table {
+    display: grid;
+    justify-content: space-between;
+    place-items: center;
+}
+
+.ir-fl-th {
+    font-size: max(12px, 7cqw);
+    font-weight: 900;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    color: #141010;
+}
+
+.ir-fl-crystal {
+    position: relative;
+    display: inline-flex;
+    font-size: 13cqw;
+}
+
+/* 列の区切り（印刷の表の縦の線）。しきい値の行と結晶の行の両方の、2 列目から */
+.ir-fl-sep {
+    align-self: stretch;
+    border-left: max(1px, 0.5cqw) solid #141010;
+    padding-inline: 0.25cqw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ir-fl-crystal-n {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: max(12px, 0.5em);
+    font-weight: 900;
+    line-height: 1;
+    color: #141010;
+    text-shadow: 0 0 0.05em #fff, 0 0 0.05em #fff, 0 0 0.05em #fff;
+}
+
+.ir-fl-trule {
+    position: absolute;
+    right: 0;
+    left: 0;
+    border-top: max(1px, 0.5cqw) solid #141010;
 }
 
 /* 精神 */

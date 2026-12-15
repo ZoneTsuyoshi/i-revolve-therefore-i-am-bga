@@ -69,13 +69,58 @@ export async function checkAssets({ imgDir = path.join(ROOT, 'src/img') } = {}) 
   return { errors, warnings, total, count: files.length };
 }
 
+// 書体（015 §5）: src/fonts/ は woff2 とライセンスの .txt だけ。ファイル名は小文字英数字と - のみ（BGA の命名。空白・特殊文字なし）、
+// ライセンス（OFL.txt など .txt）が必須、総量の上限あり。woff2 の先頭 4 バイトは 'wOF2'。
+export const FONT_LIMITS = { maxFileBytes: 200_000, maxTotalBytes: 600_000 };
+
+export async function checkFonts({ fontDir = path.join(ROOT, 'src/fonts') } = {}) {
+  const errors = [];
+  let entries;
+  try {
+    entries = await readdir(fontDir, { withFileTypes: true });
+  } catch (e) {
+    if (e.code === 'ENOENT') return { errors, count: 0, total: 0 };
+    throw e;
+  }
+  let total = 0;
+  let count = 0;
+  let license = false;
+  for (const e of entries) {
+    if (e.isDirectory()) {
+      errors.push(`src/fonts/ にサブディレクトリは置けません: ${e.name}`);
+      continue;
+    }
+    const f = e.name;
+    if (f.endsWith('.txt')) {
+      license = true;
+      continue;
+    }
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*\.woff2$/.test(f)) {
+      errors.push(`書体のファイル名が規則違反（小文字英数字と - のみ、拡張子は woff2。ライセンスは .txt）: ${f}`);
+      continue;
+    }
+    count += 1;
+    const full = path.join(fontDir, f);
+    const size = (await stat(full)).size;
+    total += size;
+    if (size > FONT_LIMITS.maxFileBytes) errors.push(`${f} が ${size} バイト（上限 ${FONT_LIMITS.maxFileBytes}。英字だけに切り出す）`);
+    const head = (await readFile(full)).subarray(0, 4).toString('latin1');
+    if (head !== 'wOF2') errors.push(`${f} が woff2 ではありません`);
+  }
+  if (count > 0 && !license) errors.push('src/fonts/ にライセンスの .txt（OFL.txt など）がありません');
+  if (total > FONT_LIMITS.maxTotalBytes) errors.push(`書体の総量 ${total} バイト（上限 ${FONT_LIMITS.maxTotalBytes}）`);
+  return { errors, count, total };
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { errors, warnings, total, count } = await checkAssets();
+  const fonts = await checkFonts();
+  errors.push(...fonts.errors);
   for (const w of warnings) console.log(`::warning title=src/img::${w}`);
   if (errors.length) {
     for (const e of errors) console.error(`::error title=src/img::${e}`);
     console.error(`check-assets: ${errors.length} 件の問題があります。`);
     process.exit(1);
   }
-  console.log(`check-assets: OK（画像 ${count} 件、総量 ${total} バイト）`);
+  console.log(`check-assets: OK（画像 ${count} 件、総量 ${total} バイト。書体 ${fonts.count} 件、${fonts.total} バイト）`);
 }

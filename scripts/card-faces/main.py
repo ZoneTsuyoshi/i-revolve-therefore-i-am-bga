@@ -99,7 +99,7 @@ def generate(a, only, keys):
             resid.setdefault(kind, []).append((r, key, color))
             print(f'  {key} {sec:.1f}s 色の残差 {r}')
             if kind == 'memory':
-                measured[key] = {k: v for k, v in info.items() if k in ('effect', 'level', 'keys', 'hole', 'blob', 'crystal')}
+                measured[key] = {k: v for k, v in info.items() if k in ('effect', 'level', 'keys', 'hole', 'blob', 'crystal', 'blobC', 'crystalC')}
     print('色の合わせの残差（平均絶対。/256。合格は 3 以下。仕様書 012 §3.5）:')
     for kind, lst in resid.items():
         vals = [r for r, _, _ in lst if r is not None]
@@ -164,6 +164,16 @@ def main():
         if problems:
             sys.exit(1)
         icons.icon_sheet(os.path.join(a.out, 'icons'), os.path.join(a.out, 'sheet-icons.png'))
+        # 結晶・塊のアイコンの本体の中心（仕様書 015 §3）。measured.json の _icons に書く
+        import bodies
+        mp = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'measured.json')
+        meas = json.load(open(mp, encoding='utf-8'))
+        meas['_icons'] = bodies.icon_centers(os.path.join(a.out, 'icons'))
+        # 床の面の想い出カードの置き場（扉の台座。015 §1.2）。12 枚から測る
+        meas['_slot'] = bodies.measure_slot(a.out)
+        with open(mp, 'w', encoding='utf-8') as f:
+            json.dump(meas, f, ensure_ascii=False, indent=1, sort_keys=True)
+            f.write('\n')
     if not only or 'sheet' in only or a.sheet:
         import sheets
         mem = [f'M{n:03d}' for n in range(1, 100)]

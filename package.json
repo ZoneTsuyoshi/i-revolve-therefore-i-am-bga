@@ -34,7 +34,8 @@
     "preview:fixtures": "sh scripts/preview/dump-fixtures.sh",
     "build:card-faces": "node scripts/build-card-faces.mjs",
     "build:card-regions": "node scripts/build-card-regions.mjs",
-    "check:card-regions": "node scripts/check-card-regions.mjs"
+    "check:card-regions": "node scripts/check-card-regions.mjs",
+    "build:fonts": "sh scripts/fonts/build.sh"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

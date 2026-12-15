@@ -46,6 +46,8 @@ bga-cards の既定の選択の見た目（オレンジの破線、持ち上げ�
 - 想い出・床・自我・目標・精神のカードの画像は**文字なし**（原稿から日本語だけを消したもの。`npm run build:card-faces`。生成は手元だけ）。名前・数字・アイコンの式は、`paintCardFace`（唯一の入口）が重ねる層 `.ir-face-layer` が出す。**画像に文字を焼かない。** 裏向きのカードと表以外のキーには層を作らない。キーが変わったら必ず作り直し、古い層を残さない（bga-cards は要素を使い回す）。
 - 層の位置は `cards/card-regions.js`（`npm run build:card-regions` が `scripts/card-faces/data/` から生成するコミット物）の %。大きさは `cqw`（カードの幅に比例）。`pointer-events: none`。
 - **効果は文でなくアイコンの式**（014）。式は `ui/effect-formulas.js` に書き、部品は `ui/effect-icons.js`。式は幅に合わせて `fitFormula` が収める。名前は 1 行（`fitText` が文字の幅を測って縮める）。全文は `texts.js` の `_()` で、ツールチップに出す。
+- 面の英語の書体は **EB Garamond**（OFL。`src/fonts/` の woff2 を BGA が自動で読み込む。外部から読まない。生成は `npm run build:fonts`）。効果の式の数字 `.ir-fx-t` だけゴシック。日本語は明朝系に落とす（書体は同梱しない）。名前の幅は書体の読み込み後に測り（`loadFaceFonts`）、終わったら層を 1 回作り直す。プレビューには BGA の自動読み込みをまねた `@font-face` が `scripts/preview/*.css` にある（ゲームの CSS には書かない）。仕様書 015 §5。
+- 数字を結晶・塊に重ねるときは、箱の中心でなく**本体の重心**に置く（`measured.json` の `crystalC`・`blobC`・`_icons`。015 §3）。部屋の想い出カードは床の面の台座に実物の大きさで合わせる（`floorSlot`。015 §1）。
 - 画面に出るカードの英語名は、想い出カード 99 枚とも 1 行（014 §7）。新しい名前は `texts.js` と PHP の素材に同じ文字列で足す（client と server で一致させる）。
 - キャプション（カードの下の英語名）はプレイヤー設定 `Card captions`（`gamepreferences.jsonc` の 100）。既定は Off。On のとき 2 行まで折り返す。
 

@@ -2,6 +2,7 @@
  * レイアウトの計算（仕様書 009 §2.4）。DOM に触れない純粋関数。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
+import { CARD_REGIONS } from '../cards/card-regions.js';
 
 /** medium の下限（px） */
 export const MEDIUM_MIN = 600;
@@ -39,10 +40,19 @@ export const SPIRIT_W_MAX = 190;
 export const XL_LARGE_FROM = 2000;
 /** 環と山札の行の高さ Hb(W) = 4.586 W + 4g の係数（013 §3.3。扉の張り出しを 0.3 W → 0.22 W にしたぶん、旧 4.906 から縮んだ） */
 export const RING_H_RATIO = 4.586;
-/** 部屋の裏向き想い出カード（扉）の幅 / W（013 §3.3。扉が床カードの下半分を覆わない大きさ。紙は 0.71） */
-export const ROOM_CARD_RATIO = 0.415;
+/**
+ * 部屋の想い出カードの置き場（床の面に印刷された扉の台座。床の幅 W に対する比。仕様書 015 §1）。
+ * 12 枚の床の面から測った値で、`cards/card-regions.js`（生成物）の `floorSlot`。`left`・`width` は台座の左端と幅、`bottom` は床の上端から台座の下端まで。
+ */
+export const ROOM_SLOT = CARD_REGIONS.floorSlot;
+/** 部屋の裏向き想い出カードの幅 / W。実物どおりの大きさ（床と同じ大きさのカードを、台座の幅に合わせて置く。015 §1.2） */
+export const ROOM_CARD_RATIO = ROOM_SLOT.width;
+/** 想い出カード 1 枚の高さ / 幅（面の画像 722×1006） */
+export const ROOM_CARD_ASPECT = 1006 / 722;
 /** 扉が部屋の上へはみ出す量 / W（013 §3.3。旧 0.3）。CSS の `--ir-room-h` と一致させる */
 export const ROOM_OVERHANG = 0.22;
+/** 部屋の想い出カードの見える部分の高さ / W（はみ出し + 床の上端から台座の下端まで。カードはこの高さの箱の下端に合わせ、上を切る。015 §1.3） */
+export const ROOM_CARD_VISIBLE = ROOM_OVERHANG + ROOM_SLOT.bottom;
 /** 縦スクロールバーの出入りで配置が行き来しないための余裕（px。010 §3.3） */
 export const HYSTERESIS = 24;
 
@@ -150,7 +160,9 @@ export function layoutOf(rootW, _viewHeight = Infinity) {
  * @property {number} otherLandW 他プレイヤーの自我・獲得した目標の幅 cp
  * @property {number} handCardW 手札のカード幅 wh
  * @property {number} mineW 自分の領域の幅（xl は P_x、wide は min(Wc, 1240)、それ以外は Wc）
- * @property {number} roomCardW 部屋の裏向き想い出カードの幅（扉。0.415 W）
+ * @property {number} roomCardW 部屋の裏向き想い出カードの幅（実物どおり。ROOM_CARD_RATIO × W）
+ * @property {number} roomCardVis 部屋の想い出カードの箱の高さ（見える部分。ROOM_CARD_VISIBLE × W）
+ * @property {number} roomCardLeft 箱の左端（部屋の左から。ROOM_SLOT.left × W）
  */
 
 /**
@@ -206,6 +218,8 @@ export function computeSizes(rootWidth, viewHeight = Infinity, forceLayout) {
   return {
     layout, rootW, viewHeight: hv, gap, roomW, cardW, playerCardW, landW, spiritW, myLandW, otherLandW, handCardW, mineW,
     roomCardW: Math.round(roomW * ROOM_CARD_RATIO * 10) / 10,
+    roomCardVis: Math.round(roomW * ROOM_CARD_VISIBLE * 10) / 10,
+    roomCardLeft: Math.round(roomW * ROOM_SLOT.left * 10) / 10,
   };
 }
 

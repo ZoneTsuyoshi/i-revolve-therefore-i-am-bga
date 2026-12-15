@@ -1,7 +1,7 @@
 // U-2: レイアウトの計算・スプライトの背景指定・プレイヤーの並び（生成物 sprites.js には依存しない）。実行: npm run test:js
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AREA_CHROME, computeSizes, layoutOf, resolveSizes, RING_CELLS, RING_H_RATIO, ROOM_CARD_RATIO, ROOM_OVERHANG, ROOM_W_MIN_BY_HEIGHT, XL_PLAYER_COL } from '../../src/modules/js/ui/layout-math.js';
+import { AREA_CHROME, computeSizes, layoutOf, resolveSizes, RING_CELLS, RING_H_RATIO, ROOM_CARD_ASPECT, ROOM_CARD_RATIO, ROOM_CARD_VISIBLE, ROOM_OVERHANG, ROOM_SLOT, ROOM_W_MIN_BY_HEIGHT, XL_PLAYER_COL } from '../../src/modules/js/ui/layout-math.js';
 import { gridCellStyle, isPortraitKey, rectStyle } from '../../src/modules/js/cards/sprite-css.js';
 import { orderPlayers } from '../../src/modules/js/board/player-order.js';
 
@@ -19,7 +19,7 @@ test('layoutOf: wide の下限（Wc ≥ 1016。W ≥ 160）・xl の下限（Wc 
   assert.equal(layoutOf(1563, 1200), 'wide');
 });
 
-test('computeSizes: 高さを渡さないときは高さで抑えない（扉の幅は 0.415 W）', () => {
+test('computeSizes: 高さを渡さないときは高さで抑えない（想い出カードの幅は実物どおり 0.716 W）', () => {
   const at = (/** @type {number} */ w) => computeSizes(w);
   assert.deepEqual(pick(at(1100)), { layout: 'wide', roomW: 181, cardW: 108, landW: 160, playerCardW: 108 });
   assert.deepEqual(pick(at(1400)), { layout: 'wide', roomW: 213, cardW: 127, landW: 160, playerCardW: 127 });
@@ -27,7 +27,7 @@ test('computeSizes: 高さを渡さないときは高さで抑えない（扉の
   assert.deepEqual(pick(at(600)), { layout: 'medium', roomW: 144, cardW: 86, landW: 150, playerCardW: 104 });
   assert.deepEqual(pick(at(360)), { layout: 'narrow', roomW: 85, cardW: 85, landW: 160, playerCardW: 85 });
   assert.equal(at(390).roomW, 93);
-  assert.equal(at(1100).roomCardW, 75.1);
+  assert.equal(at(1100).roomCardW, 129.6);
 });
 
 test('computeSizes: V-2 の代表的な画面（Wc、Hv）。配置・W・手札 wh・精神 cs・目標 c・自分の自我 cm・他の cp・自分の領域の幅', () => {
@@ -38,22 +38,22 @@ test('computeSizes: V-2 の代表的な画面（Wc、Hv）。配置・W・手札
   };
   // 1920 × 1080（1630、810）: W は高さ（169）と幅（(1630 − 556 − 40 − 328) / 4 = 176）の小さい方。手札 176 の 3 列
   assert.deepEqual(row(1630, 810), ['xl', 169, 176, 144, 160, 176, 160, 556]);
-  assert.equal(at(1630, 810).roomCardW, 70.1);
+  assert.equal(at(1630, 810).roomCardW, 121.0);
   assert.equal(at(1630, 810).playerCardW, 128);
   // 2560 × 1440（2270、1170）: W は上限 213。大きい xl は c = 176
   assert.deepEqual(row(2270, 1170), ['xl', 213, 176, 158, 176, 176, 176, 556]);
   // 1440 × 900（1180、700）・1366 × 768（1080、520）: wide。高さで W = 160 に下限止め。手札は最大 190 の 5 列。自分の領域は min(Wc, 1240)
   assert.deepEqual(row(1180, 700), ['wide', 160, 190, 144, 160, 190, 145, 1180]);
   assert.deepEqual(row(1080, 520), ['wide', 160, 190, 144, 160, 190, 145, 1080]);
-  assert.equal(at(1080, 520).roomCardW, 66.4);
+  assert.equal(at(1080, 520).roomCardW, 114.6);
   // 1024 × 768（1010、520）・768 × 1024（768、700）: medium。手札は最大 176 の 4 列。精神・目標は c = cs = 150
   assert.deepEqual(row(1010, 520), ['medium', 160, 176, 150, 150, 176, 145, 1010]);
   assert.deepEqual(row(768, 700), ['medium', 160, 176, 150, 150, 176, 145, 768]);
   // 390 × 844（Wc = 374）・360 × 780（Wc = 344）: narrow は高さで抑えない。手札は 3 列（116・106）、精神トラックは幅いっぱい（2 cs ≤ Wc）、目標は 2 列
   assert.deepEqual(row(374, 844), ['narrow', 89, 116, 187, 160, 116, 116, 374]);
-  assert.equal(at(374, 844).roomCardW, 36.9);
+  assert.equal(at(374, 844).roomCardW, 63.7);
   assert.deepEqual(row(344, 780), ['narrow', 81, 106, 172, 160, 106, 106, 344]);
-  assert.equal(at(344, 780).roomCardW, 33.6);
+  assert.equal(at(344, 780).roomCardW, 58.0);
   assert.deepEqual(row(390, 844), ['narrow', 93, 122, 190, 160, 122, 122, 390]);
   assert.deepEqual(row(390, 300), ['narrow', 93, 122, 190, 160, 122, 122, 390]);
 });
@@ -73,17 +73,24 @@ test('computeSizes: 手札・目標が収まる（手札の列数 × wh + 隙間
   }
 });
 
-test('部屋の寸法: 扉が床カードの下半分（上端から 50% より下）を覆わず、1920×1080 の環が見える高さに収まる（013 §3.3）', () => {
+test('部屋の寸法: 想い出カードは実物の大きさで床の台座に合わせ、見える部分は床の下半分を覆わず、1920×1080 の環が見える高さに収まる（013 §3.3・015 §1）', () => {
   assert.equal(ROOM_W_MIN_BY_HEIGHT, 160);
   assert.equal(RING_H_RATIO, 4.586);
-  // 部屋の高さ = 床 0.7175 W + 張り出し o。扉の高さ = 扉の幅 × 390 / 280。重なり = 扉の高さ − o が、床の高さの 50% 以下
+  // 実物: 想い出カードは床と同じ大きさ（722×1006 と 1007×723 の長辺・短辺）。台座の幅は印刷から測った値（0.716 W）で、ほぼ実物のカード幅 722/1007
+  assert.ok(Math.abs(ROOM_CARD_RATIO - 722 / 1007) < 0.005, `ROOM_CARD_RATIO = ${ROOM_CARD_RATIO}`);
+  assert.equal(ROOM_CARD_RATIO, ROOM_SLOT.width);
+  // 台座は左右対称（中央）。見える高さ = はみ出し + 台座の下端
+  assert.ok(Math.abs(ROOM_SLOT.left + ROOM_SLOT.width / 2 - 0.5) < 0.005);
+  assert.equal(ROOM_CARD_VISIBLE, ROOM_OVERHANG + ROOM_SLOT.bottom);
+  // カードの高さ（幅 × 1006 / 722）は見える高さより高い（上を切る）。見える部分が床に重なる量 = 台座の下端が、床の高さ（0.7175 W）の 50% 以下
   for (const w of [160, 168, 213, 89, 81]) {
-    const doorH = w * ROOM_CARD_RATIO * (390 / 280);
-    const overlap = doorH - w * ROOM_OVERHANG;
-    assert.ok(overlap <= 0.5 * w * (287 / 400) + 0.01, `W = ${w}: 重なり ${overlap.toFixed(1)}`);
+    assert.ok(w * ROOM_CARD_RATIO * ROOM_CARD_ASPECT > w * ROOM_CARD_VISIBLE);
+    assert.ok(w * ROOM_SLOT.bottom <= 0.5 * w * (287 / 400) + 0.01, `W = ${w}`);
   }
   const s = computeSizes(1630, 810);
   assert.ok(RING_H_RATIO * s.roomW + 4 * s.gap <= 810);
+  assert.equal(s.roomCardVis, Math.round(s.roomW * ROOM_CARD_VISIBLE * 10) / 10);
+  assert.equal(s.roomCardLeft, Math.round(s.roomW * ROOM_SLOT.left * 10) / 10);
 });
 
 test('部屋の高さの係数は CSS（--ir-room-h）と layout-math.js で一致する', async () => {

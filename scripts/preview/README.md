@@ -26,6 +26,10 @@ npm run preview:fixtures # 固定データを本物のサーバーのコード�
 - 配置の検証: 撮影のたびに、配置（`data-layout`）、環の下端と見える高さ（`xl` / `wide` で `W` が下限 160 より大きいとき、環が収まるか）、盤面の左右の余白 8px、画面の外へはみ出す要素を数えて出力する（警告のみ。010 §11.1）。
 - 操作の記録: `performAction` は `console.log` され、`window.__irActions` に積まれる。
 
+## 書体（仕様書 015 §5）
+
+カードの面の英語は EB Garamond（`src/fonts/`）。BGA は `fonts` ディレクトリの書体を自動で読み込むが、ローカルのプレビューにはその仕組みが無いので、`preview.css`・`faces.css` の先頭に同じ対応の `@font-face` を置いてある（ゲームの CSS には書かない）。`serve.mjs` は woff2 を配信する。名前の測りは書体の読み込みを待つ（`faceFontsLoaded()`）。
+
 ## 効果の式の一覧（`faces.html`。仕様書 014）
 
 カードの面ができるまでの、全カードの効果の式の一覧。`npm run preview` で起動して `/scripts/preview/faces.html` を開く（引数: `w`・`lw`・`fw` = 想い出・横長・床の幅 px、`only` = icons / mem / land / floor、`from`・`count` = 想い出カードの範囲）。想い出カードは幅 99・128・176 px の紙の面の大きさ（想起効果の欄はベージュ）、横長カードは 118・160 px の欄の大きさ、床は 150・89 px で並べ、はみ出し・アイコンの高さ・数字の大きさ・名前の 1 行の収まりを測って警告を出す。

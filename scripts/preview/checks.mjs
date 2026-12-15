@@ -14,7 +14,7 @@
  * - 12: `.ir-pp-item` の中で、アイコンと値の矩形が交わらない（013 §3.1）
  * - 13: 部屋の扉（裏向きの想い出カード）が床カードの下半分（上端から 50% より下）を覆わない（013 §3.3）
  * （検査 9 は `runBlockedClickCheck`。検査 7 は `locateTipTarget` / `measureTip`）
- * - 14: 表のカード（`[data-ir-key]` が `M001`・`F01`・`R1A`・`I01`・`E01`・`O001`・`Erev`）に面の層（`.ir-face-layer`。`data-ir-layer-key` がキーと同じ）が 1 つあり、裏向き（`Rev1B`・`Frev1`・不明）のカードには層も `data-ir-layer-key` も無い（012 §10.2）
+ * - 14: （名前が 1 行に収まることも見る。015 §5.4）表のカード（`[data-ir-key]` が `M001`・`F01`・`R1A`・`I01`・`E01`・`O001`・`Erev`）に面の層（`.ir-face-layer`。`data-ir-layer-key` がキーと同じ）が 1 つあり、裏向き（`Rev1B`・`Frev1`・不明）のカードには層も `data-ir-layer-key` も無い（012 §10.2）
  * @returns {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[], 14: string[] }}
  */
 export function runChecks() {
@@ -189,6 +189,12 @@ export function runChecks() {
     if (FRONT.test(key)) {
       if (layers.length !== 1 || layers[0].getAttribute('data-ir-layer-key') !== key) {
         out[14].push(`${label(e)} ${key}: 層が ${layers.length} 個（${layers.map((l) => l.getAttribute('data-ir-layer-key')).join(',')}）`);
+      }
+      // 名前は 1 行に収まる（015 §5.4。書体の読み込み後に測り直した結果。2 行に落ちたものは dataset.irFit = '2'）
+      for (const n of e.querySelectorAll('.ir-fl-name, .ir-fl-room, .ir-fl-ego-name')) {
+        if (/** @type {HTMLElement} */ (n).dataset.irFit === '2') {
+          out[14].push(`${label(e)} ${key}: 名前が 2 行（${n.textContent}）`);
+        }
       }
     } else if (layers.length > 0 || e.querySelector('[data-ir-layer-key]') !== null || /** @type {HTMLElement} */ (e).dataset.irLayerKey !== undefined) {
       out[14].push(`${label(e)} ${key}: 裏向きなのに層がある`);
