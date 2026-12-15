@@ -317,9 +317,9 @@ function memoryLayer(layer, key, card, imgUrl) {
   }
   // 数字（エネルギー・スコア）、レベル、No.
   if (def !== undefined) {
-    // 数字の箱は、結晶・塊の本体の重心が中心（015 §3。箱の中心ではない）
-    textBox(layer, 'ir-fl-num ir-fl-energy', r.energyNum, String(def.energy ?? ''), 0.15);
-    textBox(layer, 'ir-fl-num ir-fl-score', r.scoreNum, String(def.score ?? ''), 0.15);
+    // 数字の箱は、結晶・塊の本体の重心が中心（015 §3。箱の中心ではない）。EB Garamond の数字は Arial より約 1 割小さいので 0.15 → 0.165 W
+    textBox(layer, 'ir-fl-num ir-fl-energy', r.energyNum, String(def.energy ?? ''), 0.165);
+    textBox(layer, 'ir-fl-num ir-fl-score', r.scoreNum, String(def.score ?? ''), 0.165);
   }
   textBox(layer, `ir-fl-level ir-fl-level-${card.level}`, r.level, card.level === 2 ? 'II' : 'I', 0.11);
   textBox(layer, 'ir-fl-no', r.no, `No.${Number(key.slice(1))}`, 0.062);
