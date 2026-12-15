@@ -1640,7 +1640,10 @@ body::before {
     container: ir-face / inline-size;
     pointer-events: none;
     user-select: none;
-    font-family: Arial, Helvetica, sans-serif;
+
+    /* EB Garamond（src/fonts/。BGA が fonts/ を自動で読み込む）。日本語は字が無いので明朝系に落とす（015 §5）。式の数字 .ir-fx-t は下で別にゴシック */
+    font-family: "eb garamond", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    font-variant-numeric: lining-nums;
     line-height: 1;
 }
 
@@ -1689,7 +1692,6 @@ body::before {
 }
 
 .ir-fl-level {
-    font-family: Georgia, "Times New Roman", serif;
     font-weight: 900;
     color: #6f6a62;
 }
@@ -1705,10 +1707,11 @@ body::before {
 
 /* 床 */
 .ir-fl-room {
-    font-family: Georgia, "Times New Roman", serif;
-    font-weight: 900;
-    color: #666;
-    letter-spacing: 0.02em;
+    /* 太さ 800 を焼き込んだ書体（eb-garamond-heavy.woff2）。地の札は付けず、床の面の上に金茶色で置く（015 §5.1） */
+    font-family: "eb garamond heavy", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    font-weight: 400;
+    color: #8a6a1c;
+    letter-spacing: 0.06em;
 }
 
 .ir-fl-room-2 {
@@ -1804,7 +1807,6 @@ body::before {
 
 /* 目標の見出し（CONDITION・SCORE。字は面に焼かず重ねる。原稿は黒地に淡い黄、淡い黄の地に黒の太い書体） */
 .ir-fl-ohead {
-    font-family: Georgia, "Times New Roman", serif;
     font-weight: 900;
     letter-spacing: 0.04em;
     text-transform: uppercase;

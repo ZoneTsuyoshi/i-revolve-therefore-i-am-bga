@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import sharp from 'sharp';
-import { checkAssets } from './check-assets.mjs';
+import { checkAssets, checkFonts } from './check-assets.mjs';
 
 async function withDir(setup, fn) {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'ir-assets-'));
@@ -58,5 +58,33 @@ test('ファイル数 10 以上は警告のみ', async () => {
     const r = await checkAssets({ imgDir: d });
     assert.deepEqual(r.errors, []);
     assert.equal(r.warnings.length, 1);
+  });
+});
+
+const woff2 = Buffer.concat([Buffer.from('wOF2'), Buffer.alloc(100)]);
+
+test('書体: woff2 とライセンスがあれば成功、無ければ失敗', async () => {
+  await withDir(async (d) => {
+    await writeFile(path.join(d, 'eb-garamond-bold.woff2'), woff2);
+    await writeFile(path.join(d, 'OFL.txt'), 'x');
+  }, async (d) => {
+    assert.deepEqual((await checkFonts({ fontDir: d })).errors, []);
+  });
+  await withDir(async (d) => writeFile(path.join(d, 'eb-garamond.woff2'), woff2), async (d) => {
+    assert.match((await checkFonts({ fontDir: d })).errors.join('\n'), /ライセンス/);
+  });
+});
+
+test('書体: 空白・大文字のファイル名、woff2 でない中身、woff2 以外の拡張子は失敗', async () => {
+  await withDir(async (d) => {
+    await writeFile(path.join(d, 'Eb Garamond.woff2'), woff2);
+    await writeFile(path.join(d, 'fake.woff2'), 'not a font');
+    await writeFile(path.join(d, 'a.ttf'), woff2);
+    await writeFile(path.join(d, 'OFL.txt'), 'x');
+  }, async (d) => {
+    const e = (await checkFonts({ fontDir: d })).errors.join('\n');
+    assert.match(e, /Eb Garamond/);
+    assert.match(e, /fake\.woff2 が woff2 ではありません/);
+    assert.match(e, /a\.ttf/);
   });
 });

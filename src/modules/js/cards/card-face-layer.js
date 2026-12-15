@@ -79,12 +79,75 @@ const emCache = new Map();
 let measureContext = null;
 
 /**
+ * 面の書体（015 §5）。BGA は `fonts/` の `eb-garamond.woff2`・`eb-garamond-bold.woff2`・`eb-garamond-heavy.woff2` を自動で読み込み、
+ * font-family は拡張子を除いて - を空白にした名前（`eb garamond`・`eb garamond heavy`）で使える。日本語は EB Garamond に字が無いので明朝系に落とす（同梱しない）。
+ */
+const JA_SERIF = '"Hiragino Mincho ProN", "Yu Mincho", serif';
+export const FACE_FONT = `"eb garamond", ${JA_SERIF}`;
+export const FACE_FONT_HEAVY = `"eb garamond heavy", ${JA_SERIF}`;
+
+/** 書体の読み込みの状態。idle = まだ、loading = 待っている、ready = 済み（失敗でも済み。代わりの書体で測る） */
+let fontsState = 'idle';
+/** @type {Set<() => void>} */
+const fontListeners = new Set();
+
+/**
+ * 書体の読み込みが終わったとき（1 回）に呼ぶ関数を登録する。測りは読み込み前の代わりの書体の値なので、終わったら測り直す（015 §5.4）。
+ * @param {() => void} listener
+ */
+export function onFaceFontsReady(listener) {
+  fontListeners.add(listener);
+}
+
+/**
+ * 面の書体の読み込みが終わる（失敗でも終わり）まで待つ Promise。プレビュー・検査が、測り直しのあとを撮るために使う。
+ * @returns {Promise<void>}
+ */
+export function faceFontsLoaded() {
+  return new Promise((resolve) => {
+    if (loadFaceFonts()) {
+      resolve();
+    } else {
+      onFaceFontsReady(resolve);
+    }
+  });
+}
+
+/**
+ * 面の書体の読み込みを始める（何度呼んでもよい）。`document.fonts` が無い（テスト）ときはすぐ済みにする。終わったら測りの記憶を捨て、登録された関数を呼ぶ。
+ * @returns {boolean} 済みか
+ */
+export function loadFaceFonts() {
+  if (fontsState === 'ready') {
+    return true;
+  }
+  if (fontsState === 'idle') {
+    fontsState = 'loading';
+    const fonts = typeof document === 'undefined' ? undefined : document.fonts;
+    const done = () => {
+      fontsState = 'ready';
+      emCache.clear();
+      for (const listener of fontListeners) {
+        listener();
+      }
+    };
+    if (fonts === undefined || typeof fonts.load !== 'function') {
+      done();
+      return true;
+    }
+    Promise.all([fonts.load('700 1em "eb garamond"'), fonts.load('400 1em "eb garamond heavy"')]).catch(() => undefined).then(done);
+  }
+  return false;
+}
+
+/**
  * 文字列の幅（1 em あたり）。キャンバスで測る。測れない（Node・テスト）ときは undefined。
  * @param {string} text
- * @param {string} font `700 100px Arial, Helvetica, sans-serif` の形
+ * @param {string} font `700 100px "eb garamond", serif` の形
  * @returns {number | undefined}
  */
 function measureEm(text, font) {
+  loadFaceFonts();
   const cacheKey = `${font}|${text}`;
   const cached = emCache.get(cacheKey);
   if (cached !== undefined) {
@@ -102,20 +165,25 @@ function measureEm(text, font) {
   return em;
 }
 
-const SANS = '700 100px Arial, Helvetica, sans-serif';
-const SERIF = '700 100px Georgia, "Times New Roman", serif';
+/** 名前の書体（測る文字列用。CSS の `.ir-face-layer` と同じ） */
+const SANS = `700 100px ${FACE_FONT}`;
+/** 床の名前（太さ 800 を焼き込んだ書体。文字間 0.06em を足して測る） */
+const SERIF = `400 100px ${FACE_FONT_HEAVY}`;
+/** 床の名前の文字間（em。CSS の `.ir-fl-room` の letter-spacing と同じ） */
+const ROOM_SPACING = 0.06;
 
 /**
  * 1 行に収まる文字の大きさ（W に対する比）。下限に届かなければ 2 行にして `lines: 2`。
  * @param {string} text
- * @param {{ avail: number, max: number, min: number, font: string, boxH?: number }} p `avail` は使える幅（W 比）、`boxH` は箱の高さ（W 比。2 行のときの大きさを決める）
+ * @param {{ avail: number, max: number, min: number, font: string, boxH?: number, spacing?: number }} p `avail` は使える幅（W 比）、`boxH` は箱の高さ（W 比。2 行のときの大きさを決める）、`spacing` は文字間（em）
  * @returns {{ size: number, lines: 1 | 2 }}
  */
-export function fitText(text, { avail, max, min, font, boxH }) {
-  const em = measureEm(text, font);
-  if (em === undefined) {
+export function fitText(text, { avail, max, min, font, boxH, spacing = 0 }) {
+  const measured = measureEm(text, font);
+  if (measured === undefined) {
     return { size: max, lines: 1 };
   }
+  const em = measured + spacing * [...text].length;
   const one = avail / em;
   if (one >= min) {
     return { size: Math.min(max, one), lines: 1 };
@@ -369,7 +437,7 @@ function floorLayer(layer, key, card, imgUrl) {
   const lv2 = card.level === 2;
   const name = texts?.cards[key]?.name;
   if (name !== undefined) {
-    const fit = fitText(name, { avail: (r.name.w / 100) * 0.94, max: 0.085, min: 0.06, font: SERIF });
+    const fit = fitText(name, { avail: (r.name.w / 100) * 0.94, max: 0.085, min: 0.06, font: SERIF, spacing: ROOM_SPACING });
     const node = textBox(layer, `ir-fl-room ir-fl-room-${card.level}`, r.name, name, fit.size);
     node.dataset.irFit = String(fit.lines);
   }

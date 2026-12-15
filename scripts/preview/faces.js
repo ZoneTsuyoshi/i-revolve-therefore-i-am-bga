@@ -3,6 +3,7 @@
 // `fw`（床の幅。既定 166,160,89,81）、`zoom`（1 でツールチップの拡大の大きさも並べる。既定 1）、`only`（mem / ego / enhanced / goal / spirit / floor / zoom）、
 // `from`・`count`（想い出カードの範囲）、`pseudo=1`（名前を約 40% 長くする疑似翻訳）。警告は `window.__facesReport` と画面の上に出す。
 import { paintCardFace } from '/src/modules/js/cards/card-face.js';
+import { faceFontsLoaded } from '/src/modules/js/cards/card-face-layer.js';
 import { setFaceContext } from '/src/modules/js/cards/face-context.js';
 import { buildCardTexts } from '/src/modules/js/ui/texts.js';
 
@@ -133,7 +134,7 @@ function audit() {
       }
     }
     // 名前（1 行に収めた幅 W に対する比）
-    for (const n of layer.querySelectorAll('.ir-fl-name')) {
+    for (const n of layer.querySelectorAll('.ir-fl-name, .ir-fl-room, .ir-fl-ego-name')) {
       const name = /** @type {HTMLElement} */ (n);
       if (name.dataset.irFit === '2') {
         problems.push(`名前が 2 行（${name.textContent}）`);
@@ -200,6 +201,7 @@ if (show('zoom') && params.get('zoom') !== '0') {
   section('ツールチップの拡大（横長）', ['F01', 'F07', 'F12', 'I03', 'E02', 'O003', 'R2', 'R3A', 'R5'], [360], LAND_RATIO, 'zoom');
 }
 
+await faceFontsLoaded();
 await document.fonts.ready;
 await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 audit();
