@@ -139,7 +139,8 @@ export function objectiveRegions(L) {
     conditionFigure: fromBox(size, R.conditionFigure),
     scoreTitle: fromBox(size, R.scoreTitle),
     x: fromBox(size, R.x),
-    xFigure: fromBox(size, R.xFigure),
+    thresholds: fromBox(size, R.thresholds),
+    crystals: fromBox(size, R.crystals),
   };
 }
 
@@ -191,7 +192,7 @@ export function renderModule(data) {
 // memory: frame 額 / art 絵の窓 / paper 紙の面（無地）/ name 名前 / text 効果文（効果のあるカードだけ）/ recall 想起効果の列 /
 //   energy・score 塊・結晶 / energyNum・scoreNum その本体の重心を中心にした数字の箱（015 §3）/ keys 鍵の置き場（鍵の本数だけ）/ level（I・II）/ no（No.N）。
 // floor: panel 下のパネル / name 部屋名 / actions アイコンと数字の列 / bonus 周遊ボーナスの欄（レベル 2 のみ）。
-// ego・enhanced: name / text / figure。objective: conditionTitle・scoreTitle（見出し CONDITION・SCORE の位置。字は面に焼かず画面で重ねる）/ condition / conditionFigure / x / xFigure。
+// ego・enhanced: name / text / figure。objective: conditionTitle・scoreTitle（見出し CONDITION・SCORE の位置。字は面に焼かず画面で重ねる）/ condition / conditionFigure / x（X の式）/ thresholds（しきい値の行）/ crystals（結晶の行）。
 // spirit: title（Tier N）/ costTitle・costBody / bonusTitle・bonusBody（欄の見出しの行と中身の行。第三の強化自我の札は icons の tile_enhanced_ego）。erev: name。
 export const CARD_REGIONS = ${body};
 `;

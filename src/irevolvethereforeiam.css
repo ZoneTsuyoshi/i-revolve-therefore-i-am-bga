@@ -1818,6 +1818,49 @@ body::before {
     color: #141010;
 }
 
+/*
+ * 目標の得点表（015 §4）。しきい値の行は 12px 以上、結晶は見かけの高さ 18px 以上（縮んだら文字を優先）。
+ * 列の幅は文字の幅で決まる（auto）。結晶の数字は、アイコンの本体の重心（JS が left・top を %で入れる）に置く。
+ */
+.ir-fl-score-table {
+    display: grid;
+    justify-content: space-between;
+    align-items: center;
+    justify-items: center;
+    column-gap: 1.2cqw;
+}
+
+.ir-fl-th {
+    font-size: max(12px, 7cqw);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    color: #141010;
+}
+
+.ir-fl-crystal {
+    position: relative;
+    display: inline-flex;
+    font-size: 13.5cqw;
+}
+
+.ir-fl-crystal-n {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: max(12px, 0.5em);
+    font-weight: 900;
+    line-height: 1;
+    color: #141010;
+    text-shadow: 0 0 0.05em #fff, 0 0 0.05em #fff, 0 0 0.05em #fff;
+}
+
+.ir-fl-trule {
+    position: absolute;
+    right: 0;
+    left: 0;
+    border-top: max(1px, 0.5cqw) solid #141010;
+}
+
 /* 精神 */
 .ir-fl-tier {
     font-weight: 900;

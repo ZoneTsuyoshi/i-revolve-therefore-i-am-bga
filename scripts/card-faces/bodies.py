@@ -14,6 +14,7 @@ ALPHA_SOLID = 200
 ALPHA_HALF = 128
 TRIM_ALPHA = 16  # sprite-layout.mjs の TRIM_ALPHA と同じ
 TRIM_MARGIN = 1  # 同 TRIM_MARGIN
+TRIM_ART_H = 96  # 同 TRIM_ART_H（絵の高さを縮める先。余白の原寸の px = ceil(TRIM_MARGIN / 縮小率)）
 
 
 def body_mask(im, kind):
@@ -37,12 +38,17 @@ def body_center(im, kind):
 
 
 def trimmed(im):
-    """スプライトと同じ切り詰め（アルファ TRIM_ALPHA 超の外接 + 余白 TRIM_MARGIN px）。"""
+    """スプライトと同じ切り詰め（scripts/lib/sprite-layout.mjs の trimPlan。アルファ TRIM_ALPHA 超の外接 + 縮小後 TRIM_MARGIN px 分の余白）。"""
+    import math
     al = np.asarray(im.convert('RGBA'))[..., 3]
     ys, xs = np.nonzero(al > TRIM_ALPHA)
-    x0, x1 = max(0, xs.min() - TRIM_MARGIN), min(im.width, xs.max() + 1 + TRIM_MARGIN)
-    y0, y1 = max(0, ys.min() - TRIM_MARGIN), min(im.height, ys.max() + 1 + TRIM_MARGIN)
-    return im.crop((x0, y0, x1, y1))
+    scale = TRIM_ART_H / (ys.max() - ys.min() + 1)
+    m = math.ceil(TRIM_MARGIN / scale)
+    # 余白は画像の外へ出てもよい（スプライトは透明で埋める）。箱の座標系をそろえるため、はみ出した分は透明の画素として数える
+    box = (int(xs.min()) - m, int(ys.min()) - m, int(xs.max()) + 1 + m, int(ys.max()) + 1 + m)
+    out = Image.new('RGBA', (box[2] - box[0], box[3] - box[1]), (0, 0, 0, 0))
+    out.paste(im.convert('RGBA'), (-box[0], -box[1]))
+    return out
 
 
 def icon_centers(icons_dir):

@@ -6,7 +6,7 @@ import { FakeBgaAnimations, FakeBgaCards, FakeElement, installFakeDom } from './
 
 installFakeDom();
 const { buildCardTexts } = await import('../../src/modules/js/ui/texts.js');
-const { captionOf, describeCard, describeLock, formatScoreTable, roomLockIcons, fmt, indexCatalog, isLandscapeKey, keyKind } = await import('../../src/modules/js/ui/card-info-model.js');
+const { captionOf, describeCard, describeLock, formatScoreTable, scoreRangeLabel, scoreTableRows, roomLockIcons, fmt, indexCatalog, isLandscapeKey, keyKind } = await import('../../src/modules/js/ui/card-info-model.js');
 const { Tips, SELECTABLE_SELECTOR } = await import('../../src/modules/js/ui/Tips.js');
 const { recallFromGamedatas } = await import('../../src/modules/js/board/view-model.js');
 const { createCardManagers } = await import('../../src/modules/js/cards/managers.js');
@@ -133,6 +133,23 @@ test('formatScoreTable: 範囲の書き方', () => {
   assert.equal(formatScoreTable([[1, 1], [2, 2], [4, 3], [6, 4]]), '1 → 1, 2–3 → 2, 4–5 → 3, 6+ → 4');
   assert.equal(formatScoreTable([[1, 1], [2, 2], [3, 3], [4, 4]]), '1 → 1, 2 → 2, 3 → 3, 4+ → 4');
   assert.equal(formatScoreTable(undefined), '');
+});
+
+test('面の得点表: 印刷のカード O1〜O7 の X の範囲と一致する（015 §4.3）', () => {
+  // 印刷（data/cards/objective/O1〜O7）の表の X の行。得点は 1〜4 の 4 列
+  const printed = {
+    O001: ['1', '2-3', '4-5', '6+'], O002: ['1', '2', '3', '4+'], O003: ['1', '2-3', '4-5', '6+'], O004: ['1-2', '3-4', '5-6', '7+'],
+    O005: ['1', '2-3', '4-5', '6+'], O006: ['1', '2', '3', '4+'], O007: ['1', '2', '3', '4+'],
+  };
+  const tables = {
+    O001: [[1, 1], [2, 2], [4, 3], [6, 4]], O002: [[1, 1], [2, 2], [3, 3], [4, 4]], O003: [[1, 1], [2, 2], [4, 3], [6, 4]], O004: [[1, 1], [3, 2], [5, 3], [7, 4]],
+    O005: [[1, 1], [2, 2], [4, 3], [6, 4]], O006: [[1, 1], [2, 2], [3, 3], [4, 4]], O007: [[1, 1], [2, 2], [3, 3], [4, 4]],
+  };
+  for (const [key, labels] of Object.entries(printed)) {
+    const rows = scoreTableRows(tables[key]);
+    assert.deepEqual(rows.map((r) => scoreRangeLabel(r, '-')), labels, key);
+    assert.deepEqual(rows.map((r) => r.points), [1, 2, 3, 4], key);
+  }
 });
 
 test('fmt: ${name} の置き換え。足りない値はそのまま', () => {

@@ -4,7 +4,7 @@
 // memory: frame 額 / art 絵の窓 / paper 紙の面（無地）/ name 名前 / text 効果文（効果のあるカードだけ）/ recall 想起効果の列 /
 //   energy・score 塊・結晶 / energyNum・scoreNum その本体の重心を中心にした数字の箱（015 §3）/ keys 鍵の置き場（鍵の本数だけ）/ level（I・II）/ no（No.N）。
 // floor: panel 下のパネル / name 部屋名 / actions アイコンと数字の列 / bonus 周遊ボーナスの欄（レベル 2 のみ）。
-// ego・enhanced: name / text / figure。objective: conditionTitle・scoreTitle（見出し CONDITION・SCORE の位置。字は面に焼かず画面で重ねる）/ condition / conditionFigure / x / xFigure。
+// ego・enhanced: name / text / figure。objective: conditionTitle・scoreTitle（見出し CONDITION・SCORE の位置。字は面に焼かず画面で重ねる）/ condition / conditionFigure / x（X の式）/ thresholds（しきい値の行）/ crystals（結晶の行）。
 // spirit: title（Tier N）/ costTitle・costBody / bonusTitle・bonusBody（欄の見出しの行と中身の行。第三の強化自我の札は icons の tile_enhanced_ego）。erev: name。
 export const CARD_REGIONS = {
  version: 1,
@@ -12,11 +12,11 @@ export const CARD_REGIONS = {
  iconCenters: {
   energy: [
    0.488,
-   0.507
+   0.506
   ],
   score: [
-   0.436,
-   0.39
+   0.438,
+   0.393
   ]
  },
  cards: {
@@ -2382,8 +2382,9 @@ export const CARD_REGIONS = {
     condition: { x: 9.14, y: 33.89, w: 30.78, h: 26.97 },
     conditionFigure: { x: 9.14, y: 60.86, w: 30.78, h: 27.11 },
     scoreTitle: { x: 68.02, y: 12.17, w: 17.38, h: 7.19 },
-    x: { x: 60.77, y: 33.89, w: 32.77, h: 14.11 },
-    xFigure: { x: 60.77, y: 49.1, w: 32.77, h: 14.8 }
+    x: { x: 51.04, y: 25.17, w: 48.06, h: 21.16 },
+    thresholds: { x: 51.04, y: 47.72, w: 48.06, h: 13.14 },
+    crystals: { x: 51.04, y: 60.86, w: 48.06, h: 28.77 }
    }
   },
   O002: {
@@ -2393,8 +2394,9 @@ export const CARD_REGIONS = {
     condition: { x: 9.14, y: 33.89, w: 30.78, h: 26.97 },
     conditionFigure: { x: 9.14, y: 60.86, w: 30.78, h: 27.11 },
     scoreTitle: { x: 68.02, y: 12.17, w: 17.38, h: 7.19 },
-    x: { x: 60.77, y: 33.89, w: 32.77, h: 14.11 },
-    xFigure: { x: 60.77, y: 49.1, w: 32.77, h: 14.8 }
+    x: { x: 51.04, y: 25.17, w: 48.06, h: 21.16 },
+    thresholds: { x: 51.04, y: 47.72, w: 48.06, h: 13.14 },
+    crystals: { x: 51.04, y: 60.86, w: 48.06, h: 28.77 }
    }
   },
   O003: {
@@ -2404,8 +2406,9 @@ export const CARD_REGIONS = {
     condition: { x: 9.14, y: 33.89, w: 30.78, h: 26.97 },
     conditionFigure: { x: 9.14, y: 60.86, w: 30.78, h: 27.11 },
     scoreTitle: { x: 68.02, y: 12.17, w: 17.38, h: 7.19 },
-    x: { x: 60.77, y: 33.89, w: 32.77, h: 14.11 },
-    xFigure: { x: 60.77, y: 49.1, w: 32.77, h: 14.8 }
+    x: { x: 51.04, y: 25.17, w: 48.06, h: 21.16 },
+    thresholds: { x: 51.04, y: 47.72, w: 48.06, h: 13.14 },
+    crystals: { x: 51.04, y: 60.86, w: 48.06, h: 28.77 }
    }
   },
   O004: {
@@ -2415,8 +2418,9 @@ export const CARD_REGIONS = {
     condition: { x: 9.14, y: 33.89, w: 30.78, h: 26.97 },
     conditionFigure: { x: 9.14, y: 60.86, w: 30.78, h: 27.11 },
     scoreTitle: { x: 68.02, y: 12.17, w: 17.38, h: 7.19 },
-    x: { x: 60.77, y: 33.89, w: 32.77, h: 14.11 },
-    xFigure: { x: 60.77, y: 49.1, w: 32.77, h: 14.8 }
+    x: { x: 51.04, y: 25.17, w: 48.06, h: 21.16 },
+    thresholds: { x: 51.04, y: 47.72, w: 48.06, h: 13.14 },
+    crystals: { x: 51.04, y: 60.86, w: 48.06, h: 28.77 }
    }
   },
   O005: {
@@ -2426,8 +2430,9 @@ export const CARD_REGIONS = {
     condition: { x: 9.14, y: 33.89, w: 30.78, h: 26.97 },
     conditionFigure: { x: 9.14, y: 60.86, w: 30.78, h: 27.11 },
     scoreTitle: { x: 68.02, y: 12.17, w: 17.38, h: 7.19 },
-    x: { x: 60.77, y: 33.89, w: 32.77, h: 14.11 },
-    xFigure: { x: 60.77, y: 49.1, w: 32.77, h: 14.8 }
+    x: { x: 51.04, y: 25.17, w: 48.06, h: 21.16 },
+    thresholds: { x: 51.04, y: 47.72, w: 48.06, h: 13.14 },
+    crystals: { x: 51.04, y: 60.86, w: 48.06, h: 28.77 }
    }
   },
   O006: {
@@ -2437,8 +2442,9 @@ export const CARD_REGIONS = {
     condition: { x: 9.14, y: 33.89, w: 30.78, h: 26.97 },
     conditionFigure: { x: 9.14, y: 60.86, w: 30.78, h: 27.11 },
     scoreTitle: { x: 68.02, y: 12.17, w: 17.38, h: 7.19 },
-    x: { x: 60.77, y: 33.89, w: 32.77, h: 14.11 },
-    xFigure: { x: 60.77, y: 49.1, w: 32.77, h: 14.8 }
+    x: { x: 51.04, y: 25.17, w: 48.06, h: 21.16 },
+    thresholds: { x: 51.04, y: 47.72, w: 48.06, h: 13.14 },
+    crystals: { x: 51.04, y: 60.86, w: 48.06, h: 28.77 }
    }
   },
   O007: {
@@ -2448,8 +2454,9 @@ export const CARD_REGIONS = {
     condition: { x: 9.14, y: 33.89, w: 30.78, h: 26.97 },
     conditionFigure: { x: 9.14, y: 60.86, w: 30.78, h: 27.11 },
     scoreTitle: { x: 68.02, y: 12.17, w: 17.38, h: 7.19 },
-    x: { x: 60.77, y: 33.89, w: 32.77, h: 14.11 },
-    xFigure: { x: 60.77, y: 49.1, w: 32.77, h: 14.8 }
+    x: { x: 51.04, y: 25.17, w: 48.06, h: 21.16 },
+    thresholds: { x: 51.04, y: 47.72, w: 48.06, h: 13.14 },
+    crystals: { x: 51.04, y: 60.86, w: 48.06, h: 28.77 }
    }
   },
   R1A: {

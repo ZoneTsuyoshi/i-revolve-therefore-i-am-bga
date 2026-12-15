@@ -27,7 +27,7 @@ const overlap = (a, b) => a.x < b.x + b.w - EPS && b.x < a.x + a.w - EPS && a.y 
 const NO_OVERLAP = [
   ['name', 'text'], ['name', 'recall'], ['text', 'recall'],
   ['name', 'actions'], ['actions', 'bonus'],
-  ['text', 'figure'], ['condition', 'conditionFigure'], ['x', 'xFigure'], ['conditionTitle', 'condition'], ['scoreTitle', 'x'],
+  ['text', 'figure'], ['condition', 'conditionFigure'], ['x', 'thresholds'], ['thresholds', 'crystals'], ['x', 'crystals'], ['conditionTitle', 'condition'], ['scoreTitle', 'x'],
   ['energy', 'score'],
   ['title', 'costTitle'], ['title', 'bonusTitle'], ['costTitle', 'costBody'], ['bonusTitle', 'bonusBody'], ['costBody', 'bonusBody'],
   ['costBody', 'bonusTitle'], ['costTitle', 'bonusBody'], ['costTitle', 'bonusTitle'],

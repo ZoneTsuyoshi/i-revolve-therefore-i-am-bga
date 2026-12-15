@@ -10,6 +10,7 @@
 import { createFormula, createFormulaIcon } from '../ui/effect-formula-dom.js';
 import { FACE_REGIONS, fitFormula, iconBox, parseFormula, textWidth, TEXT_SIZE } from '../ui/effect-formula.js';
 import { EGO_FORMULAS, FLOOR_FORMULAS, MEMORY_EFFECT_FORMULAS, OBJECTIVE_FORMULAS, SPIRIT_FORMULAS, recallFormula } from '../ui/effect-formulas.js';
+import { scoreRangeLabel, scoreTableRows } from '../ui/card-info-model.js';
 import { CARD_REGIONS } from './card-regions.js';
 import { getFaceContext } from './face-context.js';
 
@@ -473,6 +474,7 @@ function egoLayer(layer, key, card, imgUrl) {
  * @param {import('./ui-sprite.js').ImgUrl} imgUrl
  */
 function objectiveLayer(layer, key, card, imgUrl) {
+  const { catalog } = getFaceContext();
   const r = card.regions;
   const def = /** @type {Record<string, { condition: string, x: string }>} */ (OBJECTIVE_FORMULAS)[key];
   if (def === undefined) {
@@ -488,9 +490,51 @@ function objectiveLayer(layer, key, card, imgUrl) {
   const fx = createFormula(def.condition, { imgUrl });
   fx.style.fontSize = cqw(condFit.u);
   plate.append(fx);
-  // X の定義（SCORE 側。淡い黄の地の上）
-  const x = { x: r.x.x, y: r.x.y, w: r.x.w, h: r.xFigure.y + r.xFigure.h - r.x.y };
-  formulaBox(layer, 'ir-fl-x', x, def.x, regionOf(x, LAND_RATIO, { u0: 0.3, padX: 0.96, padY: 0.9 }), imgUrl);
+  // X の定義（SCORE 側。淡い黄の地の上）。印刷の表と枠は面から消してある（015 §4）ので、幅いっぱいに重ねる
+  formulaBox(layer, 'ir-fl-x', r.x, def.x, regionOf(r.x, LAND_RATIO, { u0: 0.3, padX: 0.96, padY: 0.9 }), imgUrl);
+  scoreTable(layer, r, catalog?.objective.get(key)?.scoreTable, imgUrl);
+}
+
+/**
+ * 得点表（015 §4）。1 行目は X のしきい値（`X`・`1`・`2-3`・`4-5`・`6+`）、2 行目は結晶（先頭は印のない結晶、あとは得点の数字入り）。
+ * 範囲の書き方は `scoreRangeLabel`（ツールチップと共通）。列の数は得点表の行数 + 1 で、幅は文字の大きさで決まる（等分しない）。
+ * 結晶の数字は、アイコンの本体の重心（`iconCenters.score`）に置く（015 §3）。
+ * @param {HTMLElement} layer
+ * @param {any} r 領域
+ * @param {unknown} table 得点表 `[[下限, 得点], ...]`
+ * @param {import('./ui-sprite.js').ImgUrl} imgUrl
+ */
+function scoreTable(layer, r, table, imgUrl) {
+  const rows = scoreTableRows(table);
+  if (rows.length === 0) {
+    return;
+  }
+  const area = { x: r.thresholds.x, y: r.thresholds.y, w: r.thresholds.w, h: r.crystals.y + r.crystals.h - r.thresholds.y };
+  const grid = box(layer, 'ir-fl-score-table', area);
+  grid.style.gridTemplateColumns = `repeat(${rows.length + 1}, auto)`;
+  grid.style.gridTemplateRows = `${round((r.thresholds.h / area.h) * 100)}% 1fr`;
+  const [cx, cy] = CARD_REGIONS.iconCenters.score;
+  const cells = [{ label: 'X', points: null }, ...rows.map((row) => ({ label: scoreRangeLabel(row, '-'), points: row.points }))];
+  for (const cell of cells) {
+    grid.append(el('b', 'ir-fl-th', cell.label));
+  }
+  for (const cell of cells) {
+    const holder = el('span', 'ir-fl-crystal');
+    const icon = createFormulaIcon('score', { imgUrl });
+    if (icon !== undefined) {
+      holder.append(icon);
+    }
+    if (cell.points !== null) {
+      const digit = el('b', 'ir-fl-crystal-n', String(cell.points));
+      digit.style.left = `${round(cx * 100)}%`;
+      digit.style.top = `${round(cy * 100)}%`;
+      holder.append(digit);
+    }
+    grid.append(holder);
+  }
+  const rule = el('span', 'ir-fl-trule');
+  rule.style.top = `${round((r.thresholds.h / area.h) * 100)}%`;
+  grid.append(rule);
 }
 
 // ---- 精神 ----
