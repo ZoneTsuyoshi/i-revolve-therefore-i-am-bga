@@ -583,11 +583,13 @@ function scoreTable(layer, r, table, imgUrl) {
   grid.style.gridTemplateRows = `${round((r.thresholds.h / area.h) * 100)}% 1fr`;
   const [cx, cy] = CARD_REGIONS.iconCenters.score;
   const cells = [{ label: 'X', points: null }, ...rows.map((row) => ({ label: scoreRangeLabel(row, '-'), points: row.points }))];
-  for (const cell of cells) {
-    grid.append(el('b', 'ir-fl-th', cell.label));
-  }
-  for (const cell of cells) {
+  cells.forEach((cell, i) => {
+    grid.append(el('b', `ir-fl-th${i > 0 ? ' ir-fl-sep' : ''}`, cell.label));
+  });
+  cells.forEach((cell, i) => {
+    const cellEl = el('span', `ir-fl-cell${i > 0 ? ' ir-fl-sep' : ''}`);
     const holder = el('span', 'ir-fl-crystal');
+    cellEl.append(holder);
     const icon = createFormulaIcon('score', { imgUrl });
     if (icon !== undefined) {
       holder.append(icon);
@@ -598,8 +600,8 @@ function scoreTable(layer, r, table, imgUrl) {
       digit.style.top = `${round(cy * 100)}%`;
       holder.append(digit);
     }
-    grid.append(holder);
-  }
+    grid.append(cellEl);
+  });
   const rule = el('span', 'ir-fl-trule');
   rule.style.top = `${round((r.thresholds.h / area.h) * 100)}%`;
   grid.append(rule);

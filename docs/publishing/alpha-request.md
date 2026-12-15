@@ -90,7 +90,7 @@ Danjiri Concerto (designer and publisher)
 | 5 | 使っていない画像を `img/` から消す | 済（`src/img/` は 8 ファイルのスプライトだけ。`npm run lint:assets`） |
 | 6 | 小さい画像をスプライトにまとめる | 済（カード・UI を 8 枚のスプライトに） |
 | 7〜8 | 画像 1 枚 4MB 未満、総量 15MB 未満 | 済（総量約 4.3MB。`npm run lint:assets` で上限を検査） |
-| 9〜10 | フリーのフォント・音 | 該当なし（独自のフォント・音ファイルは無い。数字・名前は標準の書体） |
+| 9〜10 | フリーのフォント・音 | フォントは **EB Garamond**（SIL Open Font License 1.1。Google Fonts の `EBGaramond[wght].ttf` から、英字だけ・太さ 400/700/800 の woff2 を `scripts/fonts` で生成して `src/fonts/` に同梱。ライセンスは `src/fonts/OFL.txt`）。BGA の `fonts` ディレクトリの規則（woff2・空白のないファイル名・ライセンスの .txt）に沿う（仕様書 [015](../specs/015-card-face-finish.md) §5）。日本語は書体を同梱せず、明朝系の端末の書体に落とす。音ファイルは無い。効果の式の数字は標準のゴシック |
 | 11 | `giveExtraTime()` | 済（`States/NextTurn.php`）。動作は Studio で未確認 |
 | 12 | `getGameProgression()` | 済（`Game.php`）。値の妥当性は Studio で未確認 |
 | 13 | zombie の処理 | 済（`States/` の各状態に `zombie()`）。Studio で未確認 |

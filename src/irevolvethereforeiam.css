@@ -296,6 +296,11 @@ body::before {
     mask-image: linear-gradient(to bottom, transparent 0, #000 18%);
 }
 
+/* 表向き（想起中。キーが M…）は名前が箱の上端のすぐ下に来るので、ぼかさない（読めるようにする） */
+.ir-room-card-box:has([data-ir-key^="M"]) {
+    mask-image: none;
+}
+
 
 /* 枠は outline（寸法を食わない。カードの面が箱にぴったり重なる） */
 .ir-room-floor,
@@ -1839,13 +1844,12 @@ body::before {
     display: grid;
     justify-content: space-between;
     place-items: center;
-    column-gap: 1.2cqw;
 }
 
 .ir-fl-th {
     font-size: max(12px, 7cqw);
     font-weight: 900;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.045em;
     white-space: nowrap;
     color: #141010;
 }
@@ -1853,7 +1857,17 @@ body::before {
 .ir-fl-crystal {
     position: relative;
     display: inline-flex;
-    font-size: 13.5cqw;
+    font-size: 12cqw;
+}
+
+/* 列の区切り（印刷の表の縦の線）。しきい値の行と結晶の行の両方の、2 列目から */
+.ir-fl-sep {
+    align-self: stretch;
+    border-left: max(1px, 0.5cqw) solid #141010;
+    padding-inline: 0.25cqw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .ir-fl-crystal-n {
