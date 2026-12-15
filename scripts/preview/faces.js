@@ -140,6 +140,18 @@ function audit() {
         problems.push(`名前が 2 行（${name.textContent}）`);
       }
     }
+    // 目標の得点表は、カードの縁・黄色の地の左端から 0.04 W 以上内側（角の丸み・枠に掛からない。015 §4）
+    for (const t of layer.querySelectorAll('.ir-fl-score-table')) {
+      const lr = layer.getBoundingClientRect();
+      const m = 0.04 * lr.width;
+      for (const c of t.querySelectorAll('.ir-fl-th, .ir-fl-cell')) {
+        const cr = c.getBoundingClientRect();
+        if (cr.right > lr.right - m + 0.5 || cr.left < lr.left + lr.width * 0.5 + m - 0.5) {
+          problems.push(`得点表が縁の余白に掛かる（${c.textContent}: 右 ${(lr.right - cr.right).toFixed(1)}px・左 ${(cr.left - lr.left - lr.width / 2).toFixed(1)}px。必要 ${m.toFixed(1)}px）`);
+          break;
+        }
+      }
+    }
     if (floor) {
       const num = layer.querySelector('.ir-fl-n');
       if (num !== null && parseFloat(getComputedStyle(num).fontSize) < MIN.textPx - 0.05) {

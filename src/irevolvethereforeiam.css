@@ -1857,7 +1857,7 @@ body::before {
 .ir-fl-crystal {
     position: relative;
     display: inline-flex;
-    font-size: 12cqw;
+    font-size: 13cqw;
 }
 
 /* 列の区切り（印刷の表の縦の線）。しきい値の行と結晶の行の両方の、2 列目から */

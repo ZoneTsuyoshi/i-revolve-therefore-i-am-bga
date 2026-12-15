@@ -564,8 +564,8 @@ function objectiveLayer(layer, key, card, imgUrl) {
 }
 
 /**
- * 得点表（015 §4）。1 行目は X のしきい値（`X`・`1`・`2-3`・`4-5`・`6+`）、2 行目は結晶（先頭は印のない結晶、あとは得点の数字入り）。
- * 範囲の書き方は `scoreRangeLabel`（ツールチップと共通）。列の数は得点表の行数 + 1 で、幅は文字の大きさで決まる（等分しない）。
+ * 得点表（015 §4）。1 行目は X のしきい値（`1`・`2-3`・`4-5`・`6+`）、2 行目は得点の数字入りの結晶。X は真上の「X = 式」の行で定義されるので、表に X の列は置かない。表はカードの縁から 0.04 W 以上離す（領域 `thresholds`・`crystals` が x 543〜967）。
+ * 範囲の書き方は `scoreRangeLabel`（ツールチップと共通）。列の数は得点表の行数で、幅は文字の大きさで決まる（等分しない）。
  * 結晶の数字は、アイコンの本体の重心（`iconCenters.score`）に置く（015 §3）。
  * @param {HTMLElement} layer
  * @param {any} r 領域
@@ -579,10 +579,10 @@ function scoreTable(layer, r, table, imgUrl) {
   }
   const area = { x: r.thresholds.x, y: r.thresholds.y, w: r.thresholds.w, h: r.crystals.y + r.crystals.h - r.thresholds.y };
   const grid = box(layer, 'ir-fl-score-table', area);
-  grid.style.gridTemplateColumns = `repeat(${rows.length + 1}, auto)`;
+  grid.style.gridTemplateColumns = `repeat(${rows.length}, auto)`;
   grid.style.gridTemplateRows = `${round((r.thresholds.h / area.h) * 100)}% 1fr`;
   const [cx, cy] = CARD_REGIONS.iconCenters.score;
-  const cells = [{ label: 'X', points: null }, ...rows.map((row) => ({ label: scoreRangeLabel(row, '-'), points: row.points }))];
+  const cells = rows.map((row) => ({ label: scoreRangeLabel(row, '-'), points: row.points }));
   cells.forEach((cell, i) => {
     grid.append(el('b', `ir-fl-th${i > 0 ? ' ir-fl-sep' : ''}`, cell.label));
   });
@@ -594,12 +594,10 @@ function scoreTable(layer, r, table, imgUrl) {
     if (icon !== undefined) {
       holder.append(icon);
     }
-    if (cell.points !== null) {
-      const digit = el('b', 'ir-fl-crystal-n', String(cell.points));
-      digit.style.left = `${round(cx * 100)}%`;
-      digit.style.top = `${round(cy * 100)}%`;
-      holder.append(digit);
-    }
+    const digit = el('b', 'ir-fl-crystal-n', String(cell.points));
+    digit.style.left = `${round(cx * 100)}%`;
+    digit.style.top = `${round(cy * 100)}%`;
+    holder.append(digit);
     grid.append(cellEl);
   });
   const rule = el('span', 'ir-fl-trule');
