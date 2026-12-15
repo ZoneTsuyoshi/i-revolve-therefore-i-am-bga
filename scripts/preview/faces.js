@@ -144,10 +144,10 @@ function audit() {
     for (const t of layer.querySelectorAll('.ir-fl-score-table')) {
       const lr = layer.getBoundingClientRect();
       const m = 0.04 * lr.width;
-      for (const c of t.querySelectorAll('.ir-fl-th, .ir-fl-cell')) {
-        const cr = c.getBoundingClientRect();
+      for (const cellNode of t.querySelectorAll('.ir-fl-th, .ir-fl-cell')) {
+        const cr = cellNode.getBoundingClientRect();
         if (cr.right > lr.right - m + 0.5 || cr.left < lr.left + lr.width * 0.5 + m - 0.5) {
-          problems.push(`得点表が縁の余白に掛かる（${c.textContent}: 右 ${(lr.right - cr.right).toFixed(1)}px・左 ${(cr.left - lr.left - lr.width / 2).toFixed(1)}px。必要 ${m.toFixed(1)}px）`);
+          problems.push(`得点表が縁の余白に掛かる（${cellNode.textContent}: 右 ${(lr.right - cr.right).toFixed(1)}px・左 ${(cr.left - lr.left - lr.width / 2).toFixed(1)}px。必要 ${m.toFixed(1)}px）`);
           break;
         }
       }
