@@ -8,7 +8,7 @@ installFakeDom();
 
 const states = new URL('../../src/modules/js/states/', import.meta.url);
 const { ChoiceState } = await import(new URL('ChoiceState.js', states));
-const { FloorChooseState, HandLimitState } = await import(new URL('TurnStates.js', states));
+const { ConstructState, FloorChooseState, HandLimitState } = await import(new URL('TurnStates.js', states));
 const { ComposeState } = await import(new URL('ComposeState.js', states));
 const { AnalysisState } = await import(new URL('AnalysisState.js', states));
 const { floorChoices, spiritSide } = await import(new URL('choice-model.js', states));
@@ -198,4 +198,19 @@ test('B-8: 待つ人と観戦者には、手番の人の名前を主語にした
   assert.equal(s.out.title, '${actplayer} is resolving Entrepreneur [chip]');
   s.state.onEnteringState(choice('ORDER_EFFECTS', ''), false);
   assert.equal(s.out.title, '${actplayer} is choosing the order of effects');
+});
+
+test('B-3: 60 の「Construct a card」は、行えないとき灰色にして理由を出す（本人の _private を読む）', () => {
+  const button = (/** @type {boolean} */ used, /** @type {boolean} */ can) => {
+    const s = screen(ConstructState);
+    s.state.onEnteringState({
+      turnPlayer: 1, phaseComposeUsed: used, composeTokens: 1, analysisTokens: 1,
+      _private: { canPhaseCompose: can, canComposeToken: can, canAnalysisToken: can },
+    }, true);
+    const found = s.out.buttons.find((b) => b.label === 'Construct a card');
+    return { disabled: found?.params.disabled, tooltip: found?.params.tooltip, token: s.out.buttons.find((b) => b.label.startsWith('Construction token'))?.params.disabled };
+  };
+  assert.deepEqual(button(false, true), { disabled: false, tooltip: undefined, token: false });
+  assert.deepEqual(button(false, false), { disabled: true, tooltip: 'There is no card you can construct', token: true });
+  assert.deepEqual(button(true, false), { disabled: true, tooltip: 'You already constructed in the Construction phase', token: true });
 });

@@ -122,7 +122,7 @@
   "Discard 2 for Psychic Light": "2 枚捨てて心光を得る",
   "Discard Memory cards from your hand. Every 2 cards' worth gives 1 Psychic Light (a level 2 card counts as 2)": "手札の想い出カードを捨てます。2 枚分ごとに心光 1 つを得ます（レベル 2 のカードは 2 枚分）",
   "Claim Goal: ${name} (+${points})": "目標を獲得: ${name}（+${points}）",
-  "${you} may discard cards for Psychic Light (gain ${light})": "${you} はカードを捨てて心光を得られます（獲得 ${light}）",
+  "${you} may discard cards: every 2 cards' worth gives 1 Psychic Light (gain ${light})": "${you} は手札を捨てて心光を得られます（2 枚分で 1 個。獲得 ${light}）",
   "Discard for Psychic Light": "捨てて心光を得る",
   "You need at least 2 cards' worth to gain Psychic Light": "心光を得るには 2 枚分以上が必要です",
   "${you} must choose the next room": "${you} は次の部屋を選んでください",

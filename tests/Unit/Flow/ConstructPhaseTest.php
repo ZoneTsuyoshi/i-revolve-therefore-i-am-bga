@@ -28,14 +28,37 @@ final class ConstructPhaseTest extends TestCase
     {
         $args = $this->fx->kit->construct->args(self::P);
         self::assertFalse($args['phaseComposeUsed']);
-        self::assertSame([0, 0, false, false], [$args['composeTokens'], $args['analysisTokens'], $args['canComposeToken'], $args['canAnalysisToken']]);
+        $can = $args['_private'][self::P];
+        self::assertSame([0, 0, false, false], [$args['composeTokens'], $args['analysisTokens'], $can['canComposeToken'], $can['canAnalysisToken']]);
 
         $this->fx->players->setToken(self::P, 'player_compose_tok', 2);
         $this->fx->players->setToken(self::P, 'player_analysis_tok', 1);
         $this->fx->giveHand(self::P, [1, 4, 2]);
 
         $args = $this->fx->kit->construct->args(self::P);
-        self::assertSame([2, 1, true, true], [$args['composeTokens'], $args['analysisTokens'], $args['canComposeToken'], $args['canAnalysisToken']]);
+        $can = $args['_private'][self::P];
+        self::assertSame([2, 1, true, true], [$args['composeTokens'], $args['analysisTokens'], $can['canComposeToken'], $can['canAnalysisToken']]);
+    }
+
+    /** フェイズの自己構成: 手札が空・エネルギーを払えないなら false、払えるなら true、使用済みなら false（016 B-3）。 */
+    public function testArgsTellOnlyTheTurnPlayerWhetherThePhaseConstructionIsPossible(): void
+    {
+        $can = fn (): bool => $this->fx->kit->construct->args(self::P)['_private'][self::P]['canPhaseCompose'];
+        self::assertFalse($can(), '手札が空');
+
+        $this->fx->giveHand(self::P, [1]);
+        self::assertFalse($can(), 'エネルギーを払うカードがない');
+
+        $this->fx->giveHand(self::P, [4, 2]);
+        self::assertTrue($can());
+
+        $turn = $this->fx->globals->turnContext();
+        $turn->phaseComposeUsed = true;
+        $this->fx->globals->setTurnContext($turn);
+        self::assertFalse($can(), '使用済み');
+
+        $public = array_diff_key($this->fx->kit->construct->args(self::P), ['_private' => true]);
+        self::assertSame(['turnPlayer', 'phaseComposeUsed', 'composeTokens', 'analysisTokens'], array_keys($public));
     }
 
     /** actEndConstruct: 手札上限の確認を積んで、クリーンアップへ（Q-30）。 */

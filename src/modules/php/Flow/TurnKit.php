@@ -106,7 +106,7 @@ final class TurnKit
         $this->resolver = new EffectResolver($stack, $runner, $this->engine, $this->handLimit, $globals, $specs, $conditions, $this->mutator, $nameOf);
         $this->choices = new ChoiceFlow($stack, $runner, $this->engine, $view, $this->mutator, $specs, $this->triggers);
         $this->recall = new RecallPhase($memory, $players, $rooms, $globals, $stack, new RecallTimesQuery($active), $specs, $nameOf);
-        $this->floor = new FloorActionPhase($rooms, $players, $globals, $stack, $this->engine, $nameOf, $specs, $availability);
+        $this->floor = new FloorActionPhase($rooms, $players, $globals, $stack, $this->engine, $nameOf, $availability);
         $this->construct = new ConstructPhase($players, $globals, $stack, $this->composePlanner, $this->analysisPlanner);
         $frames = new ActionFrames($stack, $runner, $this->engine, $globals);
         $this->compose = new ComposeAction(

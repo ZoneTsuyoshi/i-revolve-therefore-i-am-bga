@@ -211,6 +211,16 @@ final class EffectEngine
         return $first !== null && $first->node->kind === Control::CHOOSE_ONE ? count($first->node->children) : 0;
     }
 
+    /**
+     * 効果の手順（`EffectSpec::$ops`）。51 が「今その行動を行えるか」を調べるのに使う。
+     *
+     * @return list<EffectNode>
+     */
+    public function opsOf(string $specId): array
+    {
+        return $this->spec($specId)->ops;
+    }
+
     private function pendingAction(EffectFrame $frame): ChoiceRequest
     {
         $pending = $frame->pending;

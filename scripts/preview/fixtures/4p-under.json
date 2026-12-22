@@ -9,8 +9,13 @@
                 "phaseComposeUsed": false,
                 "composeTokens": 0,
                 "analysisTokens": 1,
-                "canComposeToken": false,
-                "canAnalysisToken": true
+                "_private": {
+                    "22": {
+                        "canPhaseCompose": true,
+                        "canComposeToken": false,
+                        "canAnalysisToken": true
+                    }
+                }
             },
             "actplayer": 22
         }

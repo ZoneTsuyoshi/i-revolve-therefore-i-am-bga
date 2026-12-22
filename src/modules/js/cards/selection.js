@@ -3,6 +3,7 @@
  * クラスは 4 つだけ: `ir-can`（選べる）・`ir-picked`（選択中）・`ir-off`（今は選べない。暗くして、押すと理由を出す）・`ir-subject`（効果の発生源・問いの対象）。
  * カード・部屋・トークンのクラスの付け外しはこのファイルの `markElement`・`unmarkElement`・`setSubject` に集め、
  * 状態を出るとき `SelectionController.clear()`（Stock）と各状態の掃除（部屋・トークン）で必ず外す（暗くするクラスが次の状態に残らないように）。
+ * bga-cards はカードの要素を作り直さずに別の Stock へ移すので、`SelectionController` は印を付けた要素を覚えておき、移った先のカードからも外す（016 C-6）。
  * 実際の自己構成・支払いの UI は、手札・自己構成済みの Stock に対して `start` を呼び、`clear` を状態の離脱で呼ぶ。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
@@ -162,6 +163,7 @@ function paintElement(element, state) {
  * @property {number} max
  * @property {string | undefined} why
  * @property {((ids: (number | string)[]) => void) | undefined} onChange
+ * @property {Set<HTMLElement>} marked この設定が印を付けたカードの要素
  */
 
 /** 複数の Stock にまたがる選択を 1 か所で管理する */
@@ -177,6 +179,8 @@ export class SelectionController {
    * @param {SelectionOptions} [options]
    */
   start(stock, options = {}) {
+    // 置き換える前の設定が付けた印は引き継ぐ（直後の paint で、Stock に無いものから外す）
+    const previous = this.entries.find((e) => e.stock === stock);
     this.entries = this.entries.filter((e) => e.stock !== stock);
     const entry = {
       stock,
@@ -185,6 +189,7 @@ export class SelectionController {
       max: options.max ?? Infinity,
       why: options.why,
       onChange: options.onChange,
+      marked: previous?.marked ?? new Set(),
     };
     this.entries.push(entry);
     stock.setSelectionMode(entry.mode, this.selectableCards(entry));
@@ -216,18 +221,32 @@ export class SelectionController {
   }
 
   /**
-   * Stock のカードの見た目を、今の選択に合わせる。
+   * Stock のカードの見た目を、今の選択に合わせる。前に印を付けて、今はこの Stock に無いカードからは印を外す。
    * @param {Entry} entry
    */
   paint(entry) {
     const selected = new Set((entry.stock.getSelection?.() ?? []).map((/** @type {{ id: number | string }} */ c) => String(c.id)));
+    /** @type {Set<HTMLElement>} */
+    const present = new Set();
     for (const card of entry.stock.getCards()) {
       const element = entry.stock.getCardElement(card);
       if (element instanceof HTMLElement) {
+        present.add(element);
+        // 移ってきたカードの印は、塗り直すこの設定のものになる（前の持ち主に消させない）
+        for (const other of this.entries) {
+          other.marked.delete(element);
+        }
+        entry.marked.add(element);
         const isSelected = selected.has(String(card.id));
         const selectable = entry.ids === null || entry.ids.has(String(card.id));
         // 選択モードの Stock の、選べないカードだけを暗くする（選択モードでない Stock には付かない）
         paintElement(element, { selectable, selected: isSelected, off: !selectable, why: entry.why });
+      }
+    }
+    for (const element of entry.marked) {
+      if (!present.has(element)) {
+        unmarkElement(element);
+        entry.marked.delete(element);
       }
     }
   }
@@ -267,6 +286,10 @@ export class SelectionController {
         if (element instanceof HTMLElement) {
           unmarkElement(element);
         }
+      }
+      // 別の Stock へ移ったカードの印も外す
+      for (const element of entry.marked) {
+        unmarkElement(element);
       }
     }
     this.entries = [];

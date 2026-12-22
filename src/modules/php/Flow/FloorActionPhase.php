@@ -14,7 +14,6 @@ use Bga\Games\IRevolveThereforeIAm\Data\EffectStack;
 use Bga\Games\IRevolveThereforeIAm\Data\GlobalValues;
 use Bga\Games\IRevolveThereforeIAm\Data\PlayerValues;
 use Bga\Games\IRevolveThereforeIAm\Data\RoomRepository;
-use Bga\Games\IRevolveThereforeIAm\Effects\Catalog\SpecSource;
 use Bga\Games\IRevolveThereforeIAm\Effects\Context\ActionAvailability;
 use Bga\Games\IRevolveThereforeIAm\Effects\EffectEngine;
 use Bga\Games\IRevolveThereforeIAm\Effects\EffectViolation;
@@ -43,7 +42,6 @@ final class FloorActionPhase
         private readonly EffectStack $stack,
         private readonly EffectEngine $engine,
         private readonly \Closure $nameOf,
-        private readonly SpecSource $specs,
         private readonly ActionAvailability $availability,
     ) {
     }
@@ -66,8 +64,7 @@ final class FloorActionPhase
     {
         $floorId = sprintf('F%02d', $this->floorNumber());
         $branches = $this->engine->branchCount($floorId);
-        $spec = $this->specs->find($floorId) ?? throw new \LogicException("unknown floor $floorId");
-        $nodes = $spec->ops;
+        $nodes = $this->engine->opsOf($floorId);
         $options = [];
         if ($branches > 0) {
             for ($branch = 0; $branch < $branches; $branch++) {

@@ -4,7 +4,7 @@
  */
 import { int } from '../ui/dom.js';
 import { ActionState } from './ActionState.js';
-import { list, obj } from './args.js';
+import { list, obj, privateOf } from './args.js';
 import { showTokenUseButton } from './action-bar-model.js';
 import { discardExcessReady, floorChoices, floorOptionKey, plainText } from './choice-model.js';
 import { cardNameHtml } from '../ui/log-format.js';
@@ -17,18 +17,20 @@ import { setTitleHtml } from '../ui/status-title.js';
 export class ConstructState extends ActionState {
   draw() {
     const a = obj(this.args);
+    // 行えるかは手札から分かるので、本人にだけ届く `_private` にある
+    const can = privateOf(a);
     const composeTokens = int(a.composeTokens);
     const analysisTokens = int(a.analysisTokens);
     this.bga.statusBar.setTitle(_('${you} may construct or psychoanalyze'));
     this.button(_('Construct a card'), () => this.send('actStartCompose'), {
-      disabled: a.phaseComposeUsed === true,
-      tooltip: a.phaseComposeUsed === true ? _('You already constructed in the Construction phase') : undefined,
+      disabled: a.phaseComposeUsed === true || can.canPhaseCompose !== true,
+      tooltip: phaseComposeReason(a.phaseComposeUsed === true, can.canPhaseCompose === true),
     });
     // トークンが 0 個なら使用ボタンを出さない（010 §2.3）。1 個以上で使えないときは灰。領域のトークンを押しても同じ操作になる（§2.4）
     const composeReason = composeTokens < 1 ? _('You have no Construction token') : _('There is no card you can construct');
     const analysisReason = analysisTokens < 1 ? _('You have no psychoanalysis token') : _('You cannot pay for any psychoanalysis now');
-    const canCompose = a.canComposeToken === true;
-    const canAnalysis = a.canAnalysisToken === true;
+    const canCompose = can.canComposeToken === true;
+    const canAnalysis = can.canAnalysisToken === true;
     if (showTokenUseButton(composeTokens)) {
       this.button(_('Construction token (${count})').replace('${count}', String(composeTokens)), () => this.send('actUseComposeToken'), {
         color: 'secondary',
@@ -55,6 +57,19 @@ export class ConstructState extends ActionState {
     });
     this.button(_('End Construction phase'), () => this.send('actEndConstruct'), { color: 'alert' });
   }
+}
+
+/**
+ * 「Construct a card」が灰色の理由（行えるなら undefined）。
+ * @param {boolean} used フェイズの自己構成を使用済み
+ * @param {boolean} possible いま行える
+ * @returns {string | undefined}
+ */
+function phaseComposeReason(used, possible) {
+  if (used) {
+    return _('You already constructed in the Construction phase');
+  }
+  return possible ? undefined : _('There is no card you can construct');
 }
 
 /**
