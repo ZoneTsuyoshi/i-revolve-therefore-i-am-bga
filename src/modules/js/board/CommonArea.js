@@ -135,14 +135,15 @@ export class CommonArea {
      * @param {HTMLElement} cardEl 部屋の想い出カードの置き場
      */
     watchRoomLock(pos, cardEl) {
-        const box = cardEl.closest?.('.ir-room-card-box') ?? null;
-        if (box === null) {
+        // 箱（.ir-room-card-box）は上端をぼかす mask-image を持つので、錠前は箱の外（同じ部屋の中）に置く（015 §8.4）
+        const room = cardEl.closest?.('.ir-room') ?? null;
+        if (room === null) {
             return;
         }
         const holder = document.createElement('span');
         holder.className = 'ir-room-lock';
         holder.setAttribute('aria-hidden', 'true');
-        box.append(holder);
+        room.append(holder);
         const sync = () => {
             const keys = [...cardEl.querySelectorAll('[data-ir-key]')].map((e) => /** @type {HTMLElement} */ (e).dataset.irKey ?? '');
             const names = roomLockIcons(keys.find((key) => roomLockIcons(key).length > 0));
@@ -153,7 +154,7 @@ export class CommonArea {
             holder.dataset.icons = next;
             holder.dataset.count = String(names.length);
             holder.replaceChildren(...names.map((name) => {
-                // スプライトは絵の外接矩形に切り詰めてある（013 §3.1）ので、そのまま高さ 19px で描く（CSS .ir-room-lock-icon）
+                // スプライトは絵の外接矩形に切り詰めてある（013 §3.1）ので、印刷の錠前に合わせた高さで描く（CSS .ir-room-lock-icon の --ir-room-lock-h）
                 const icon = document.createElement('span');
                 icon.className = 'ir-room-lock-icon';
                 paintUiSprite(icon, name, this.imgUrl);
