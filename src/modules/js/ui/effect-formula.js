@@ -234,7 +234,7 @@ export const FACE_REGIONS = {
     // 想い出カード（案 A。紙の面の内側の幅 0.69 W）。下限はアイコン 0.14 W
     memEffect: { w: 0.69, h: 0.42, u0: 0.17, minU: 0.14, maxLines: 2 },
     memRecall: { w: 0.69, h: 0.185, u0: 0.15, minU: 0.14, maxLines: 1 },
-    memRecallBig: { w: 0.69, h: 0.58, u0: 0.34, minU: 0.14, maxLines: 2 },
+    memRecallBig: { w: 0.69, h: 0.58, u0: 0.34, minU: 0.14, maxLines: 3 },
 };
 
 /**

@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 use Bga\Games\IRevolveThereforeIAm\Data\EgoRepository;
 use Bga\Games\IRevolveThereforeIAm\Data\GamePhase;
+use Bga\Games\IRevolveThereforeIAm\Data\MemoryLocation;
 use Bga\Games\IRevolveThereforeIAm\Data\PublicView;
 use Bga\Games\IRevolveThereforeIAm\Flow\Transition;
 use Bga\Games\IRevolveThereforeIAm\Setup\InitialEgoDraft;
@@ -266,5 +267,22 @@ $rig->globals->setPhase(GamePhase::End);
 $rig->globals->setEndReason('FRAGMENTS');
 $rig->globals->setWinnerId(11);
 writeJson($outDir, '4p-end', scene($rig, 11, 'GameEnd', []));
+
+// 11. 4p-under: 床カードの下のカード（I04。016 C-5）。ミープル 4 つの部屋（位置 1）と、レベル 1・2 の部屋の札。想起中の部屋（位置 2）にも札
+$rig = new PreviewRig(4, 12);
+seat($rig, [11 => 1, 22 => 1, 33 => 1, 44 => 1], false);
+foreach ([11 => 'I07', 22 => 'I04', 33 => 'I05', 44 => 'I03'] as $id => $ego) {
+    $rig->egos->move($ego, EgoRepository::OWNED, $id);
+}
+$rig->startTurn(22, 7, GamePhase::Construct);
+$rig->handSize(11, 5);
+foreach ([1 => 3, 2 => 2, 5 => 1, 10 => 12] as $pos => $count) {
+    foreach ($rig->memory->peekDeck(1, $count) as $cardId) {
+        $rig->memory->move($cardId, MemoryLocation::UnderFloor, $pos);
+    }
+}
+$revealed = $rig->roomCard(2, 15);
+$rig->memory->setFaceUp($revealed, true);
+writeJson($outDir, '4p-under', scene($rig, 11, 'Construct', $rig->kit->construct->args(22), false, 22));
 
 echo "fixtures written to $outDir\n";

@@ -4,7 +4,7 @@
  * 戻り値の Promise が終わるまで次の通知は処理されない。引数の形が欠けていても例外を出さない。
  * プレイヤーの領域（手札・自己構成済み・トークンなど。U-5）にも関わる通知は、同名のメソッドを 2 つのクラスに分けられないので、
  * こちらから `PlayerNotifications` のフック（`on…`）を呼ぶ。
- * 扱う通知: N02 N03 N05（想起中の対象の印を外す） N06 N08 N09 N12 N13 N14 N15 N22 N23 N24 N25 N26 N27 N28 N29 N32（画面を更新するもの）。
+ * 扱う通知: N02 N03 N05（想起中の対象の印を外す） N06 N08 N09 N12 N13 N14 N15 N20 N22 N23 N24 N25 N26 N27 N28 N29 N32（画面を更新するもの）。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import { cleanupRefills, faceDownMemory, faceUpMemory, faceUpRefs, levelOfPosition, objectiveKey, objectiveStatusMap, roomsSwappedAfter, toInt } from './board/view-model.js';
@@ -70,10 +70,19 @@ export class CommonNotifications {
     /** N13: 場札を手札へ（床の下からは何も動かない） */
     async notif_cardsGained(/** @type {Args} */ args) {
         const room = args?.source === 'UNDER_FLOOR' ? this.common.refs.rooms.get(toInt(args?.pos)) : undefined;
+        if (args?.source === 'UNDER_FLOOR') {
+            this.common.removeUnderFloor(toInt(args?.pos), args?.cards);
+        }
         await this.players?.onCardsGained(args, room);
         if (args?.source === 'OPEN') {
             await this.common.removeFromOpen(args?.cards, this.common.areaOf(toInt(args?.player_id)));
         }
+    }
+
+    /** N20: I04。手札から床の下へ（公開）。手札の分は PlayerNotifications、部屋の札はここ */
+    async notif_cardsPlacedUnderFloor(/** @type {Args} */ args) {
+        await this.players?.onCardsPlacedUnderFloor(args);
+        this.common.addUnderFloor(toInt(args?.pos), args?.cards, toInt(args?.player_id));
     }
 
     /** N14: 想起の獲得。部屋のカードが手札へ（部屋は空く） */

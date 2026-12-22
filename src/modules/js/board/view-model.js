@@ -206,7 +206,7 @@ export function roomsModel(rooms) {
     if (raw !== null && raw !== undefined && typeof raw === 'object') {
       card = raw.faceUp === true && raw.type !== undefined ? faceUpMemory(raw) : faceDownMemory(raw.id, raw.back);
     }
-    out.push({ pos, level: levelOfPosition(pos), floor: { id: floorKey(row.floor), key: floorKey(row.floor) }, card });
+    out.push({ pos, level: levelOfPosition(pos), floor: { id: floorKey(row.floor), key: floorKey(row.floor) }, card, under: faceUpRefs(row.under) });
   }
   return out.sort((a, b) => a.pos - b.pos);
 }

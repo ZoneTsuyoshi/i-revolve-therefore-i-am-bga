@@ -49,13 +49,13 @@ test('computeSizes: V-2 の代表的な画面（Wc、Hv）。配置・W・手札
   // 1024 × 768（1010、520）・768 × 1024（768、700）: medium。手札は最大 176 の 4 列。精神・目標は c = cs = 150
   assert.deepEqual(row(1010, 520), ['medium', 160, 176, 150, 150, 176, 145, 1010]);
   assert.deepEqual(row(768, 700), ['medium', 160, 176, 150, 150, 176, 145, 768]);
-  // 390 × 844（Wc = 374）・360 × 780（Wc = 344）: narrow は高さで抑えない。手札は 3 列（116・106）、精神トラックは幅いっぱい（2 cs ≤ Wc）、目標は 2 列
-  assert.deepEqual(row(374, 844), ['narrow', 89, 116, 187, 160, 116, 116, 374]);
+  // 390 × 844（Wc = 374）・360 × 780（Wc = 344）: narrow は高さで抑えない。手札は 3 列（116・106）、精神トラックは幅いっぱい（2 cs ≤ Wc）、目標は 2 列。自我・獲得した目標は 1 段 2 枚の幅（160px 以上。016 C-3）
+  assert.deepEqual(row(374, 844), ['narrow', 89, 116, 187, 160, 184, 184, 374]);
   assert.equal(at(374, 844).roomCardW, 63.7);
-  assert.deepEqual(row(344, 780), ['narrow', 81, 106, 172, 160, 106, 106, 344]);
+  assert.deepEqual(row(344, 780), ['narrow', 81, 106, 172, 160, 169, 169, 344]);
   assert.equal(at(344, 780).roomCardW, 58.0);
-  assert.deepEqual(row(390, 844), ['narrow', 93, 122, 190, 160, 122, 122, 390]);
-  assert.deepEqual(row(390, 300), ['narrow', 93, 122, 190, 160, 122, 122, 390]);
+  assert.deepEqual(row(390, 844), ['narrow', 93, 122, 190, 160, 192, 192, 390]);
+  assert.deepEqual(row(390, 300), ['narrow', 93, 122, 190, 160, 192, 192, 390]);
 });
 
 test('computeSizes: 手札・目標が収まる（手札の列数 × wh + 隙間 + 余白 ≤ 自分の領域の幅、精神トラックと目標の格子が Wc に収まる）', () => {

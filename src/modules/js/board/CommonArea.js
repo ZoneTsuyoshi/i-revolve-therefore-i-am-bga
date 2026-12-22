@@ -7,12 +7,13 @@
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import { paintUiSprite } from '../cards/card-face.js';
+import { getFaceContext } from '../cards/face-context.js';
 import { roomLockIcons } from '../ui/card-info-model.js';
 import { setSubject } from '../cards/selection.js';
 import { el, setTip, tipAttrs } from '../ui/dom.js';
 import {
     colorName, cubeSprite, decksModel, discardModel, faceUpMemory, faceUpRefs,
-    levelTable, meepleSlot, meepleSprite, objectivesModel, objectiveStatusMap, openModel, personaPositions, roomsModel,
+    levelTable, meepleSlot, memKey, meepleSprite, objectivesModel, objectiveStatusMap, openModel, personaPositions, roomsModel,
     spiritModel, toInt, OPEN_SLOT_COUNT,
 } from './view-model.js';
 
@@ -33,6 +34,23 @@ const COUNTER = { show: true, position: 'bottom', extraClasses: 'ir-count' };
  * @property {Record<string, { name?: string, color?: string }>} players `gamedatas.players`
  */
 
+/** 重なったカードの絵（床の下の札。単純な図形の SVG）。装飾なので aria-hidden */
+function createStackIcon() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 12 14');
+    svg.setAttribute('class', 'ir-under-floor-icon');
+    svg.setAttribute('aria-hidden', 'true');
+    for (const [x, y] of [[4, 1], [1, 4]]) {
+        const rect = document.createElementNS(ns, 'rect');
+        for (const [name, value] of Object.entries({ x, y, width: 7, height: 9, rx: 1 })) {
+            rect.setAttribute(name, String(value));
+        }
+        svg.append(rect);
+    }
+    return svg;
+}
+
 /** 描画の担当 */
 export class CommonArea {
     /**
@@ -45,11 +63,17 @@ export class CommonArea {
         this.animationsActive = deps.animationsActive;
         this.players = deps.players;
         this.playerAreas = deps.playerAreas;
+        // 手札・自己構成済みへ移るカードの飾りを外せるように、共通の Stock を教える（016 C-6）
+        this.playerAreas.commonStocks = () => [...this.openStocks, ...this.roomStocks.values(), ...(this.goalStock === null ? [] : [this.goalStock])];
         this.lib = deps.BgaCards;
         /** @type {Map<number, any>} 位置 → 床カードの Stock */
         this.floorStocks = new Map();
         /** @type {Map<number, any>} 位置 → 部屋の想い出カードの Stock */
         this.roomStocks = new Map();
+        /** @type {Map<number, { id: number, type: number }[]>} 位置 → 床カードの下のカード（I04。公開。016 C-5） */
+        this.underFloor = new Map();
+        /** @type {number | null} 床の下のカードを取れるプレイヤー（論理学者の持ち主） */
+        this.underOwner = null;
         /** @type {any[]} */
         this.openStocks = [];
         /** @type {Record<number, any>} */
@@ -95,7 +119,9 @@ export class CommonArea {
      */
     setup(gamedatas) {
         this.levels = levelTable(gamedatas?.catalog);
-        this.setupRooms(roomsModel(gamedatas?.rooms));
+        const rooms = roomsModel(gamedatas?.rooms);
+        this.setupRooms(rooms);
+        this.setupUnderFloor(rooms, gamedatas?.playerData);
         this.setupOpen(openModel(gamedatas?.open));
         this.setupPiles(decksModel(gamedatas?.decks), gamedatas?.discards);
         this.setupSpirit(spiritModel(gamedatas?.spirit, gamedatas?.playerData, this.seatOrder), gamedatas?.playerData);
@@ -165,6 +191,76 @@ export class CommonArea {
             new MutationObserver(sync).observe(cardEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-ir-key'] });
         }
         sync();
+    }
+
+    // ---- 床カードの下のカード（I04。016 C-5） ----
+
+    /**
+     * @param {import('./view-model.js').RoomModel[]} rooms
+     * @param {Record<string, any> | undefined} playerData
+     */
+    setupUnderFloor(rooms, playerData) {
+        const owner = Object.entries(playerData ?? {}).find(([, data]) => data?.initialEgo === 'I04');
+        this.underOwner = owner === undefined ? null : toInt(owner[0]);
+        for (const room of rooms) {
+            this.underFloor.set(room.pos, [...room.under]);
+            this.paintUnderFloor(room.pos);
+        }
+    }
+
+    /**
+     * 床の下に置く（N20）。
+     * @param {number} pos
+     * @param {unknown} cards `[cardRef]`（種類つき）
+     * @param {number} playerId 置いた人（取れる人）
+     */
+    addUnderFloor(pos, cards, playerId) {
+        if (playerId > 0) {
+            this.underOwner = playerId;
+        }
+        const added = faceUpRefs(cards);
+        const ids = new Set(added.map((c) => c.id));
+        this.underFloor.set(pos, [...(this.underFloor.get(pos) ?? []).filter((c) => !ids.has(c.id)), ...added]);
+        this.paintUnderFloor(pos);
+    }
+
+    /**
+     * 床の下から取る（N13 `UNDER_FLOOR`）。
+     * @param {number} pos
+     * @param {unknown} cards
+     */
+    removeUnderFloor(pos, cards) {
+        const ids = new Set(faceUpRefs(cards).map((c) => c.id));
+        this.underFloor.set(pos, (this.underFloor.get(pos) ?? []).filter((c) => !ids.has(c.id)));
+        this.paintUnderFloor(pos);
+    }
+
+    /**
+     * 部屋の札（重なったカードの絵 + 枚数）を作り直す。0 枚なら出さない。札は部屋（位置）に付くので、床カードの入れ替えでは動かない（Q-64）。
+     * 中身と持ち主はツールチップ。持ち主の色は札の縁。
+     * @param {number} pos
+     */
+    paintUnderFloor(pos) {
+        const room = this.refs.rooms.get(pos);
+        if (room === undefined) {
+            return;
+        }
+        room.querySelector('.ir-under-floor')?.remove();
+        const cards = this.underFloor.get(pos) ?? [];
+        if (cards.length === 0) {
+            return;
+        }
+        const names = cards.map((c) => getFaceContext().texts?.cards[memKey(c.type)]?.name ?? memKey(c.type)).join(', ');
+        const owner = this.underOwner === null ? '' : (this.players[this.underOwner]?.name ?? '');
+        const text = _('Under this floor card, for ${player_name}: ${cards}').replace('${player_name}', () => owner).replace('${cards}', () => names);
+        const chip = el('span', { class: 'ir-under-floor', attrs: { role: 'img', 'aria-label': text, ...tipAttrs(text) } }, [
+            createStackIcon(),
+            el('b', { class: 'ir-under-floor-n' }, [String(cards.length)]),
+        ]);
+        if (this.underOwner !== null) {
+            chip.dataset.color = this.colorOf(this.underOwner);
+        }
+        room.append(chip);
     }
 
     /** @param {{ slot: number, card: import('./view-model.js').CardView }[]} open */
@@ -546,6 +642,7 @@ export class CommonArea {
             return;
         }
         await Promise.all(stock.getCards().filter((/** @type {{ id: unknown }} */ c) => c.id !== card.id).map((/** @type {any} */ c) => stock.removeCard(c)));
+        this.playerAreas.leaveStocks(card.id);
         await stock.addCard(card, from === undefined ? undefined : { fromElement: from });
     }
 
@@ -632,6 +729,7 @@ export class CommonArea {
         for (const entry of entries) {
             const stock = this.openStocks[entry.slot];
             if (stock !== undefined && entry.slot < OPEN_SLOT_COUNT) {
+                this.playerAreas.leaveStocks(entry.card.id);
                 moves.push(stock.addCard(entry.card, from === undefined ? undefined : { fromElement: from }));
             }
         }
@@ -654,6 +752,7 @@ export class CommonArea {
             state.count += 1;
             state.top = card;
             this.discardState[level] = state;
+            this.playerAreas.leaveStocks(card.id);
             await this.discards[level]?.addCard(card, from === undefined ? undefined : { fromElement: from });
             this.labelLevelPile(/** @type {1 | 2} */ (level), 'discard', state.count);
         }

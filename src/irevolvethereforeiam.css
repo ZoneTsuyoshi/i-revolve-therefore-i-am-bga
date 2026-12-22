@@ -1230,6 +1230,66 @@ body::before {
     margin-top: max(0px, calc(var(--ir-room-card-h) * 0.1345 - var(--ir-room-lock-h)));
 }
 
+/*
+ * 床カードの下のカード（I04。016 C-5）。重なったカードの絵と枚数の札を、想い出カードの置き場の左下の角に置く。
+ * 左の余白のミープル（カードの左端まで）・中央の錠前・床の名前とアイコン（カードの置き場より下）のどれにも重ならない。幅 18px・高さ 32px の固定で、狭い部屋（幅 81px）でも同じ。
+ * 縁の色が持ち主のプレイヤーの色。中身と持ち主はツールチップ。押すと下の部屋の操作になる（札は部屋の中の要素）。
+ */
+.ir-under-floor {
+    --ir-under-ink: var(--ir-ink);
+
+    position: absolute;
+    top: calc(var(--ir-room-card-vis) - 32px);
+    left: var(--ir-room-card-left);
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 18px;
+    height: 32px;
+    border: 2px solid var(--ir-under-ink);
+    border-radius: var(--ir-r);
+    background: rgb(0 0 0 / 82%);
+    color: var(--ir-ink);
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 1;
+}
+
+/* 表向き（想起中）の部屋のカードは中央から左に想起効果の式があるので、右端（レベルと No. の列）へ寄せて細くする */
+.ir-room:has(.ir-room-card-box [data-ir-key^="M"]) .ir-under-floor {
+    top: calc(var(--ir-room-card-vis) - 28px);
+    left: calc(var(--ir-room-card-left) + var(--ir-room-card-w) - 14px);
+    width: 16px;
+    height: 28px;
+}
+
+.ir-under-floor[data-color="red"] {
+    --ir-under-ink: var(--ir-pc-r-ink);
+}
+
+.ir-under-floor[data-color="blue"] {
+    --ir-under-ink: var(--ir-pc-b-ink);
+}
+
+.ir-under-floor[data-color="green"] {
+    --ir-under-ink: var(--ir-pc-g-ink);
+}
+
+.ir-under-floor[data-color="yellow"] {
+    --ir-under-ink: var(--ir-pc-y-ink);
+}
+
+.ir-under-floor-icon {
+    width: 10px;
+    height: 12px;
+    fill: rgb(0 0 0 / 100%);
+    stroke: currentcolor;
+    stroke-width: 1.3;
+}
+
 /* ---- 8. 共通の領域の部品（U-4）: ミープル・キューブ・心光・山札の枚数・目標のバッジ ---- */
 
 /* 床カードは部屋の幅 W（既定の横長カード幅 c を上書き。詳細度を上げて .ir-l に勝つ） */
@@ -1453,9 +1513,16 @@ body::before {
     transition: none;
 }
 
+/* 山札・捨札の札は、カードの絵の窓の上（016 C-4）。捨札の一番上のカードのコスト（左上）・得点（右上）・鍵（右）・名前と効果（下半分）に重ねない。
+ * 山札（裏面）も同じ高さで、錠前（下寄り）に重ねない。捨札は絵の窓の中心（カードの左から約 40%）に合わせる。 */
 .ir-pile-slot .ir-count {
-    top: 4px;
+    top: 20%;
     bottom: auto;
+    max-width: 74%;
+}
+
+.ir-pile-slot[data-kind="discard"] .ir-count {
+    left: 40%;
 }
 
 .ir-slot .ir-count[data-ir-label]::before {

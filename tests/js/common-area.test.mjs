@@ -53,7 +53,7 @@ test('roomsModel: 裏向き・想起中の表向き・カード無し、位置�
     { pos: 13, floor: 2, card: null },
   ]);
   assert.deepEqual(rooms.map((r) => r.pos), [1, 2, 3]);
-  assert.deepEqual(rooms[0], { pos: 1, level: 2, floor: { id: 'F01', key: 'F01' }, card: { id: 57, key: 'Rev2B' } });
+  assert.deepEqual(rooms[0], { pos: 1, level: 2, floor: { id: 'F01', key: 'F01' }, card: { id: 57, key: 'Rev2B' }, under: [] });
   assert.deepEqual(rooms[1].card, { id: 11, key: 'M014' });
   assert.equal(rooms[2].card, null);
   assert.deepEqual(roomsModel(undefined), []);

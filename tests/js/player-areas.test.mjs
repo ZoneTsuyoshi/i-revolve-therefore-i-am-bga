@@ -293,7 +293,7 @@ test('通知: 場札・部屋・交換・目標・自我が手札と領域に届
   assert.equal(keysIn(board.playerAreas.get(P2)?.ego).includes('I07'), true);
 
   // N20 I04: 手札から床の下へ
-  await pn.notif_cardsPlacedUnderFloor({ player_id: P1, pos: 2, cards: [{ id: 33, type: 7 }], hand_count: 3 });
+  await cn.notif_cardsPlacedUnderFloor({ player_id: P1, pos: 2, cards: [{ id: 33, type: 7 }], hand_count: 3 });
 });
 
 test('通知: args が欠けていても例外を出さない（プレイヤーの領域）', async () => {

@@ -124,7 +124,7 @@ export function installFakeDom() {
   g._ = (/** @type {string} */ text) => text;
 }
 
-/** 偽の Stock。カードごとに子要素（ir-card）を作る。別の Stock に既にあるカードは移す */
+/** 偽の Stock。カードごとに子要素（ir-card）を作る。別の Stock に既にあるカードは、要素ごと移す */
 class FakeStock {
   constructor(/** @type {any} */ manager, /** @type {FakeElement} */ element, /** @type {any} */ settings = {}) {
     this.manager = manager;
@@ -189,10 +189,14 @@ class FakeStock {
   }
 
   async addCard(/** @type {any} */ card, /** @type {any} */ settings) {
+    // bga-cards と同じく、別の Stock にあるカードの要素は作り直さずに移す（付けたクラス・子要素は残る。016 C-6）
     const previous = FakeStock.owners.get(card.id);
+    let node = previous?.getCardElement(card);
     previous?.dropCard(card);
-    const node = new FakeElement('div');
-    node.className = 'ir-card';
+    if (node === undefined) {
+      node = new FakeElement('div');
+      node.className = 'ir-card';
+    }
     node.dataset.key = card.key;
     this.element.append(node);
     this.cards.push(card);
