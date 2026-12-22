@@ -20,7 +20,7 @@ const { unescapeOwnTags } = await import('../../src/modules/js/ui/status-title.j
 
 const catalog = { memory: [{ id: 'M005', recall: 'DRAW_1' }, { id: 'M062', recall: 'OPEN_DRAW_1' }] };
 const texts = {
-  cards: { M071: { name: 'Seventy One' }, M062: { name: 'Sixty Two' }, F03: { name: 'ATHENA' }, F01: { name: 'DEMETER', action: 'Draw' }, I05: { name: 'Entrepreneur' } },
+  cards: { M005: { name: 'Five' }, M071: { name: 'Seventy One' }, M062: { name: 'Sixty Two' }, F03: { name: 'ATHENA' }, F01: { name: 'DEMETER', action: 'Draw' }, I05: { name: 'Entrepreneur' } },
   recall: { ALT_COMPOSE: 'You may construct instead', ALT_ANALYSIS_DISCOUNT_1: 'You may psychoanalyze instead' },
 };
 
@@ -56,7 +56,7 @@ test('B-1: 選択の種類ごとのタイトルに、出典と個数が 1 つの
     return s.out.title;
   };
   assert.equal(title(choice('PICK_DISCARD', 'F03', { count: 2 })), 'ATHENA: ${you} must discard Memory cards (count: 2)');
-  assert.equal(title(choice('PICK_FIELD_CARD', 'M062', { count: 1 }, { spec: 'RC-M062' })), 'Recall Sixty Two: ${you} must take open cards (count: 1)');
+  assert.equal(title(choice('PICK_FIELD_CARD', 'M062', { count: 1 }, { spec: 'RC-M062' })), 'Recall Sixty Two: ${you} must take 1 open card');
   assert.equal(title(choice('WARP_ROOM', 'M071', {})), 'Seventy One: ${you} may warp to any room');
   assert.equal(title(choice('PICK_ENHANCED_EGO', 'M071')), 'Seventy One: ${you} must choose an Enhanced Ego card');
   assert.equal(title(choice(null, 'M071', { branches: 2 })), 'Seventy One: ${you} must choose one of the effects');
@@ -74,6 +74,12 @@ test('B-2: 式の札は効果の式を 1 行にする。M062 の 2 回目は想�
   s.state.onEnteringState(choice('CONFIRM_USE', 'M062', { source: 7, nth: 2, times: 2 }), true);
   assert.equal(s.out.title, 'Recall Sixty Two [chip]: ${you} may use the recall effect again');
   assert.deepEqual(s.labels(), ['Use', 'Do not use']);
+});
+
+test('B-2: M071 の確認は、使う想起効果のカードと式を出す', () => {
+  const s = screen(ChoiceState);
+  s.state.onEnteringState(choice('CONFIRM_USE', 'M071', { source: 'M071', spec: 'M071.1', recall: 'M005' }, { spec: 'M071.1' }), true);
+  assert.equal(s.out.title, 'Seventy One: ${you} may use the recall effect of Five [chip]');
 });
 
 test('B-2: 札の svg の部品と記号の b はタグに戻し、他の b はそのまま', () => {
@@ -179,7 +185,7 @@ test('B-7: 支払いのタイトルは選んでいるものに合わせる。エ
   free.state.onEnteringState(composeArgs({ context: 'BONUS', extraMax: 0, cancelReturns: false }), true);
   free.state.payment = { ...free.state.payment, cardId: 5 };
   free.state.render();
-  assert.match(free.out.title, /no energy needed/);
+  assert.match(free.out.title, /pay no energy/);
   assert.ok(!free.labels().some((l) => l.startsWith('Choose')));
 });
 

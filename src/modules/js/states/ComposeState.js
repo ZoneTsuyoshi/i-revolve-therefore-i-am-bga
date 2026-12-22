@@ -162,11 +162,11 @@ export class ComposeState extends ActionState {
     const editing = board.extraMax > 0 && (this.editing === 'extra' || !board.paysEnergy) ? 'extra' : 'discard';
     let head;
     if (editing === 'extra') {
-      head = _('Construct ${card}: choose extra cards to put under it');
+      head = _('Construct ${card}: ${you} may choose extra cards to put under it');
     } else if (board.paysEnergy) {
-      head = _('Construct ${card}: choose what to pay energy with (${paid} / ${need})').replace('${paid}', String(solution.paid)).replace('${need}', String(solution.need));
+      head = _('Construct ${card}: ${you} must choose what to pay energy with (${paid} / ${need})').replace('${paid}', String(solution.paid)).replace('${need}', String(solution.need));
     } else {
-      head = _('Construct ${card}: no energy needed');
+      head = _('Construct ${card}: ${you} pay no energy');
     }
     setTitleHtml(this.bga, head + rest, { card: this.nameHtml(cardId) });
     playerAreas?.markHandSubject(cardId === null ? [] : [cardId]);
@@ -256,7 +256,7 @@ export class ComposeState extends ActionState {
    */
   drawArchitect(board) {
     const { playerAreas, me } = this.getDeps();
-    this.bga.statusBar.setTitle(_('Swap with Architect: choose a constructed card, then a card in your hand'));
+    this.bga.statusBar.setTitle(_('Architect: ${you} may swap a constructed card with a card in your hand'));
     if (me !== null) {
       playerAreas?.selectComposed(me, {
         ids: architectTableau(board),

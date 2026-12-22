@@ -34,7 +34,7 @@ final class RecallActivate extends AbstractOp
      * 使えないグループ（`allowed` が false）なら誘発させない。
      *
      * @param array<string, scalar|null> $payload 誘発したイベントの内容
-     * @return array{group: RecallGroup, allowed: bool}|null
+     * @return array{card: string, group: RecallGroup, allowed: bool}|null
      */
     public static function eventRecall(EffectSpec $spec, array $payload): ?array
     {
@@ -44,7 +44,7 @@ final class RecallActivate extends AbstractOp
                 $group = MemoryCards::get($type)->recall->group();
                 $groups = (array) ($step->node->params['groups'] ?? []);
 
-                return ['group' => $group, 'allowed' => $groups === [] || in_array($group, $groups, true)];
+                return ['card' => $type, 'group' => $group, 'allowed' => $groups === [] || in_array($group, $groups, true)];
             }
         }
 

@@ -79,6 +79,7 @@ final class EffectFrame
      *
      * @param array<string, scalar|null> $payload 誘発したイベントの内容
      * @param array<string, mixed> $params 追加のパラメータ（`decisions` は空で始める）
+     * @param string|null $recall 効果が想起効果を使うものなら、その想い出カード（`M001`。確認の画面に出す。M071。016 §B-2）
      */
     public static function specRun(
         string $spec,
@@ -87,12 +88,13 @@ final class EffectFrame
         array $payload = [],
         bool $confirm = false,
         array $params = [],
+        ?string $recall = null,
     ): self {
         $params = ['decisions' => [], ...$params];
         $choice = null;
         if ($confirm) {
             $params['gate'] = self::GATE_CONFIRM;
-            $choice = ['kind' => 'CONFIRM_USE', 'owner' => $owner, 'step' => 0, 'data' => ['source' => $source, 'spec' => $spec]];
+            $choice = ['kind' => 'CONFIRM_USE', 'owner' => $owner, 'step' => 0, 'data' => ['source' => $source, 'spec' => $spec, ...($recall === null ? [] : ['recall' => $recall])]];
         }
 
         return new self(

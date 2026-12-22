@@ -224,14 +224,22 @@ export class ChoiceState extends ActionState {
     switch (choice.kind) {
       case KIND.PICK_FIELD_CARD: {
         const count = pickCount(choice).exact ?? 1;
-        this.title(_('Recall ${card}: ${you} must take open cards (count: ${count})'), _('${card}: ${you} must take open cards (count: ${count})'), { count });
+        if (count === 1) {
+          this.title(_('Recall ${card}: ${you} must take 1 open card'), _('${card}: ${you} must take 1 open card'));
+        } else {
+          this.title(_('Recall ${card}: ${you} must take open cards (count: ${count})'), _('${card}: ${you} must take open cards (count: ${count})'), { count });
+        }
         this.chooseField(toIds(list(data.candidates)));
         this.confirmButton(pickReady(choice, this.field), () => answer.cards(this.field));
         break;
       }
       case KIND.PICK_DISCARD: {
         const count = pickCount(choice).exact ?? 1;
-        this.title(_('Recall ${card}: ${you} must discard Memory cards (count: ${count})'), _('${card}: ${you} must discard Memory cards (count: ${count})'), { count });
+        if (count === 1) {
+          this.title(_('Recall ${card}: ${you} must discard 1 Memory card'), _('${card}: ${you} must discard 1 Memory card'));
+        } else {
+          this.title(_('Recall ${card}: ${you} must discard Memory cards (count: ${count})'), _('${card}: ${you} must discard Memory cards (count: ${count})'), { count });
+        }
         this.chooseHand(handIds(), 'multiple');
         this.confirmButton(pickReady(choice, this.hand), () => answer.cards(this.hand));
         break;
@@ -253,6 +261,9 @@ export class ChoiceState extends ActionState {
       case KIND.CONFIRM_USE:
         if (isRecallAgain(choice)) {
           setTitleHtml(this.bga, _('Recall ${card}: ${you} may use the recall effect again'), { card: this.cardWithFormula(choice, true) });
+        } else if (typeof data.recall === 'string') {
+          // M071: 自己構成したカードの想起効果。何が起きるかを式で見せる
+          this.title('', _('${card}: ${you} may use the recall effect of ${recall}'), { recall: `${this.cardHtml(data.recall)} ${this.formulaChip(data.recall, '', true)}` });
         } else {
           setTitleHtml(this.bga, _('${you} may use the effect of ${card}'), { card: this.cardWithFormula(choice, false) });
         }
