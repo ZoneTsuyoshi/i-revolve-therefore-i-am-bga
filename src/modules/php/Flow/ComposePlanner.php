@@ -66,13 +66,47 @@ final class ComposePlanner
     }
 
     /**
-     * 自己構成アクションを行えるか: 候補があり、エネルギーを払う文脈では、手札・心光・横向きで払える候補がある。
+     * I03（建築家）で入れ替えられる `[自己構成済みのカード ID, 手札のカード ID]` の組（入れ替えた後に同名が 2 枚にならないもの）。
+     *
+     * @return list<array{int, int}>
+     */
+    public function architectPairs(int $player, ComposeContext $context): array
+    {
+        $tableau = $this->view->tableauIds($player);
+        $pairs = [];
+        foreach ($tableau as $tableauId) {
+            foreach ($this->view->handIds($player) as $handId) {
+                if (!$this->energy->architectSubstituteAllowed($player, $tableauId, $handId, $context)) {
+                    continue;
+                }
+                $type = $this->view->cardType($handId);
+                $duplicate = false;
+                foreach ($tableau as $otherId) {
+                    if ($otherId !== $tableauId && $this->view->cardType($otherId) === $type) {
+                        $duplicate = true;
+                    }
+                }
+                if (!$duplicate) {
+                    $pairs[] = [$tableauId, $handId];
+                }
+            }
+        }
+
+        return $pairs;
+    }
+
+    /**
+     * 自己構成アクションを行えるか: 候補があり、エネルギーを払う文脈では、手札・心光・横向きで払える候補があるか、
+     * 建築家の入れ替えができる（016 §A-2）。
      */
     public function canCompose(int $player, ComposeContext $context, int $discount): bool
     {
         $candidates = $this->candidates($player, $context);
-        if ($candidates === [] || !$context->paysEnergy()) {
+        if (!$context->paysEnergy()) {
             return $candidates !== [];
+        }
+        if ($this->architectPairs($player, $context) !== []) {
+            return true;
         }
         $uses = $this->maxLightUses($player);
         foreach ($candidates as $cardId) {

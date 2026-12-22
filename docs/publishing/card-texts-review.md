@@ -324,7 +324,7 @@
 | O003 | 同一エンジンの目標 | Single-Engine Goal |
 | O004 | 手札の目標 | Hand Goal |
 | O005 | 心光の目標 | Psychic Light Goal |
-| O006 | 精神分析階層の目標 | Psychoanalysis Floor Goal |
+| O006 | 精神分析階層の目標 | Psychoanalysis Tier Goal |
 | O007 | 多種エンジンの目標 | Multi-Engine Goal |
 | R1A | 第一階層 | Tier 1 |
 | R2 | 第二階層 | Tier 2 |

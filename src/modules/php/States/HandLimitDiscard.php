@@ -44,6 +44,7 @@ class HandLimitDiscard extends GameState
             descriptionMyTurn: clienttranslate('${you} must discard down to the hand limit'),
             transitions: [
                 Transition::DISCARDED => StateId::EFFECT_RESOLVE,
+                Transition::REFRESH => StateId::HAND_LIMIT_DISCARD,
                 Transition::GAME_END => StateId::GAME_END,
             ],
         );
@@ -99,13 +100,8 @@ class HandLimitDiscard extends GameState
      * ターンプレイヤーの心光への変換で超過が解消したら、`actDiscardExcess` を待たずに 70 へ戻る（006 §6.2、§8）。
      * 70 が `HAND_LIMIT_CHECK` を確認し直す。
      */
-    protected function irAfterFreeAction(int $playerId): ?string
+    protected function irStayTransition(int $playerId): ?string
     {
-        $this->game->irSend(...$this->game->irTurn()->mutator->drain());
-        if ($this->game->irGlobals()->endReason() !== null) {
-            return Transition::GAME_END;
-        }
-
-        return $this->game->irHandLimit()->excess($playerId) === 0 ? Transition::DISCARDED : null;
+        return $this->game->irHandLimit()->excess($playerId) === 0 ? Transition::DISCARDED : Transition::REFRESH;
     }
 }

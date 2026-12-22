@@ -52,7 +52,7 @@ trait FreeActions
 
     /**
      * 想い出カードを捨てて心光を得る（レベル 1 は 1 枚分、レベル 2 は 2 枚分。2 枚分につき心光 1。回数無制限）。
-     * 状態は変わらない（`null`）。ただし勝利が成立したら終局へ、72 で超過が解消したら 70 へ戻る（{@see self::irAfterFreeAction()}）。
+     * 後の遷移は状態ごとに違う（{@see self::irAfterFreeAction()}）。
      *
      * @param list<int> $cardIds
      */
@@ -71,15 +71,23 @@ trait FreeActions
     }
 
     /**
-     * フリーアクションの後の遷移。勝利が成立していれば終局、そうでなければその状態に留まる（`null`）。
-     * 手札上限の捨て札（72）は、超過が解消したら 70 へ戻るので上書きする。
+     * フリーアクションの後の遷移。勝利が成立していれば終局、そうでなければ {@see self::irStayTransition()}。
      */
     protected function irAfterFreeAction(int $playerId): ?string
     {
         // 勝利判定が溜めた通知（N21 scoreUpdated など）を送る
         $this->game->irSend(...$this->game->irTurn()->mutator->drain());
 
-        return $this->game->irGlobals()->endReason() !== null ? Transition::GAME_END : null;
+        return $this->game->irGlobals()->endReason() !== null ? Transition::GAME_END : $this->irStayTransition($playerId);
+    }
+
+    /**
+     * ゲームが続くときの遷移。`null` はその状態に留まる（args を取り直さない。31・61・62 は画面の選択を保つ。81）。
+     * 51・60・71・72 は上書きする（016 §A-4）。
+     */
+    protected function irStayTransition(int $playerId): ?string
+    {
+        return null;
     }
 
     /**

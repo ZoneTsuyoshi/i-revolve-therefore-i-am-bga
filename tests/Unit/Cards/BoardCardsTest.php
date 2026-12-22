@@ -37,7 +37,7 @@ final class BoardCardsTest extends TestCase
         [$two, $three] = [$this->roomCard(2), $this->roomCard(3)];
 
         $this->b->emit(Event::TURN_START);
-        $this->b->drive(['use', ['a' => 2, 'b' => 3]]);
+        $this->b->drive([['a' => 2, 'b' => 3]]);
 
         self::assertSame($three, $this->roomCard(2));
         self::assertSame($two, $this->roomCard(3));
@@ -45,7 +45,7 @@ final class BoardCardsTest extends TestCase
         $swapped = array_values(array_filter($this->b->notices, static fn ($n): bool => $n->type === 'roomsSwapped'))[0];
         self::assertSame('CARD', $swapped->args['kind']);
         self::assertArrayNotHasKey('type', $swapped->args['after'][0], '券面は誰も見ない');
-        self::assertSame(['CONFIRM_USE', 'SWAP_ROOM_CARDS'], $this->b->choices);
+        self::assertSame(['SWAP_ROOM_CARDS'], $this->b->choices, '確認を挟まない（016 §A-3）');
     }
 
     /** UT-52: 同じレベルでない 2 部屋・同じ部屋は拒否される。スキップなら何も起きない。 */
@@ -54,8 +54,6 @@ final class BoardCardsTest extends TestCase
         $this->b->fx->giveTableau(CardBench::P, [53]);
         $one = $this->roomCard(1);
         $this->b->emit(Event::TURN_START);
-        self::assertSame(Transition::CHOICE, $this->b->fx->kit->resolver->resolve()->transition);
-        $this->b->fx->kit->choices->answer(CardBench::P, ['use' => true]);
         self::assertSame(Transition::CHOICE, $this->b->fx->kit->resolver->resolve()->transition);
 
         foreach ([['a' => 1, 'b' => 2], ['a' => 2, 'b' => 2], ['a' => 2, 'b' => 13]] as $answer) {
@@ -81,7 +79,7 @@ final class BoardCardsTest extends TestCase
         $this->b->fx->memory->move($hand, MemoryLocation::UnderFloor, 2);
 
         $this->b->emit(Event::TURN_START);
-        $this->b->drive(['use', ['a' => 2, 'b' => 3]]);
+        $this->b->drive([['a' => 2, 'b' => 3]]);
 
         self::assertSame(3, $this->b->fx->rooms->floorAt(2));
         self::assertSame(2, $this->b->fx->rooms->floorAt(3));
@@ -94,8 +92,6 @@ final class BoardCardsTest extends TestCase
         $b->fx->giveTableau(CardBench::P, [56]);
         $b->emit(Event::TURN_START);
         $b->fx->kit->resolver->resolve();
-        $b->fx->kit->choices->answer(CardBench::P, ['use' => true]);
-        $b->fx->kit->resolver->resolve();
         $this->expectException(EffectViolation::class);
         $b->fx->kit->choices->answer(CardBench::P, ['a' => 1, 'b' => 2]);
     }
@@ -107,7 +103,7 @@ final class BoardCardsTest extends TestCase
         $this->b->fx->place(CardBench::P, 4);
 
         $this->b->emit(Event::TURN_START);
-        $this->b->drive(['use', ['pos' => 9]]);
+        $this->b->drive([['pos' => 9]]);
 
         self::assertSame(9, $this->b->fx->players->persona(CardBench::P));
         $context = $this->b->fx->globals->turnContext();
@@ -128,7 +124,7 @@ final class BoardCardsTest extends TestCase
         $room5 = $this->roomCard(5);
 
         $this->b->emit(Event::TURN_START);
-        $this->b->drive(['use', ['hand' => $hand, 'pos' => 5]]);
+        $this->b->drive([['hand' => $hand, 'pos' => 5]]);
 
         self::assertSame($hand, $this->roomCard(5));
         self::assertSame(MemoryLocation::Hand, $this->b->fx->memory->find($room5)?->location);
@@ -146,8 +142,6 @@ final class BoardCardsTest extends TestCase
         $this->b->fx->place(22, 6);
         $hand = $this->b->fx->giveHand(CardBench::P, [1])[0];
         $this->b->emit(Event::TURN_START);
-        $this->b->fx->kit->resolver->resolve();
-        $this->b->fx->kit->choices->answer(CardBench::P, ['use' => true]);
         $this->b->fx->kit->resolver->resolve();
 
         foreach ([['hand' => $hand, 'pos' => 6], ['hand' => $hand, 'pos' => 1], ['hand' => $hand, 'pos' => 4]] as $answer) {

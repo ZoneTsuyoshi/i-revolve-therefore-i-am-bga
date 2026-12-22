@@ -360,7 +360,7 @@ export function buildCardTexts() {
                 x: _('Number of Psychic Light {light} you hold'),
             },
             O006: {
-                name: _('Psychoanalysis Floor Goal'),
+                name: _('Psychoanalysis Tier Goal'),
                 condition: _('Perform Psychoanalysis 2 or more times in a single turn'),
                 x: _('Your Mind Track tier'),
             },

@@ -13,15 +13,18 @@ use Bga\Games\IRevolveThereforeIAm\Data\EffectFrame;
 use Bga\Games\IRevolveThereforeIAm\Data\EffectStack;
 use Bga\Games\IRevolveThereforeIAm\Effects\Context\GameEvent;
 use Bga\Games\IRevolveThereforeIAm\Effects\Context\GameView;
+use Bga\Games\IRevolveThereforeIAm\Effects\Ops\Board\RecallActivate;
 use Bga\Games\IRevolveThereforeIAm\Effects\Trigger\ConflictResolver;
 use Bga\Games\IRevolveThereforeIAm\Effects\Trigger\TriggeredEffect;
 use Bga\Games\IRevolveThereforeIAm\Effects\Trigger\TriggerCollector;
 use Bga\Games\IRevolveThereforeIAm\Material\EffectLimit;
+use Bga\Games\IRevolveThereforeIAm\Material\RecallGroup;
 
 /**
  * 誘発した効果を解決スタックの frame にする（008 §4.2、§6.3、006 §7.5）。
  * 1 つだけ、または衝突が無いときは固定順の `SPEC_RUN` を並べ、衝突する対があれば `ORDER_EFFECTS` を 1 つ積む。
  * 「してもよい」の効果（`EffectSpec::$optional`）は、解決の番が来たところで `CONFIRM_USE` を聞く（門付きの frame）。
+ * ただし、続く選択がスキップできるとき（M071 の交換の想起効果）は、確認を重ねない（016 §A-3）。
  */
 final class TriggerPlanner
 {
@@ -110,7 +113,9 @@ final class TriggerPlanner
 
         $frames = [];
         foreach ($this->resolver->fixedOrder($effects) as $e) {
-            $frames[] = EffectFrame::specRun($e->spec->id, $owner, $e->source, $e->payload, $e->spec->optional);
+            $confirm = $e->spec->optional
+                && (RecallActivate::eventRecall($e->spec, $e->payload)['group'] ?? null) !== RecallGroup::EXCHANGE;
+            $frames[] = EffectFrame::specRun($e->spec->id, $owner, $e->source, $e->payload, $confirm);
             if ($e->spec->unit) {
                 // 効果 1 つの解決ごとが手札上限の単位（ターン開始時の効果。008 §6.9）
                 $frames[] = EffectFrame::handLimitCheck($owner);

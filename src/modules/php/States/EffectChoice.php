@@ -39,6 +39,7 @@ class EffectChoice extends GameState
             descriptionMyTurn: clienttranslate('${you} must make a choice'),
             transitions: [
                 Transition::ANSWERED => StateId::EFFECT_RESOLVE,
+                Transition::REFRESH => StateId::EFFECT_CHOICE,
                 Transition::GAME_END => StateId::GAME_END,
             ],
         );
@@ -108,6 +109,14 @@ class EffectChoice extends GameState
         $this->game->irSend(...$this->game->irTurn()->choices->auto($playerId));
 
         return $this->irNext();
+    }
+
+    /**
+     * 待っている選択が手札に依存するなら、70 へ戻して作り直す。そうでなければ入り直すだけ（016 §A-4）。
+     */
+    protected function irStayTransition(int $playerId): ?string
+    {
+        return $this->game->irTurn()->choices->reopenIfHandDependent() ? Transition::ANSWERED : Transition::REFRESH;
     }
 
     private function irNext(): string

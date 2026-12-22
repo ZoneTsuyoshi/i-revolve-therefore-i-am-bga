@@ -40,6 +40,7 @@ class Construct extends GameState
             transitions: [
                 Transition::ACT => StateId::EFFECT_RESOLVE,
                 Transition::END => StateId::EFFECT_RESOLVE,
+                Transition::REFRESH => StateId::CONSTRUCT,
                 Transition::GAME_END => StateId::GAME_END,
             ],
         );
@@ -48,6 +49,11 @@ class Construct extends GameState
     public function onEnteringState(): void
     {
         $this->game->irEnterPhase(GamePhase::Construct);
+    }
+
+    protected function irStayTransition(int $playerId): ?string
+    {
+        return Transition::REFRESH;
     }
 
     /**

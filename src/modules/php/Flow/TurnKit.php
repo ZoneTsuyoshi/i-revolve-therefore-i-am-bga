@@ -93,19 +93,20 @@ final class TurnKit
         $this->triggers = new TriggerPlanner(new TriggerCollector($view, $specs, $conditions), new ConflictResolver(), $view, $stack);
         $arrival = new SpiritArrival($spirits, $players, $globals, $stack, $specs, $this->triggers, $nameOf);
         $this->mutator = new StoredGameMutator($memory, $rooms, $spirits, $egos, $players, $globals, $stack, $arrival, $nameOf, $victoryCheck);
+        $availability = new ActionAvailabilityService($this->composePlanner, $this->analysisPlanner);
         $this->engine = new EffectEngine(
             $view,
             $this->mutator,
             $specs,
             new OpRegistry(),
-            new ActionAvailabilityService($this->composePlanner, $this->analysisPlanner),
+            $availability,
         );
         $runner = new FrameRunner($stack, $this->triggers);
         $this->handLimit = new HandLimit($memory, $players, $stack);
         $this->resolver = new EffectResolver($stack, $runner, $this->engine, $this->handLimit, $globals, $specs, $conditions, $this->mutator, $nameOf);
         $this->choices = new ChoiceFlow($stack, $runner, $this->engine, $view, $this->mutator, $specs, $this->triggers);
         $this->recall = new RecallPhase($memory, $players, $rooms, $globals, $stack, new RecallTimesQuery($active), $specs, $nameOf);
-        $this->floor = new FloorActionPhase($rooms, $players, $globals, $stack, $this->engine, $nameOf);
+        $this->floor = new FloorActionPhase($rooms, $players, $globals, $stack, $this->engine, $nameOf, $specs, $availability);
         $this->construct = new ConstructPhase($players, $globals, $stack, $this->composePlanner, $this->analysisPlanner);
         $frames = new ActionFrames($stack, $runner, $this->engine, $globals);
         $this->compose = new ComposeAction(

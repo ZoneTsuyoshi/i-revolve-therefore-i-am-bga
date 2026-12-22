@@ -40,8 +40,8 @@ class Analysis extends GameState
             $game,
             id: StateId::ANALYSIS,
             type: StateType::ACTIVE_PLAYER,
-            description: clienttranslate('${actplayer} must perform a Psychoanalysis'),
-            descriptionMyTurn: clienttranslate('${you} must perform a Psychoanalysis'),
+            description: clienttranslate('${actplayer} may perform a Psychoanalysis'),
+            descriptionMyTurn: clienttranslate('${you} may perform a Psychoanalysis'),
             transitions: [
                 Transition::DONE => StateId::EFFECT_RESOLVE,
                 Transition::GAME_END => StateId::GAME_END,
@@ -51,7 +51,7 @@ class Analysis extends GameState
 
     /**
      * 公開部分は文脈（`context`: FLOOR / TOKEN）、割引、進む先ごとのコスト（`destinations`）、軽減できる鍵の個数（`reduction`）、
-     * 心光の逓増、自己構成済みカードの鍵（`tableau`）、持つ鍵の種類ごとに払えるコスト（`keyServes`。M094 の読み替え込み）、払えるか（`canAnalyze`）。手札の鍵は `_private[本人]`（`hand`）。
+     * `cancelReturns`（やめると元の選択に戻るか。false なら行動を失う。016 §B-4）、心光の逓増、自己構成済みカードの鍵（`tableau`）、持つ鍵の種類ごとに払えるコスト（`keyServes`。M094 の読み替え込み）、払えるか（`canAnalyze`）。手札の鍵は `_private[本人]`（`hand`）。
      *
      * @return array<string, mixed>
      */

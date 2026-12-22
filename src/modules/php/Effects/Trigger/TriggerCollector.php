@@ -14,6 +14,7 @@ use Bga\Games\IRevolveThereforeIAm\Effects\Condition\ConditionContext;
 use Bga\Games\IRevolveThereforeIAm\Effects\Condition\ConditionEvaluator;
 use Bga\Games\IRevolveThereforeIAm\Effects\Context\GameEvent;
 use Bga\Games\IRevolveThereforeIAm\Effects\Context\GameView;
+use Bga\Games\IRevolveThereforeIAm\Effects\Ops\Board\RecallActivate;
 use Bga\Games\IRevolveThereforeIAm\Material\EffectKind;
 use Bga\Games\IRevolveThereforeIAm\Material\EffectLimit;
 use Bga\Games\IRevolveThereforeIAm\Material\EffectSpec;
@@ -89,12 +90,16 @@ final class TriggerCollector
 
     /**
      * 効果の `needs`（条件の一覧に無い、状態への前提）を満たすか。
+     * M071: 自己構成したカードの想起効果が使えないグループなら誘発しない（016 §A-1。Q-54）。
      * `UNDER_FLOOR_CARDS`（I04.2）: 止まった部屋（イベントの `room`）の床カードの下に想い出カードがある。
      *
      * @param array<string, scalar|null> $payload
      */
     private function needsMet(EffectSpec $spec, array $payload): bool
     {
+        if ((RecallActivate::eventRecall($spec, $payload)['allowed'] ?? true) === false) {
+            return false;
+        }
         if (($spec->params['needs'] ?? null) === 'UNDER_FLOOR_CARDS') {
             $room = $payload['room'] ?? null;
 
