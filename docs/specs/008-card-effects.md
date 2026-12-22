@@ -72,7 +72,7 @@
 | `hook` | イベントまたは問い合わせ | `TRIGGER` は EV-NN（複数可）、`MODIFIER` は修飾の ID（MD-NN） |
 | `conditions` | 条件の配列 | CD-NN の AND（§5.2）。トリガーの収集時に評価し、解決の開始時にもう一度評価する（§6.3） |
 | `ops` | 操作の列 | 原子操作（OP-NN）と制御構造（§3.2）。左から右へ順に実行する |
-| `optional` | 真偽 | 「してもよい」を含む効果は真。解決の前に `CONFIRM_USE` を聞く（§6.4）。偽なら自動で実行する |
+| `optional` | 真偽 | 「してもよい」を含む効果は真。解決の前に `CONFIRM_USE` を聞く（§6.4）。偽なら自動で実行する。（016 で変更: 子の操作がスキップできる選択を持つ効果（M052〜M057、M072、I05）は `CONFIRM_USE` を聞かず、その選択を直接出す） |
 | `limit` | 列挙 | `PER_EVENT`（イベントのたびに）/ `ONCE_PER_TURN`（1 ターンに 1 回。使用済みを記録する）。既定は `PER_EVENT` |
 | `unit` | 真偽 | この効果の解決が終わったとき、手札上限を確認する単位か（§6.9） |
 | `touches` | 資源記号の集合 | 同時に誘発したときの衝突判定に使う（§6.3）。既定は操作の `touches` の和集合 |
@@ -152,7 +152,7 @@ ops: [ CHOOSE_ONE( [ OP-10 COMPOSE(ctx=FLOOR, discount=1, optional=true) ],
 | --- | --- |
 | `SEQ` | 列を左から右へ順に実行する。先の操作の結果（例: 引いた後の手札）を後の操作が見る（ATHENA の「3 枚引く → 1 枚捨てる」） |
 | `CHOOSE_ONE` | 分岐のうち 1 つを選ぶ。「/」（APHRODITE、HEPHAESTUS）。選択は 51（`actChooseFloorAction`）で聞く（006 §5.3） |
-| `OPTIONAL` | 「してもよい」。`CONFIRM_USE`（効果ごと）または 61・62 の `actCancel`（行動ごと）で行わない選択ができる |
+| `OPTIONAL` | 「してもよい」。`CONFIRM_USE`（効果ごと）または 61・62 の `actCancel`（行動ごと）、選択のスキップ（016 で追加）で行わない選択ができる |
 | `REPEAT` | 値式で決まる回数だけ列を繰り返す（M090 の「3 枚につき」） |
 
 #### 3.3 値式（VE）
@@ -267,7 +267,7 @@ ops: [ CHOOSE_ONE( [ OP-10 COMPOSE(ctx=FLOOR, discount=1, optional=true) ],
 1. 同じイベントで複数の効果が誘発したら、同じ持ち主（= ターンプレイヤー。§4.1）の効果を 1 つの集合にまとめる。
 2. 集合の効果の「触る資源」（下表）を比べ、**衝突する効果の対が 1 つでもあれば**、`ORDER_EFFECTS`（ターンプレイヤーが「次に解決する効果」を 1 つずつ選ぶ。Q-29、FAQ 行 24・26）を聞く。
 3. 衝突する対が無ければ、結果が順序によらないので、**固定順**で自動に解決する（006 §7.5）。固定順は、そのカード自身の即時効果（EV-05 のとき）、次に効果 ID の昇順。
-4. 「してもよい」の効果は、解決の番が来たところで `CONFIRM_USE` を聞く（順序を選ぶときに、使わないことを先に決める必要はない）。
+4. 「してもよい」の効果は、解決の番が来たところで `CONFIRM_USE` を聞く（順序を選ぶときに、使わないことを先に決める必要はない）。（016 で変更: スキップできる選択を持つ効果（M052〜M057、M072、I05）は `CONFIRM_USE` を挟まず、番が来たところで選択（Skip つき）を出す）
 5. 同一の定義の効果（操作列と条件が同じ。M052 / M053 / M054、M055 / M056 / M057、M064 / M065 / M066）は互いに交換可能なので、対にしても衝突とみなさない。
 
 ##### 6.3.2 触る資源の記号
@@ -316,8 +316,8 @@ ops: [ CHOOSE_ONE( [ OP-10 COMPOSE(ctx=FLOOR, discount=1, optional=true) ],
 | 状況 | 判定 |
 | --- | --- |
 | ターン開始時に E03・E04・E05 | 衝突なし。固定順（E03 → E04 → E05）で自動 |
-| ターン開始時に E03 と I05 | 衝突（`H`）。`ORDER_EFFECTS` を聞く。I05 の「入れ替えてもよい」は番が来たところで `CONFIRM_USE` |
-| ターン開始時に M052 と M055 | 衝突なし。固定順で、それぞれ `CONFIRM_USE` |
+| ターン開始時に E03 と I05 | 衝突（`H`）。`ORDER_EFFECTS` を聞く。I05 の「入れ替えてもよい」は番が来たところで選択（Skip つき。016 で変更） |
+| ターン開始時に M052 と M055 | 衝突なし。固定順で、それぞれ選択（Skip つき。016 で変更） |
 | 精神階層を上げたとき M081 と第二階層のボーナス | 衝突（`H`）。`ORDER_EFFECTS`（FAQ 行 26: 場札を取ってから自己構成してよい） |
 | 精神階層を上げたとき M079・M080・M081 と第一階層のボーナス | M081 とボーナス（`D+` `H+`）は `H+` どうしで交換可能。衝突なし。固定順 |
 | M068 と M069（4 部屋以上） | M068 は修飾（自己構成の時点で働く）、M069 は `MOVE_ENDED` のトリガーで、順序の問題が起きない。FAQ 行 24 の「両方発動、順序は自由」は結果が同じで満たされる |
@@ -331,7 +331,7 @@ ops: [ CHOOSE_ONE( [ OP-10 COMPOSE(ctx=FLOOR, discount=1, optional=true) ],
 | `choice_kind` | 聞くもの | 公開 / private | スキップ | 既定（zombie） | 使う操作 |
 | --- | --- | --- | --- | --- | --- |
 | `ORDER_EFFECTS` | 次に解決する効果 | 公開 | 不可 | 効果 ID の昇順の先頭 | §6.3 |
-| `CONFIRM_USE` | 使う / 使わない | 公開 | 可（= 使わない） | 使わない | `optional` の効果、M062 の 2 回目 |
+| `CONFIRM_USE` | 使う / 使わない | 公開 | 可（= 使わない） | 使わない | `optional` の効果（スキップできる選択を持つものを除く。016 で変更）、M062 の 2 回目 |
 | `PICK_FIELD_CARD` | 場札から n 枚 | 公開 | 不可（場札が無ければ聞かない） | 場札の先頭から n 枚 | OP-02 |
 | `PICK_DISCARD` | 手札から n 枚を捨てる | 手札はクライアント | 不可 | レベル 1 を優先して手札の後ろから | OP-06 |
 | `SELECT_DISCARD_FOR_LIGHT` | 捨てる手札（0 枚可） | 手札はクライアント | 可 | 0 枚 | OP-07 |
@@ -592,12 +592,12 @@ frame の `origin`（006 §7.1）は、反応する効果が「何による獲�
 
 | 効果 ID | `name_id` | 種類 | 仕組み | hook | 条件 | 操作 / 修飾 | 任意 | 回数 | 触る資源 | 根拠・備考 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| M052.1 | `choice_and_future` | `TURN_START` | `TRIGGER` | EV-01 | — | `OPTIONAL( OP-17 SWAP_ROOM_MEMORY )` | 可 | PER_EVENT | `RM w` | 002 §6.4。入れ替える 2 つの部屋は同レベルで、人格のいる部屋も可【確定 R8-11（Q-60）】 |
-| M053.1 | `subjective_and_objective` | `TURN_START` | `TRIGGER` | EV-01 | — | `OPTIONAL( OP-17 SWAP_ROOM_MEMORY )` | 可 | PER_EVENT | `RM w` | 002 §6.4。入れ替える 2 つの部屋は同レベルで、人格のいる部屋も可【確定 R8-11（Q-60）】 |
-| M054.1 | `self_image` | `TURN_START` | `TRIGGER` | EV-01 | — | `OPTIONAL( OP-17 SWAP_ROOM_MEMORY )` | 可 | PER_EVENT | `RM w` | 002 §6.4。入れ替える 2 つの部屋は同レベルで、人格のいる部屋も可【確定 R8-11（Q-60）】 |
-| M055.1 | `catalog_of_memories` | `TURN_START` | `TRIGGER` | EV-01 | — | `OPTIONAL( OP-18 SWAP_ROOM_FLOOR )` | 可 | PER_EVENT | `RF w` | 床だけが動き、想い出カードは位置に残る【確定 R8-11（Q-60）】 |
-| M056.1 | `boundary_of_justice` | `TURN_START` | `TRIGGER` | EV-01 | — | `OPTIONAL( OP-18 SWAP_ROOM_FLOOR )` | 可 | PER_EVENT | `RF w` | 床だけが動き、想い出カードは位置に残る【確定 R8-11（Q-60）】 |
-| M057.1 | `sealed_choice` | `TURN_START` | `TRIGGER` | EV-01 | — | `OPTIONAL( OP-18 SWAP_ROOM_FLOOR )` | 可 | PER_EVENT | `RF w` | 床だけが動き、想い出カードは位置に残る【確定 R8-11（Q-60）】 |
+| M052.1 | `choice_and_future` | `TURN_START` | `TRIGGER` | EV-01 | — | `OPTIONAL( OP-17 SWAP_ROOM_MEMORY )` | 可 | PER_EVENT | `RM w` | 002 §6.4。入れ替える 2 つの部屋は同レベルで、人格のいる部屋も可【確定 R8-11（Q-60）】。016 で変更: `CONFIRM_USE` を挟まない |
+| M053.1 | `subjective_and_objective` | `TURN_START` | `TRIGGER` | EV-01 | — | `OPTIONAL( OP-17 SWAP_ROOM_MEMORY )` | 可 | PER_EVENT | `RM w` | 002 §6.4。入れ替える 2 つの部屋は同レベルで、人格のいる部屋も可【確定 R8-11（Q-60）】。016 で変更: `CONFIRM_USE` を挟まない |
+| M054.1 | `self_image` | `TURN_START` | `TRIGGER` | EV-01 | — | `OPTIONAL( OP-17 SWAP_ROOM_MEMORY )` | 可 | PER_EVENT | `RM w` | 002 §6.4。入れ替える 2 つの部屋は同レベルで、人格のいる部屋も可【確定 R8-11（Q-60）】。016 で変更: `CONFIRM_USE` を挟まない |
+| M055.1 | `catalog_of_memories` | `TURN_START` | `TRIGGER` | EV-01 | — | `OPTIONAL( OP-18 SWAP_ROOM_FLOOR )` | 可 | PER_EVENT | `RF w` | 床だけが動き、想い出カードは位置に残る【確定 R8-11（Q-60）】。016 で変更: `CONFIRM_USE` を挟まない |
+| M056.1 | `boundary_of_justice` | `TURN_START` | `TRIGGER` | EV-01 | — | `OPTIONAL( OP-18 SWAP_ROOM_FLOOR )` | 可 | PER_EVENT | `RF w` | 床だけが動き、想い出カードは位置に残る【確定 R8-11（Q-60）】。016 で変更: `CONFIRM_USE` を挟まない |
+| M057.1 | `sealed_choice` | `TURN_START` | `TRIGGER` | EV-01 | — | `OPTIONAL( OP-18 SWAP_ROOM_FLOOR )` | 可 | PER_EVENT | `RF w` | 床だけが動き、想い出カードは位置に残る【確定 R8-11（Q-60）】。016 で変更: `CONFIRM_USE` を挟まない |
 | M058.1 | `eve_of_observation` | `ACTIVATED` | `TRIGGER` | EV-06 | CD-08(ACTION) ∧ CD-09 | `OP-03 GAIN_LIGHT(1, origin=EFFECT)` | — | PER_EVENT | `L+` | FAQ 行 11（I02 は反応しない）。M088 による階層上昇には反応しない【確定 R8-1（Q-50）】 |
 | M059.1 | `contradictory_axiom` | `CONSTANT` | `MODIFIER` | MD-04 | — | `LIGHT_SCHEDULE(context=ANALYSIS, table=[1,1,2,2,3])` | — | — | — | FAQ 行 15・16・17。6 回目以降は n 個 |
 | M060.1 | `afterimage_of_that_day` | `CONSTANT` | `MODIFIER` | MD-01 | CD-13(level=2) | `COMPOSE_ENERGY_DELTA(-1)` | — | — | — | FAQ 行 18（0 未満にならない） |
@@ -605,14 +605,14 @@ frame の `origin`（006 §7.1）は、反応する効果が「何による獲�
 | M062.1 | `self_contradiction` | `ACTIVATED` | `MODIFIER` | MD-11 | CD-04(想起フェイズ開始時の部屋) | `RECALL_TIMES(2)` | 2 回目は可 | — | — | FAQ 行 12・13・14。ターンプレイヤーの発動だけが 2 回 |
 | M063.1 | `closed_album` | `CONSTANT` | `MODIFIER` | MD-04 | — | `LIGHT_SCHEDULE(context=MOVE, table=[1,1,2,2,3])` | — | — | — | FAQ 行 15・17 |
 | M064.1 | `preserved_moment` | `ACTIVATED` | `MODIFIER` | MD-06 | CD-05 | `MOVE_LOCK_REDUCTION(reduction=1)` | — | — | — | FAQ 行 21・22、Q-70。重ねて最大 -2（錠前は 2 個） |
-| M065.1 | `amid_contemplation` | `ACTIVATED` | `MODIFIER` | MD-06 | CD-05 | `MOVE_PAYMENT_GRANT(key=WILD, src=EFFECT)` | — | ONCE_PER_TURN | — | FAQ 行 21・22。3 枚あっても錠前は 2 つ |
-| M066.1 | `great_leader` | `ACTIVATED` | `MODIFIER` | MD-06 | CD-05 | `MOVE_PAYMENT_GRANT(key=WILD, src=EFFECT)` | — | ONCE_PER_TURN | — | FAQ 行 21・22。3 枚あっても錠前は 2 つ |
+| M065.1 | `amid_contemplation` | `ACTIVATED` | `MODIFIER` | MD-06 | CD-05 | `MOVE_LOCK_REDUCTION(reduction=1)` | — | — | — | FAQ 行 21・22、Q-70。重ねて最大 -2（錠前は 2 個） |
+| M066.1 | `great_leader` | `ACTIVATED` | `MODIFIER` | MD-06 | CD-05 | `MOVE_LOCK_REDUCTION(reduction=1)` | — | — | — | FAQ 行 21・22、Q-70。重ねて最大 -2（錠前は 2 個） |
 | M067.1 | `great_minds_inspiration` | `ACTIVATED` | `TRIGGER` | EV-02, EV-03 | CD-01(4) | `OP-03 GAIN_LIGHT(1, origin=EFFECT)` | — | ONCE_PER_TURN | `L+` | FAQ 行 23・25。想起効果の移動も数える |
 | M068.1 | `summer_solstice_afternoon` | `ACTIVATED` | `MODIFIER` | MD-01 | CD-01(4) ∧ CD-12 | `COMPOSE_ENERGY_DELTA(-1)` | — | — | — | FAQ 行 24。最初の自己構成アクションにだけ効く【確定 R8-7（Q-56）】 |
 | M069.1 | `bonfire_of_hope` | `ACTIVATED` | `TRIGGER` | EV-02, EV-03 | CD-01(4) | `OP-02 GAIN_OPEN(1, origin=EFFECT)` | — | ONCE_PER_TURN | `O+ H+` | FAQ 行 24・25 |
 | M070.1 | `structure_of_the_terminus` | `CONSTANT` | `MODIFIER` | MD-04 | — | `LIGHT_SCHEDULE(context=COMPOSE, table=[1,1,2,2,3])` | — | — | — | FAQ 行 15・16・17 |
-| M071.1 | `lullaby` | `ACTIVATED` | `TRIGGER` | EV-05 | — | `OPTIONAL( OP-25 RECALL_ACTIVATE(card=自己構成したカード, who=持ち主, times=1, groups=DRAW,GAIN,EXCHANGE) )` | 可 | PER_EVENT | RC による | FAQ 行 14。`ALT_*` は使えない。`MOVE_NEXT_*` も使えない【確定 R8-5（Q-54）】 |
-| M072.1 | `beyond_the_mirror` | `TURN_START` | `TRIGGER` | EV-01 | — | `OPTIONAL( OP-16 WARP )` | 可 | PER_EVENT | `P w` `RM r` `RF r` | 002 §6.4。入室済みとは数えない【確定 R8-12（Q-61）】 |
+| M071.1 | `lullaby` | `ACTIVATED` | `TRIGGER` | EV-05 | — | `OPTIONAL( OP-25 RECALL_ACTIVATE(card=自己構成したカード, who=持ち主, times=1, groups=DRAW,GAIN,EXCHANGE) )` | 可 | PER_EVENT | RC による | FAQ 行 14。`ALT_*` は使えない。`MOVE_NEXT_*` も使えない【確定 R8-5（Q-54）】。016 で変更: 使えない種類なら誘発せず、`CONFIRM_USE` も通知も出さない。スキップできる選択を持つ種類（RC-05〜RC-07）でも `CONFIRM_USE` を挟まない |
+| M072.1 | `beyond_the_mirror` | `TURN_START` | `TRIGGER` | EV-01 | — | `OPTIONAL( OP-16 WARP )` | 可 | PER_EVENT | `P w` `RM r` `RF r` | 002 §6.4。入室済みとは数えない【確定 R8-12（Q-61）】。016 で変更: `CONFIRM_USE` を挟まない |
 | M073.1 | `severed_ring_of_thought` | `ACTIVATED` | `TRIGGER` | EV-05 | CD-06(WISDOM) | `OP-01 DRAW_DECK(1, origin=EFFECT)` | — | PER_EVENT | `D+ H+` | FAQ 行 24。自身の自己構成には反応しない【確定 R8-3（Q-52）】 |
 | M074.1 | `mending_the_heart` | `ACTIVATED` | `TRIGGER` | EV-05 | CD-06(EMOTION) | `OP-01 DRAW_DECK(1, origin=EFFECT)` | — | PER_EVENT | `D+ H+` | FAQ 行 24。自身の自己構成には反応しない【確定 R8-3（Q-52）】 |
 | M075.1 | `proof_of_friendship` | `ACTIVATED` | `TRIGGER` | EV-05 | CD-06(WILL) | `OP-01 DRAW_DECK(1, origin=EFFECT)` | — | PER_EVENT | `D+ H+` | FAQ 行 24。自身の自己構成には反応しない【確定 R8-3（Q-52）】 |
@@ -716,10 +716,10 @@ frame の `origin`（006 §7.1）は、反応する効果が「何による獲�
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | I01.1 | 巨匠 | `ACTIVATED` | `TRIGGER` | EV-05 | CD-07({1,3,5,7,9}) | `OP-01 DRAW_DECK(1, origin=EFFECT)` | — | PER_EVENT【確定 R8-16（Q-65）】 | `D+ H+` | 002 §9。I03 の代替でも枚数が目盛りに達すれば反応する【確定 R8-18（Q-67）】 |
 | I02.1 | 領事 | `CONSTANT` | `TRIGGER` | EV-07 | CD-10(SPIRIT_CARD) | `OP-03 GAIN_LIGHT(1, origin=EXTRA)` | — | PER_EVENT | `L+` | FAQ 行 11（M058 には反応しない）、行 27 |
-| I03.1 | 建築家 | `ACTIVATED` | `MODIFIER` | MD-09 | エネルギーを払う文脈 | `ARCHITECT_SUBSTITUTE` | 可 | — | `B w` `H w` | FAQ 行 32。比較するエネルギーは手札のカードの現在値（MD-02 込み）と、捨てるカードの印刷値【確定 R8-17（Q-66）】 |
+| I03.1 | 建築家 | `ACTIVATED` | `MODIFIER` | MD-09 | エネルギーを払う文脈 | `ARCHITECT_SUBSTITUTE` | 可 | — | `B w` `H w` | FAQ 行 32。比較するエネルギーは手札のカードの現在値（MD-02 込み）と、捨てるカードの印刷値【確定 R8-17（Q-66）】。016 で変更: 自己構成を行えるかの判定にも、入れ替えならできる場合を含める |
 | I04.1 | 論理学者 | `CONSTANT` | `MODIFIER` | MD-10 | 精神分析のコストを手札で払ったとき | `ANALYSIS_PAY_REDIRECT`（払った手札を `OP-20 PLACE_UNDER_FLOOR` に回す） | — | — | `F w` | 002 §9。現在の部屋から反時計回りに 1 枚ずつ【確定 R8-15（Q-64）】 |
 | I04.2 | 論理学者 | `ACTIVATED` | `TRIGGER` | EV-03 | 止まった部屋の床の下にカードがある | `OP-21 COLLECT_UNDER_FLOOR` | — | PER_EVENT | `F w` `H+` | FAQ 行 33（想起効果の移動先でも取る。上限超過は捨てる） |
-| I05.1 | 起業家 | `TURN_START` | `TRIGGER` | EV-01 | — | `OPTIONAL( OP-19 SWAP_HAND_ROOM )` | 可 | PER_EVENT | `H w` `RM w` `P r` | FAQ 行 34・35。手札のカードは裏向きで置く。入れ替えた部屋に止まれば通常の想起 |
+| I05.1 | 起業家 | `TURN_START` | `TRIGGER` | EV-01 | — | `OPTIONAL( OP-19 SWAP_HAND_ROOM )` | 可 | PER_EVENT | `H w` `RM w` `P r` | FAQ 行 34・35。手札のカードは裏向きで置く。入れ替えた部屋に止まれば通常の想起。016 で変更: `CONFIRM_USE` を挟まない |
 | I06.1 | 擁護者 | `ACTIVATED` | `TRIGGER` | EV-02 | CD-03 | `OP-01 DRAW_DECK(1, origin=EFFECT)` | — | ONCE_PER_TURN | `D+ H+` | 002 §9 |
 | I07.1 | 冒険家 | `ACTIVATED` | `TRIGGER` | EV-04 | — | `OP-01 DRAW_DECK(1, origin=EFFECT)` | — | ONCE_PER_TURN | `D+ H+` | FAQ 行 36・37。各ターンに初めて他の人格がいる部屋を通過したとき。経路の確定中に処理する（§6.2 の 5） |
 | I08.1 | 主人公 | `CONSTANT` | `MODIFIER` | MD-08 | 自己構成の文脈（ボーナスを含む） | `EXTRA_PAY_SCORE(max=2)` | 可 | — | `H w` | FAQ 行 38。追加で払ったカードは自己構成したカードの下に裏向きで置き、1 枚につきスコア +1 |
@@ -765,7 +765,7 @@ frame の `origin`（006 §7.1）は、反応する効果が「何による獲�
 | X-11 | M079〜M081 と精神分析ボーナス | 衝突するときだけ順序を選ぶ（場札を取ってから自己構成してよい） | FAQ 行 26、§6.3 |
 | X-12 | M068 と M069（4 部屋以上） | 両方発動。M068 は最初の自己構成の時点で働く修飾、M069 は移動終了時のトリガーで、順序の問題は生じない | FAQ 行 24 |
 | X-13 | M067 の 1 ターン 1 回 | 4 部屋に達したときに 1 回。8 部屋でも 1 回。想起効果の移動で 4 部屋に達してもよい | FAQ 行 23・25 |
-| X-14 | M064〜M066 の重複 | 3 枚とも自己構成でき、それぞれ万能鍵 1 つ。最初のレベル 2 の入室だけ。万能移動鍵トークンは得ない | FAQ 行 21・22 |
+| X-14 | M064〜M066 の重複 | 3 枚とも自己構成でき、それぞれ移動コスト（錠前）を 1 減らす（重ねて最大 -2）。最初のレベル 2 の入室だけ。万能鍵も万能移動鍵トークンも得ない（016 で変更: Q-70 に合わせた） | FAQ 行 21・22、Q-70 |
 | X-15 | I03 と M098 | 比較は M098 の手札での現在のエネルギー。感情鍵を持つカードを捨てると捨てた後の値で比べる | FAQ 行 32 |
 | X-16 | I03 と I01 | 捨てて自己構成すると枚数が戻る。目盛りの枚数なら I01 が反応する【確定 R8-18（Q-67）】 | 002 §9 |
 | X-17 | I08 と精神分析ボーナスの自己構成 | ボーナスの自己構成でも追加で 2 枚まで払える | FAQ 行 38 |
@@ -959,7 +959,7 @@ PHPUnit。`Effects/` はフレームワーク無しで動くので、`GameView` 
 | UT-22 | M096: 移動で意志鍵を万能鍵として使い、知恵の錠前を払える。精神分析では払えない | FAQ 行 20 |
 | UT-23 | M096 を持ち、自己構成済みに知恵鍵・感情鍵・意志鍵があるとき、O007 は 31 の中で獲得できる。51 や 60 では獲得できない。M094 も同様に 62 の中だけ | FAQ 行 29 |
 | UT-24 | M061: 意志を M003（手札）、知恵・感情を M082（手札）で払えば発動。1 つを心光・万能移動鍵トークン・万能鍵で払えば発動しない。M096 があれば意志鍵のカードで払った分は意志として数える | FAQ 行 19・20 |
-| UT-25 | M064〜M066 の 3 枚があるとき、最初のレベル 2 の入室だけ万能鍵が 3 つ使え（錠前 2 つなので実際は 2 つ）、2 回目のレベル 2 の入室には使えない。万能移動鍵トークンは増えない | FAQ 行 21・22 |
+| UT-25 | M064〜M066 の 3 枚があるとき、最初のレベル 2 の入室だけ移動コスト（錠前）が最大 2 減り（錠前 2 つなので 0 個）、2 回目のレベル 2 の入室では減らない。万能鍵も万能移動鍵トークンも増えない（016 で変更: Q-70 に合わせた） | FAQ 行 21・22、Q-70 |
 | UT-26 | 移動の検証で、周遊ボーナスの心光・万能移動鍵トークンが、その部屋の後の部屋の支払いに使える | T8-5 |
 | UT-27 | `next_compose_discount`: 自己構成アクションの完了で消費。キャンセルでは消費しない。ボーナスと M089 の無料の自己構成では消費しない【確定 R8-6（Q-55）】。ターン終了で消える | FAQ 行 10、R8-6（Q-55） |
 
@@ -990,7 +990,7 @@ PHPUnit。`Effects/` はフレームワーク無しで動くので、`GameView` 
 | UT-48 | I07: 経路の途中の部屋、またはスキップした四隅（レベル 2）の部屋に他の人格がいれば 1 枚引く（1 ターンに 1 回）。止まっただけ、想起効果の移動では引かない | FAQ 行 36・37・51、R8-14（Q-71） |
 | UT-49 | I08: 手札を 2 枚まで追加で払うとスコア +1 ずつ。精神分析ボーナスの自己構成でも払える | FAQ 行 38 |
 | UT-50 | E01 は自己構成のエネルギー -1、E02 は精神分析コスト -1、E03・E04・E05 はターン開始時に引く / 心光 / 万能移動鍵トークン | 002 §9 |
-| UT-51 | ターン開始時: E03 / E04 / E05 は衝突せず自動（固定順）。E03 と I05 は `ORDER_EFFECTS`。M052〜M057 と M072 は番が来たところで `CONFIRM_USE` | Q-29 |
+| UT-51 | ターン開始時: E03 / E04 / E05 は衝突せず自動（固定順）。E03 と I05 は `ORDER_EFFECTS`。M052〜M057 と M072 は番が来たところで、`CONFIRM_USE` を挟まずに選択（Skip つき）を出す（016 で変更） | Q-29 |
 | UT-52 | M072: ワープ後は入室済みに数えない。12 部屋の入室には 1 周して再入室が要る。M052〜M054 は同レベル、M055〜M057 はレベル 1 の部屋の床だけを入れ替える（想い出カードは残る） | 002 §6.4、R8-11・R8-12 |
 
 #### 12.4 想起

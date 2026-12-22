@@ -117,9 +117,9 @@
 | M094 | 精神分析時、知恵鍵を万能鍵として使える | `{constant} : {analyze} / {wisdom} = {wild}` |
 | M095 | 自己構成時、感情鍵のカードを X 枚横向きにして エネルギー −X | `{constant} : {construct} {emotion}{tap} / ×X => {energy} -X`（L-2 で調整: 1 行目が入らなかったので ×X を 2 行目へ） |
 | M096 | 移動フェイズ中、意志鍵を万能鍵として使える | `{constant} : {move} / {will} = {wild}` |
-| M097 | 自己構成済みの知恵鍵 1 つにつき 心光 +1 | `{instant} : {light} +1 {per} {wisdom}` |
-| M098 | 保有時、感情鍵 1 つにつき このカードのエネルギー −1 | `{held} : {energy} -1 {per} {emotion}` |
-| M099 | 自己構成済みの意志鍵 1 つにつき 場札 +1 | `{instant} : {open} +1 {per} {will}` |
+| M097 | 自己構成済みの知恵鍵 1 つにつき 心光 +1 | `{instant} : {light} +1 / {per} {built} {wisdom}`（016 で変更） |
+| M098 | 保有時、感情鍵 1 つにつき このカードのエネルギー −1 | `{held} : {energy} -1 / {per} {built} {emotion}`（016 で変更） |
+| M099 | 自己構成済みの意志鍵 1 つにつき 場札 +1 | `{instant} : {open} +1 / {per} {built} {will}`（016 で変更） |
 
 ### 4. 想起効果（13 種）
 
@@ -129,12 +129,12 @@
 | OPEN_DRAW_1 | `{open} +1` |
 | LIGHT_1 | `{light} +1` |
 | NEXT_COMPOSE_DISCOUNT_1 | `{construct} {energy} -1（印刷は {energy} -1 だけ。床アクションなどと同じく「自己構成の」を補う）` |
-| DISCARD_FOR_LIGHT | `{mem} -X => {light} +X` |
-| SWAP_HAND_FIELD | `{hand} {swap} {open_row} ×X`（L-2 で調整: 手札と場札の入れ替えと分かるよう、手札を足した） |
-| SWAP_SAME_COST | `{built} {swap} {mem} ={energy}`（L-2 で調整: 括弧を外して 1 行に収めた） |
-| ALT_ANALYSIS / ALT_COMPOSE | `{floor} {alt} {analyze} / {floor} {alt} {construct}` |
-| ALT_…_DISCOUNT_1 | `{floor} {alt} {analyze} -1` / `{floor} {alt} {construct} -1`（L-2 で調整: 括弧を外して 1 行に収めた） |
-| MOVE_NEXT_LV1 / LV2 | 効果の無いカード（2 行の大きな欄）: `{meeple_go} {room1} / => {open} +1 {floor}`（LV2 は `{room2}`）。効果のあるカード（1 行の欄）: `{meeple_go}{room1} {open} +1`（LV2 は `{room2}`。L-2 で調整: ⇒ と床アクションを省いて 1 行に収めた。`RECALL_COMPACT_FORMULAS`） |
+| DISCARD_FOR_LIGHT | 効果の無いカード: `{mem} -X / => {light} +X`。効果のあるカード: `{mem} -X => {light} +X`（016 で変更） |
+| SWAP_HAND_FIELD | 効果の無いカード: `{hand} {swap} / {open_row} ×X`。効果のあるカード: `{hand} {swap} {open_row} ×X`（L-2 で調整: 手札と場札の入れ替えと分かるよう、手札を足した。016 で変更: 効果の無いカードだけ 2 行にする） |
+| SWAP_SAME_COST | 効果の無いカード: `{built} {swap} / {mem} ={energy}`。効果のあるカード: `{built} {swap} {mem} ={energy}`（L-2 で調整: 括弧を外して 1 行に収めた。016 で変更: 効果の無いカードだけ 2 行にする） |
+| ALT_ANALYSIS / ALT_COMPOSE | 効果の無いカード: `{floor} {alt} / {analyze}`、`{floor} {alt} / {construct}`。効果のあるカード: `{floor} {alt} {analyze}`、`{floor} {alt} {construct}`（016 で変更: 効果の無いカードだけ 2 行にする） |
+| ALT_…_DISCOUNT_1 | 効果の無いカード: `{floor} {alt} / {analyze} -1`、`{floor} {alt} / {construct} -1`。効果のあるカード: `{floor} {alt} {analyze} -1`、`{floor} {alt} {construct} -1`（L-2 で調整: 括弧を外して 1 行に収めた。016 で変更: 効果の無いカードだけ 2 行にする） |
+| MOVE_NEXT_LV1 / LV2 | 効果の無いカード（3 行の大きな欄。016 で変更）: `{meeple_go} {room1} / => {open} +1 / => {floor}`（LV2 は `{room2}`）。効果のあるカード（1 行の欄）: `{meeple_go}{room1} {open} +1`（LV2 は `{room2}`。L-2 で調整: ⇒ と床アクションを省いて 1 行に収めた。`RECALL_COMPACT_FORMULAS`） |
 
 ### 5. 自我・精神・目標
 
