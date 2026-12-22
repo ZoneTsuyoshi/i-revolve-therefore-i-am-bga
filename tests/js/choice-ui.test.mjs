@@ -88,15 +88,15 @@ test('B-2: 札の svg の部品と記号の b はタグに戻し、他の b は�
 });
 
 test('B-3: 行えない選択肢は無効（理由つき）。possible が無いものは行える。全部 false なら全部有効', () => {
-  const some = floorChoices('F04', [{ kind: 'FLOOR', possible: false }, { kind: 'ALT_ANALYSIS' }]);
+  const some = floorChoices('F04', [{ kind: 'FLOOR' }, { kind: 'ALT_ANALYSIS' }], { FLOOR: false });
   assert.deepEqual(some.map((o) => [o.disabled, o.reason]), [[true, 'construct'], [false, null]]);
-  const none = floorChoices('F12', [{ kind: 'FLOOR_A', possible: false }, { kind: 'FLOOR_B', possible: false }]);
+  const none = floorChoices('F12', [{ kind: 'FLOOR_A' }, { kind: 'FLOOR_B' }], { FLOOR_A: false, FLOOR_B: false });
   assert.deepEqual(none.map((o) => o.disabled), [false, false]);
 });
 
 test('B-3: 51 は部屋名をタイトルに、ボタンは短い文', () => {
   const s = screen(FloorChooseState);
-  s.state.onEnteringState({ turnPlayer: 1, floor: 'F01', roomName: 'DEMETER', options: [{ kind: 'FLOOR' }, { kind: 'ALT_ANALYSIS', discount: 1, possible: false }] }, true);
+  s.state.onEnteringState({ turnPlayer: 1, floor: 'F01', roomName: 'DEMETER', options: [{ kind: 'FLOOR' }, { kind: 'ALT_ANALYSIS', discount: 1 }], _private: { possible: { FLOOR: true, ALT_ANALYSIS: false } } }, true);
   assert.equal(s.out.title, 'DEMETER: ${you} must choose a floor action');
   assert.deepEqual(s.labels(), ['Draw', 'Psychoanalysis instead (cost -1)']);
   assert.equal(s.out.buttons[1].params.disabled, true);
@@ -104,10 +104,10 @@ test('B-3: 51 は部屋名をタイトルに、ボタンは短い文', () => {
 });
 
 const composeArgs = (/** @type {Record<string, unknown>} */ extra = {}) => ({
-  turnPlayer: 1, context: 'PHASE', light: 0, lightTotals: [1, 3, 6], maxLightUses: 0, canCompose: true, _private: { hand: [{ id: 5, type: 5, level: 1, need: 1, composable: true }] }, ...extra,
+  turnPlayer: 1, context: 'PHASE', light: 0, lightTotals: [1, 3, 6], maxLightUses: 0, _private: { canCompose: true, hand: [{ id: 5, type: 5, level: 1, need: 1, composable: true }] }, ...extra,
 });
 const analysisArgs = (/** @type {Record<string, unknown>} */ extra = {}) => ({
-  turnPlayer: 1, context: 'FLOOR', destinations: [{ id: 'R1A', tier: 1, cost: { WISDOM: 1 } }, { id: 'R1B', tier: 1, cost: { WILL: 1 } }], tableau: [], light: 0, lightTotals: [1, 3, 6], canAnalyze: false, ...extra,
+  turnPlayer: 1, context: 'FLOOR', destinations: [{ id: 'R1A', tier: 1, cost: { WISDOM: 1 } }, { id: 'R1B', tier: 1, cost: { WILL: 1 } }], tableau: [], light: 0, lightTotals: [1, 3, 6], _private: { canAnalyze: false }, ...extra,
 });
 
 test('B-4: cancelReturns が false のときだけ Skip（行動を失う）。無ければ Cancel', () => {
@@ -127,7 +127,7 @@ test('B-5: 行き先のボタンは左右で示す。割引があれば付ける
   assert.equal(spiritSide('R1C', ['R1A', 'R1C', 'R2']), 'right');
   assert.equal(spiritSide('R2', ['R1A', 'R1C', 'R2']), null);
   const s = screen(AnalysisState);
-  s.state.onEnteringState(analysisArgs({ reduction: 1, canAnalyze: true }), true);
+  s.state.onEnteringState(analysisArgs({ reduction: 1, _private: { canAnalyze: true } }), true);
   assert.deepEqual(s.labels().slice(0, 2).map((l) => l.replace(/: .*\(/, ': (')), ['Tier 1, left card: (cost -1)', 'Tier 1, right card: (cost -1)']);
   const effect = screen(ChoiceState);
   effect.state.onEnteringState(choice('PICK_SPIRIT_BRANCH', 'M071', { candidates: ['R1A', 'R1B'] }), true);
@@ -135,7 +135,7 @@ test('B-5: 行き先のボタンは左右で示す。割引があれば付ける
 });
 
 test('B-6: 捨てて心光が増えたら、心光の上限と払えるかを計算し直す', () => {
-  const compose = composeAfterDiscard(composeFromArgs(composeArgs({ canCompose: false })), [], 3);
+  const compose = composeAfterDiscard(composeFromArgs(composeArgs({ _private: { canCompose: false, hand: [{ id: 5, type: 5, level: 1, need: 1, composable: true }] } })), [], 3);
   assert.equal(compose.maxLightUses, 2);
   assert.equal(compose.canCompose, true);
   const analysis = analysisFromArgs(analysisArgs());
@@ -144,7 +144,7 @@ test('B-6: 捨てて心光が増えたら、心光の上限と払えるかを計
   assert.equal(after.maxLightUses, 1);
   assert.equal(after.canAnalyze, true);
   const rooms = Array.from({ length: 12 }, (_v, i) => ({ pos: i + 1, level: 1, lock: 'WISDOM', locks: 1, bonus: 'NONE' }));
-  const move = boardFromArgs({ position: 1, rooms, maxRooms: 24, canMove: false, resources: { light: 0, wildUp: 0, lightCosts: [1, 2], lockReduction: 0 }, keyServes: { WISDOM: ['WISDOM'] }, tableau: [] });
+  const move = boardFromArgs({ position: 1, rooms, maxRooms: 24, _private: { canMove: false }, resources: { light: 0, wildUp: 0, lightCosts: [1, 2], lockReduction: 0 }, keyServes: { WISDOM: ['WISDOM'] }, tableau: [] });
   assert.equal(afterDiscard(move, [], 0).canMove, false);
   assert.equal(afterDiscard(move, [], 1).canMove, true);
 });
@@ -213,4 +213,12 @@ test('B-3: 60 の「Construct a card」は、行えないとき灰色にして�
   assert.deepEqual(button(false, true), { disabled: false, tooltip: undefined, token: false });
   assert.deepEqual(button(false, false), { disabled: true, tooltip: 'There is no card you can construct', token: true });
   assert.deepEqual(button(true, false), { disabled: true, tooltip: 'You already constructed in the Construction phase', token: true });
+});
+
+test('51: 可否は _private から読む。_private が無い他人・観戦者でも例外を出さず、全部有効', () => {
+  const args = { turnPlayer: 1, floor: 'F01', roomName: 'DEMETER', options: [{ kind: 'FLOOR', possible: false }, { kind: 'ALT_ANALYSIS', discount: 1 }] };
+  assert.doesNotThrow(() => screen(FloorChooseState).state.onEnteringState(args, false));
+  const s = screen(FloorChooseState);
+  s.state.onEnteringState(args, true);
+  assert.deepEqual(floorChoices('F01', args.options).map((o) => o.disabled), [false, false]);
 });

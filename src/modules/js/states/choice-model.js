@@ -261,16 +261,18 @@ const FLOOR_ACTION_NEEDS = /** @type {Record<string, 'construct' | 'analyze'>} *
 });
 
 /**
- * 床アクションの選択肢に、ボタンを無効にするかと理由を付ける。`possible` が無い選択肢は行えるものとする。全部行えないときは全部有効（進めるように）。
+ * 床アクションの選択肢に、ボタンを無効にするかと理由を付ける。`possible`（本人の `_private`。kind → 行えるか）に無い選択肢は行えるものとする。
+ * 全部行えないときは全部有効（進めるように）。
  * @param {string} floorId
- * @param {{ kind: string, discount?: number, possible?: boolean }[]} options
+ * @param {{ kind: string, discount?: number }[]} options
+ * @param {Record<string, unknown>} [possible]
  * @returns {{ kind: string, discount: number, disabled: boolean, reason: 'construct' | 'analyze' | null }[]}
  */
-export function floorChoices(floorId, options) {
-  const any = options.some((option) => option.possible !== false);
+export function floorChoices(floorId, options, possible = {}) {
+  const any = options.some((option) => possible[String(option.kind)] !== false);
   return options.map((option) => {
     const kind = String(option.kind);
-    const disabled = any && option.possible === false;
+    const disabled = any && possible[kind] === false;
     let need = FLOOR_ACTION_NEEDS[`${floorId}:${kind}`] ?? null;
     if (kind === 'ALT_COMPOSE') {
       need = 'construct';

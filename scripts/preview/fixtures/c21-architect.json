@@ -23,7 +23,6 @@
                     36
                 ],
                 "maxLightUses": 2,
-                "canCompose": true,
                 "tapCandidates": [],
                 "extraMax": 0,
                 "_private": {
@@ -133,7 +132,8 @@
                                 138,
                                 117
                             ]
-                        ]
+                        ],
+                        "canCompose": true
                     }
                 }
             }

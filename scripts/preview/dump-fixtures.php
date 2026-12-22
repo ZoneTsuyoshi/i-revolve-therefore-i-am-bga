@@ -72,7 +72,7 @@ seat($rig, [11 => 1, 22 => 4, 33 => 7, 44 => 10]);
 $rig->startTurn(11, 1, GamePhase::Move);
 $rig->handSize(11, 5);
 $moveArgs = static fn(PreviewRig $r, int $p): array => (static function (array $d) use ($p): array {
-    return ['turnPlayer' => $p, ...$d['public'], '_private' => [$p => ['hand' => $d['hand']]]];
+    return ['turnPlayer' => $p, ...$d['public'], '_private' => [$p => $d['private']]];
 })($r->move->planningData($p));
 writeJson($outDir, '4p-early', scene($rig, 11, 'Move', $moveArgs($rig, 11)));
 

@@ -18,6 +18,7 @@ use Bga\Games\IRevolveThereforeIAm\Material\Mechanism;
 use Bga\Games\IRevolveThereforeIAm\Material\Op;
 use Bga\Games\IRevolveThereforeIAm\Material\Origin;
 use Bga\Games\IRevolveThereforeIAm\Material\OwnerScope;
+use IRevolveTests\Support\AssertsPublicArgs;
 use IRevolveTests\Support\ArrayCatalog;
 use IRevolveTests\Support\MoveFixture;
 use PHPUnit\Framework\TestCase;
@@ -29,6 +30,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class AnalysisActionTest extends TestCase
 {
+    use AssertsPublicArgs;
+
     private const P = 11;
 
     private MoveFixture $fx;
@@ -224,6 +227,8 @@ final class AnalysisActionTest extends TestCase
 
         $args = $this->fx->kit->analysis->args(self::P);
         self::assertSame(1, $args['public']['reduction']);
+        self::assertTrue($args['private']['canAnalyze']);
+        self::assertHidesAvailability($args['public']);
         $this->assertRejected('R1A', self::pay([], self::hand($a, 'WISDOM')), 'remove exactly');
         $this->assertRejected('R1A', self::pay(['WISDOM' => 2], self::hand($a, 'WISDOM')), 'remove');
         $this->assertRejected('R1A', self::pay(['WILL' => 1], self::hand($a, 'WISDOM')), 'remove');

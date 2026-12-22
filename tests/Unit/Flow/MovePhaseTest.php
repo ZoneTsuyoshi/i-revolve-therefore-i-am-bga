@@ -16,6 +16,7 @@ use Bga\Games\IRevolveThereforeIAm\Material\FloorCards;
 use Bga\Games\IRevolveThereforeIAm\Material\KeyType;
 use Bga\Games\IRevolveThereforeIAm\Material\Op;
 use Bga\Games\IRevolveThereforeIAm\Material\TokenKind;
+use IRevolveTests\Support\AssertsPublicArgs;
 use IRevolveTests\Support\MoveFixture;
 use PHPUnit\Framework\TestCase;
 
@@ -24,6 +25,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class MovePhaseTest extends TestCase
 {
+    use AssertsPublicArgs;
+
     private const P = 11;
     private const TOKEN = ['src' => 'TOKEN'];
     private const LIGHT = ['src' => 'LIGHT'];
@@ -452,6 +455,18 @@ final class MovePhaseTest extends TestCase
 
     // ---- args ----
 
+    /** 払える移動があるかは手札から分かるので、本人の側にだけ入る。 */
+    public function testPlanningDataKeepsCanMovePrivate(): void
+    {
+        $this->fx->place(self::P, 5);
+        $this->fx->lock(6, KeyType::WISDOM);
+
+        $data = $this->fx->phase->planningData(self::P);
+
+        self::assertFalse($data['private']['canMove']);
+        self::assertHidesAvailability($data['public']);
+    }
+
     public function testPlanningDataIsEnoughToPlanARoute(): void
     {
         $fx = $this->fx;
@@ -468,14 +483,15 @@ final class MovePhaseTest extends TestCase
         self::assertSame(['pos' => 4, 'level' => 2, 'lock' => $public['rooms'][3]['lock'], 'locks' => 2, 'bonus' => 'LIGHT'], $public['rooms'][3]);
         self::assertSame(['light' => 4, 'wildUp' => 2], array_intersect_key($public['resources'], ['light' => 0, 'wildUp' => 0]));
         self::assertSame([1, 2, 3, 4], array_slice($public['resources']['lightCosts'], 0, 4));
-        self::assertTrue($public['canMove']);
+        self::assertTrue($data['private']['canMove']);
+        self::assertHidesAvailability($public);
         self::assertSame(24, $public['maxRooms']);
         self::assertSame(['WISDOM', 'WILL', 'EMOTION'], $public['keyServes']['WILD']);
         self::assertSame(['WISDOM'], $public['keyServes']['WISDOM']);
         self::assertSame(['WISDOM', 'WILL', 'EMOTION'], $public['keyServes']['WILL'], 'M096: 意志鍵は万能鍵としても使える');
         self::assertCount(1, $public['tableau']);
         self::assertSame(['WILL', 'WILL'], $public['tableau'][0]['keys']);
-        self::assertSame(['WISDOM', 'EMOTION'], $data['hand'][0]['keys']);
+        self::assertSame(['WISDOM', 'EMOTION'], $data['private']['hand'][0]['keys']);
         self::assertArrayNotHasKey('hand', $public, '手札は公開部分に入れない');
     }
 }

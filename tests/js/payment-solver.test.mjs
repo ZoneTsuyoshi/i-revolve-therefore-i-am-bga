@@ -28,7 +28,7 @@ function board({ position = 1, locks = {}, hand = [], tableau = [], light = 0, w
     rooms.push({ pos, level: [1, 4, 7, 10].includes(pos) ? 2 : 1, lock: locks[pos] ?? W, bonus: BONUS[pos] ?? 'NONE' });
   }
   return boardFromArgs({
-    position, rooms, maxRooms: 24, canMove, resources: { light, wildUp, lightCosts, lockReduction }, keyServes, tableau, _private: { 99: { hand } },
+    position, rooms, maxRooms: 24, resources: { light, wildUp, lightCosts, lockReduction }, keyServes, tableau, _private: { 99: { hand, canMove } },
   });
 }
 
@@ -291,8 +291,8 @@ function analysisBoard({ destinations = [{ id: 'R1A', tier: 1, cost: { [W]: 1 } 
     uses++;
   }
   return analysisFromArgs({
-    turnPlayer: 99, context: 'FLOOR', reduction, destinations, tableau, light, lightTotals, maxLightUses: uses, canAnalyze: true,
-    ...(keyServes === undefined ? {} : { keyServes }), _private: { 99: { hand } },
+    turnPlayer: 99, context: 'FLOOR', reduction, destinations, tableau, light, lightTotals, maxLightUses: uses,
+    ...(keyServes === undefined ? {} : { keyServes }), _private: { 99: { hand, canAnalyze: true } },
   });
 }
 
@@ -392,7 +392,7 @@ function composeArgs({ context = 'PHASE', hand = [], light = 0, lightTotals = [1
     uses++;
   }
   return {
-    turnPlayer: 99, context, light, lightTotals, maxLightUses: uses, canCompose: true, tapCandidates, extraMax, _private: { 99: { hand } },
+    turnPlayer: 99, context, light, lightTotals, maxLightUses: uses, tapCandidates, extraMax, _private: { 99: { hand, canCompose: true } },
   };
 }
 

@@ -23,7 +23,6 @@
                     36
                 ],
                 "maxLightUses": 2,
-                "canCompose": true,
                 "tapCandidates": [],
                 "extraMax": 2,
                 "_private": {
@@ -72,7 +71,8 @@
                                 "composable": true
                             }
                         ],
-                        "architectPairs": []
+                        "architectPairs": [],
+                        "canCompose": true
                     }
                 }
             }

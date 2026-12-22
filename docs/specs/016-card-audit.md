@@ -68,7 +68,7 @@ M052〜M057・M072・I05 は、`CONFIRM_USE` のあとにスキップできる�
 
 #### A-5. 床アクションの選択（51）の `possible`
 
-`options` の各要素に、行えるかどうか（`possible`）を付ける。自己構成（I03 の入れ替えを含む）・精神分析が今は行えない選択肢は `false`。全部 `false` のときは全部選べるままにする（画面側の扱い。B-3）。サーバーは `false` の選択肢も拒否しない。
+選択肢ごとに、行えるかどうか（`possible`: kind → 真偽値）を返す。手札から分かる値なので、公開の `options` には入れず `_private[本人]` に入れる。自己構成（I03 の入れ替えを含む）・精神分析が今は行えない選択肢は `false`。全部 `false` のときは全部選べるままにする（画面側の扱い。B-3）。サーバーは `false` の選択肢も拒否しない。
 
 #### A-6. 状態の説明文
 
@@ -100,9 +100,9 @@ M052〜M057・M072・I05 は、`CONFIRM_USE` のあとにスキップできる�
 
 #### B-3. 床アクションの選択（51）のボタン
 
-ボタンを短くし、部屋名はタイトルに移す（`${card}: ${you} must choose a floor action`）。代替は `Construction instead`、`Construction instead (energy -1)`、`Psychoanalysis instead`、`Psychoanalysis instead (cost -1)`（全文はツールチップ）。`possible` が `false` の選択肢は無効（灰）にし、理由をツールチップに出す。全部 `false` なら全部有効。根拠: [G][g] B.2。
+ボタンを短くし、部屋名はタイトルに移す（`${card}: ${you} must choose a floor action`）。代替は `Construction instead`、`Construction instead (energy -1)`、`Psychoanalysis instead`、`Psychoanalysis instead (cost -1)`（全文はツールチップ）。`_private` の `possible` が `false` の選択肢は無効（灰）にし、理由をツールチップに出す。全部 `false` なら全部有効。根拠: [G][g] B.2。
 
-60 の「Construct a card」も、今は行えなければ無効（理由はツールチップ）。行えるかは手札から分かるので、トークンの可否と合わせて 60 の args の `_private[本人]`（`canPhaseCompose`・`canComposeToken`・`canAnalysisToken`）に入れる。サーバーは行えないときの `actStartCompose` も受け付ける。
+60 の「Construct a card」も、今は行えなければ無効（理由はツールチップ）。行えるかは手札から分かるので、トークンの可否と合わせて 60 の args の `_private[本人]`（`canPhaseCompose`・`canComposeToken`・`canAnalysisToken`）に入れる。31 の `canMove`、61 の `canCompose`、62 の `canAnalyze` も同じく `_private[本人]` に入れる。サーバーは行えないときの `actStartCompose` も受け付ける。
 
 #### B-4. 「やめると失う」自己構成・精神分析は Skip
 
@@ -114,7 +114,7 @@ M052〜M057・M072・I05 は、`CONFIRM_USE` のあとにスキップできる�
 
 #### B-6. 変換の後の画面側の計算
 
-31・61・62 で心光に変換した後、心光で払える上限（`maxLightUses`。args の逓増表から）と、払えるかどうか（`canAnalyze`・`canMove`・`canCompose`）を画面側で計算し直す。71・72 では、捨てたカードが選択に残らないようにする。根拠: [G][g] C.2・D.1。
+31・61・62 で心光に変換した後、心光で払える上限（`maxLightUses`。args の逓増表から）と、払えるかどうか（`_private` の `canAnalyze`・`canMove`・`canCompose`）を画面側で計算し直す。71・72 では、捨てたカードが選択に残らないようにする。根拠: [G][g] C.2・D.1。
 
 #### B-7. 自己構成の支払いのタイトル
 
@@ -199,7 +199,7 @@ M052〜M057・M072・I05 は、`CONFIRM_USE` のあとにスキップできる�
 | A-2 | PHPUnit: エネルギーが足りず入れ替えができるとき、トークンと床アクションの自己構成が行える |
 | A-3 | PHPUnit: M052・M055・M072・I05 が `CONFIRM_USE` を挟まず、スキップ可の選択を出す。M071 は引く・得るでだけ確認が残る |
 | A-4 | PHPUnit: 変換の後に選択が作り直され、手札が足りなければ自動で解決される |
-| A-5 | PHPUnit: 51 の args の `possible`（行えない・入れ替えだけ可・全部不可） |
+| A-5 | PHPUnit: 51 の args の `_private` の `possible`（公開部分には無い。行えない・入れ替えだけ可・全部不可） |
 | A-6 | プレビュー: 61・62 のタイトル |
 | A-7 | JS の単体テスト: O006 の英語名 |
 | B-1 | JS の単体テスト: 選択の種類ごとのタイトルの組み立て（出典と個数） |

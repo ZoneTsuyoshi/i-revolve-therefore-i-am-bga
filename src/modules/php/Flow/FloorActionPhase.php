@@ -55,40 +55,47 @@ final class FloorActionPhase
     }
 
     /**
-     * 選択肢の一覧。`possible` は今その行動を行えるか（自己構成・精神分析だけが false になりうる。016 §A-5）。
-     * 画面の案内用で、false の選択肢も選べる。
+     * 51 の args。`options` は公開情報だけから決まる。行えるか（`possible`: kind → 真偽値）は手札で決まるので、
+     * ターンプレイヤーだけに届く `_private[本人]` に入れる（016 §A-5）。
      *
-     * @return list<array{kind: string, branch?: int, discount?: int, possible: bool}>
+     * @return array<string, mixed>
+     */
+    public function args(): array
+    {
+        $turn = $this->globals->turnPlayer();
+        $floorId = sprintf('F%02d', $this->floorNumber());
+        $options = $this->options();
+
+        return [
+            'turnPlayer' => $turn,
+            'floor' => $floorId,
+            'roomName' => FloorCards::get($floorId)->roomName,
+            'options' => $options,
+            '_private' => [$turn => ['possible' => $this->possibility($options)]],
+        ];
+    }
+
+    /**
+     * 選択肢の一覧。
+     *
+     * @return list<array{kind: string, branch?: int, discount?: int}>
      */
     public function options(): array
     {
         $floorId = sprintf('F%02d', $this->floorNumber());
         $branches = $this->engine->branchCount($floorId);
-        $nodes = $this->engine->opsOf($floorId);
         $options = [];
         if ($branches > 0) {
             for ($branch = 0; $branch < $branches; $branch++) {
-                $options[] = [
-                    'kind' => 'FLOOR_' . chr(ord('A') + $branch),
-                    'branch' => $branch,
-                    'possible' => $this->possible([$nodes[0]->children[$branch]]),
-                ];
+                $options[] = ['kind' => 'FLOOR_' . chr(ord('A') + $branch), 'branch' => $branch];
             }
         } else {
-            $options[] = ['kind' => 'FLOOR', 'possible' => $this->possible($nodes)];
+            $options[] = ['kind' => 'FLOOR'];
         }
         foreach ($this->globals->turnContext()->floorAlternatives as $alternative) {
             $kind = ActionKind::tryFrom((string) ($alternative['kind'] ?? ''));
             if ($kind !== null) {
-                $discount = (int) ($alternative['discount'] ?? 0);
-                $turn = $this->globals->turnPlayer();
-                $options[] = [
-                    'kind' => 'ALT_' . $kind->value,
-                    'discount' => $discount,
-                    'possible' => $kind === ActionKind::ANALYSIS
-                        ? $this->availability->canAnalyze($turn, $discount)
-                        : $this->availability->canCompose($turn, ComposeContext::FLOOR, $discount),
-                ];
+                $options[] = ['kind' => 'ALT_' . $kind->value, 'discount' => (int) ($alternative['discount'] ?? 0)];
             }
         }
 
@@ -96,11 +103,37 @@ final class FloorActionPhase
     }
 
     /**
+     * 選択肢ごとの、今その行動を行えるか（自己構成・精神分析だけが false になりうる。016 §A-5）。
+     * 画面の案内用で、false の選択肢も選べる。
+     *
+     * @param list<array{kind: string, branch?: int, discount?: int}> $options
+     * @return array<string, bool>
+     */
+    private function possibility(array $options): array
+    {
+        $turn = $this->globals->turnPlayer();
+        $nodes = $this->engine->opsOf(sprintf('F%02d', $this->floorNumber()));
+        $possible = [];
+        foreach ($options as $option) {
+            $kind = $option['kind'];
+            $discount = $option['discount'] ?? 0;
+            $possible[$kind] = match (true) {
+                $kind === 'ALT_' . ActionKind::ANALYSIS->value => $this->availability->canAnalyze($turn, $discount),
+                str_starts_with($kind, 'ALT_') => $this->availability->canCompose($turn, ComposeContext::FLOOR, $discount),
+                isset($option['branch']) => $this->canPerform([$nodes[0]->children[$option['branch']]]),
+                default => $this->canPerform($nodes),
+            };
+        }
+
+        return $possible;
+    }
+
+    /**
      * 床アクション（分岐）を行えるか。引く・得るを含むなら常に行える。自己構成・精神分析だけなら、どれかが行えるとき。
      *
      * @param list<EffectNode> $nodes
      */
-    private function possible(array $nodes): bool
+    private function canPerform(array $nodes): bool
     {
         $turn = $this->globals->turnPlayer();
         $turnDiscount = 0;

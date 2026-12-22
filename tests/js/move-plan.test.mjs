@@ -20,9 +20,9 @@ function board({ position = 1, locks = {}, hand = [], tableau = [], light = 0, w
     rooms.push({ pos, level: [1, 4, 7, 10].includes(pos) ? 2 : 1, lock: locks[pos] ?? W, locks: 1, bonus: BONUS[pos] ?? 'NONE' });
   }
   const args = {
-    position, rooms, maxRooms: 24, canMove,
+    position, rooms, maxRooms: 24,
     resources: { light, wildUp, lightCosts, lockReduction }, keyServes, tableau,
-    _private: { 99: { hand } },
+    _private: { 99: { hand, canMove } },
   };
   return boardFromArgs(args);
 }
@@ -248,4 +248,10 @@ test('keepReachableRoute: 入り直した盤面で歩ける先頭だけ残す', 
   // 隣でも次でもない部屋は残らない
   assert.deepEqual(keepReachableRoute(b, [5]), []);
   assert.deepEqual(keepReachableRoute(b, []), []);
+});
+
+test('可否は _private から読む。public にあっても使わず、_private が無くても例外を出さない', () => {
+  assert.equal(boardFromArgs({ canMove: true }).canMove, false);
+  assert.equal(boardFromArgs({ _private: { 99: { canMove: true } } }).canMove, true);
+  assert.equal(boardFromArgs({ _private: { canMove: true } }).canMove, true);
 });

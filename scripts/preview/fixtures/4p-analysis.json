@@ -107,7 +107,6 @@
                     36
                 ],
                 "maxLightUses": 1,
-                "canAnalyze": true,
                 "_private": {
                     "11": {
                         "hand": [
@@ -160,7 +159,8 @@
                                 ],
                                 "tapped": false
                             }
-                        ]
+                        ],
+                        "canAnalyze": true
                     }
                 }
             }

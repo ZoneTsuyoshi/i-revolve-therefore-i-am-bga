@@ -94,7 +94,6 @@
                     }
                 ],
                 "maxRooms": 24,
-                "canMove": true,
                 "resources": {
                     "light": 3,
                     "wildUp": 1,
@@ -252,7 +251,8 @@
                                 ],
                                 "tapped": false
                             }
-                        ]
+                        ],
+                        "canMove": true
                     }
                 }
             }

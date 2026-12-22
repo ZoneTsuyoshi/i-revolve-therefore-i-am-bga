@@ -19,6 +19,7 @@ use Bga\Games\IRevolveThereforeIAm\Material\KeyType;
 use Bga\Games\IRevolveThereforeIAm\Material\Mechanism;
 use Bga\Games\IRevolveThereforeIAm\Material\Op;
 use Bga\Games\IRevolveThereforeIAm\Material\OwnerScope;
+use IRevolveTests\Support\AssertsPublicArgs;
 use IRevolveTests\Support\ArrayCatalog;
 use IRevolveTests\Support\MoveFixture;
 use PHPUnit\Framework\TestCase;
@@ -29,6 +30,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class ComposeActionTest extends TestCase
 {
+    use AssertsPublicArgs;
+
     private const P = 11;
 
     private MoveFixture $fx;
@@ -429,9 +432,26 @@ final class ComposeActionTest extends TestCase
         self::assertSame([1, 3, 6, 10, 15, 21, 28, 36], $args['public']['lightTotals']);
         self::assertSame(3, $args['public']['maxLightUses']);
         self::assertArrayNotHasKey('hand', $args['public']);
+        self::assertHidesAvailability($args['public']);
+        self::assertTrue($args['private']['canCompose']);
         $need = array_column($args['private']['hand'], 'need', 'type');
         ksort($need);
         self::assertSame(['M001' => 2, 'M085' => 5], $need);
+    }
+
+    /** args: 払える手札が無ければ `canCompose` は false。本人にだけ届く。 */
+    public function testArgsTellOnlyTheOwnerThatNothingCanBeConstructed(): void
+    {
+        $this->fx->giveHand(self::P, [4, 2]);
+        $this->begin();
+        foreach ($this->fx->memory->inLoc(MemoryLocation::Hand, self::P) as $card) {
+            $this->fx->memory->move($card->id, MemoryLocation::discard(1));
+        }
+
+        $args = $this->fx->kit->compose->args(self::P);
+
+        self::assertFalse($args['private']['canCompose']);
+        self::assertHidesAvailability($args['public']);
     }
 
     /** 他のプレイヤーの行動としては操作できない。 */

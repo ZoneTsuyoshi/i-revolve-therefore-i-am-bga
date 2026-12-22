@@ -139,7 +139,7 @@ export function analysisFromArgs(args) {
     light: Math.max(0, int(a.light)),
     lightTotals: list(a.lightTotals).map(int),
     maxLightUses: Math.max(0, int(a.maxLightUses)),
-    canAnalyze: a.canAnalyze === true,
+    canAnalyze: priv.canAnalyze === true,
     keyServes,
   };
 }

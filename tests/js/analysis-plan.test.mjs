@@ -20,8 +20,8 @@ function board({ destinations = [{ id: 'R1A', tier: 1, cost: { [W]: 1 } }], tabl
     uses++;
   }
   return analysisFromArgs({
-    turnPlayer: 99, context: 'FLOOR', discount: 0, reduction, destinations, tableau, light, lightTotals, maxLightUses: uses, canAnalyze,
-    ...(keyServes === undefined ? {} : { keyServes }), _private: { 99: { hand } },
+    turnPlayer: 99, context: 'FLOOR', discount: 0, reduction, destinations, tableau, light, lightTotals, maxLightUses: uses,
+    ...(keyServes === undefined ? {} : { keyServes }), _private: { 99: { hand, canAnalyze } },
   });
 }
 const tab = (c, key = 0, f = W) => ({ src: 'TABLEAU', card: c, key, for: f });
@@ -165,4 +165,10 @@ test('analysisAfterDiscard: 捨てた手札を外し、心光を増やす', () =
   assert.deepEqual([...after.hand.keys()], [5]);
   assert.equal(after.light, b.light + 2);
   assert.equal(b.hand.size, 2);
+});
+
+test('可否は _private から読む。public にあっても使わず、_private が無くても例外を出さない', () => {
+  assert.equal(analysisFromArgs({ canAnalyze: true }).canAnalyze, false);
+  assert.equal(analysisFromArgs({ _private: { 99: { canAnalyze: true } } }).canAnalyze, true);
+  assert.equal(analysisFromArgs({ context: 'FLOOR' }).canAnalyze, false);
 });

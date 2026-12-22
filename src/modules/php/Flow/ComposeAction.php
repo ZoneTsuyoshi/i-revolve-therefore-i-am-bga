@@ -87,11 +87,14 @@ final class ComposeAction
                 'light' => $this->players->light($player),
                 'lightTotals' => $lightTotals,
                 'maxLightUses' => $this->planner->maxLightUses($player),
-                'canCompose' => $candidates !== [],
                 'tapCandidates' => $this->energy->tapCandidates($player, $context),
                 'extraMax' => $this->energy->extraPayMax($player),
             ],
-            'private' => ['hand' => $hand, 'architectPairs' => $this->planner->architectPairs($player, $context)],
+            'private' => [
+                'hand' => $hand,
+                'architectPairs' => $this->planner->architectPairs($player, $context),
+                'canCompose' => $candidates !== [],
+            ],
         ];
     }
 

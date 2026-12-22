@@ -10,15 +10,21 @@
                 "roomName": "DEMETER",
                 "options": [
                     {
-                        "kind": "FLOOR",
-                        "possible": true
+                        "kind": "FLOOR"
                     },
                     {
                         "kind": "ALT_ANALYSIS",
-                        "discount": 1,
-                        "possible": true
+                        "discount": 1
                     }
-                ]
+                ],
+                "_private": {
+                    "11": {
+                        "possible": {
+                            "FLOOR": true,
+                            "ALT_ANALYSIS": true
+                        }
+                    }
+                }
             }
         }
     },

@@ -59,8 +59,8 @@ class Move extends GameState
     /**
      * クライアントが経路を計画するための情報（007 §8.3、006 §5.1）。公開部分は部屋ごとの錠前（`rooms`: pos / level / lock / locks /
      * bonus）、資源（`resources`: 心光・表向きの万能移動鍵トークン・心光の逓増 `lightCosts`・MD-06 の錠前の軽減数 `lockReduction`。このターン最初のレベル 2 の入室の錠前の数を減らす。`rooms[].locks` は軽減前）、
-     * 自己構成済みカード（`tableau`）、鍵の読み替え（`keyServes`: 持つ鍵 → 払える錠前の種類）、`canMove`（払える移動があるか）。
-     * 手札は `_private[ターンプレイヤー].hand` にだけ入れる。
+     * 自己構成済みカード（`tableau`）、鍵の読み替え（`keyServes`: 持つ鍵 → 払える錠前の種類）。
+     * 手札（`hand`）と `canMove`（払える移動があるか。手札で決まる）は `_private[ターンプレイヤー]` にだけ入れる。
      *
      * @return array<string, mixed>
      */
@@ -72,7 +72,7 @@ class Move extends GameState
         return [
             'turnPlayer' => $turnPlayer,
             ...$data['public'],
-            '_private' => [$turnPlayer => ['hand' => $data['hand']]],
+            '_private' => [$turnPlayer => $data['private']],
         ];
     }
 

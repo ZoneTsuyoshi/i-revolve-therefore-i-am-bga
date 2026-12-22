@@ -96,7 +96,7 @@ export function composeFromArgs(args) {
     light: Math.max(0, int(a.light)),
     lightTotals: intList(a.lightTotals),
     maxLightUses: Math.max(0, int(a.maxLightUses)),
-    canCompose: a.canCompose === true,
+    canCompose: priv.canCompose === true,
     hand,
     tapCandidates: intList(a.tapCandidates),
     extraMax: Math.max(0, int(a.extraMax)),

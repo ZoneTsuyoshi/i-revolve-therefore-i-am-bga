@@ -63,10 +63,10 @@ final class MovePhase
     }
 
     /**
-     * 31 の args のうち、クライアントが経路を計画するための部分（公開情報のみ）と、本人の手札（`hand`）。
-     * 手札は呼び出し側が `_private` に入れる。
+     * 31 の args のうち、クライアントが経路を計画するための部分（公開情報のみ）と、本人だけに見せる部分
+     * （手札 `hand` と、払える移動があるか `canMove`）。`private` は呼び出し側が `_private` に入れる。
      *
-     * @return array{public: array<string, mixed>, hand: list<array<string, mixed>>}
+     * @return array{public: array<string, mixed>, private: array<string, mixed>}
      */
     public function planningData(int $player): array
     {
@@ -111,7 +111,6 @@ final class MovePhase
                 'position' => $board->position,
                 'rooms' => $rooms,
                 'maxRooms' => MovePlanner::MAX_ROOMS,
-                'canMove' => $this->planner->canMove($board),
                 'resources' => [
                     'light' => $board->lights,
                     'wildUp' => $board->wildUp,
@@ -121,7 +120,7 @@ final class MovePhase
                 'keyServes' => $serves,
                 'tableau' => $tableau,
             ],
-            'hand' => $hand,
+            'private' => ['hand' => $hand, 'canMove' => $this->planner->canMove($board)],
         ];
     }
 
