@@ -43,6 +43,8 @@ final class Transition
     public const HAND_LIMIT = 'handLimit';
     public const ANSWERED = 'answered';
     public const DISCARDED = 'discarded';
+    /** 同じ状態へ入り直して args を取り直す（51・60・71・72 のフリーアクションの後。016 §A-4） */
+    public const REFRESH = 'refresh';
     public const ASK = 'ask';
     public const SKIP = 'skip';
     public const NEXT = 'next';

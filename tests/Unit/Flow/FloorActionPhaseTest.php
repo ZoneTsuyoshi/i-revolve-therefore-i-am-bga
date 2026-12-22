@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace IRevolveTests\Unit\Flow;
 
 use Bga\Games\IRevolveThereforeIAm\Data\MemoryLocation;
+use Bga\Games\IRevolveThereforeIAm\Data\TurnContext;
 use Bga\Games\IRevolveThereforeIAm\Effects\EffectViolation;
 use Bga\Games\IRevolveThereforeIAm\Flow\ResolveResult;
 use Bga\Games\IRevolveThereforeIAm\Flow\StateId;
@@ -332,5 +333,48 @@ final class FloorActionPhaseTest extends TestCase
             self::assertSame(Transition::RESUME_CONSTRUCT, $result->transition, "floor $pos");
             self::assertSame(0, $fx->stack->count(), "floor $pos");
         }
+    }
+
+    /** 016 §A-5: 自己構成・精神分析だけの選択肢は、今は行えなければ `possible` が false。サーバーは拒否しない。 */
+    public function testImpossibleOptionsAreMarked(): void
+    {
+        // HEPHAESTUS: 自己構成（-1）/ 2 枚引く。手札が無いと自己構成はできない
+        $this->enter(12);
+        self::assertSame([false, true], array_column($this->fx->kit->floor->options(), 'possible'));
+
+        // -1 があるので、エネルギー 2 のカードをレベル 1 の 1 枚を捨てるだけで行える
+        $this->fx->giveHand(11, [1, 4]);
+        self::assertSame([true, true], array_column($this->fx->kit->floor->options(), 'possible'));
+    }
+
+    /** 全部の選択肢が行えなくても、選んで進められる。 */
+    public function testEveryOptionCanBeImpossibleAndIsStillAccepted(): void
+    {
+        $fx = $this->fx;
+        $this->enter(2); // ARTEMIS: 精神分析
+        $fx->globals->setTurnContext($this->withAlternative('COMPOSE', 1));
+        self::assertSame(['FLOOR', 'ALT_COMPOSE'], array_column($fx->kit->floor->options(), 'kind'));
+        self::assertSame([false, false], array_column($fx->kit->floor->options(), 'possible'));
+
+        $fx->kit->floor->choose('FLOOR');
+        self::assertSame(Transition::RESUME_CONSTRUCT, $this->resolve()->transition);
+    }
+
+    /** 心光を得る床（F10）は、精神分析ができなくても行える。代替の割引は判定に入る。 */
+    public function testGainsAreAlwaysPossibleAndDiscountsCount(): void
+    {
+        $fx = $this->fx;
+        $this->enter(10);
+        $fx->globals->setTurnContext($this->withAlternative('ANALYSIS', 1));
+
+        self::assertSame([true, false], array_column($fx->kit->floor->options(), 'possible'));
+    }
+
+    private function withAlternative(string $kind, int $discount): TurnContext
+    {
+        $context = $this->fx->globals->turnContext();
+        $context->floorAlternatives = [['kind' => $kind, 'discount' => $discount]];
+
+        return $context;
     }
 }

@@ -12,6 +12,9 @@ namespace Bga\Games\IRevolveThereforeIAm\Effects\Ops\Board;
 use Bga\Games\IRevolveThereforeIAm\Effects\Ops\AbstractOp;
 use Bga\Games\IRevolveThereforeIAm\Effects\Ops\OpAnswer;
 use Bga\Games\IRevolveThereforeIAm\Effects\Ops\OpContext;
+use Bga\Games\IRevolveThereforeIAm\Material\EffectSpec;
+use Bga\Games\IRevolveThereforeIAm\Material\MemoryCards;
+use Bga\Games\IRevolveThereforeIAm\Material\Op;
 use Bga\Games\IRevolveThereforeIAm\Material\RecallGroup;
 
 /**
@@ -25,6 +28,28 @@ final class RecallActivate extends AbstractOp
 {
     /** `card` に指定すると、誘発したイベント（EV-05）の `card_type`、つまり自己構成したカードの想起効果を使う（M071）。 */
     public const EVENT_CARD = 'EVENT_CARD';
+
+    /**
+     * 誘発した効果が、自己構成したカードの想起効果を使う場合の、その想起効果（M071。それ以外は null）。
+     * 使えないグループ（`allowed` が false）なら誘発させない。
+     *
+     * @param array<string, scalar|null> $payload 誘発したイベントの内容
+     * @return array{group: RecallGroup, allowed: bool}|null
+     */
+    public static function eventRecall(EffectSpec $spec, array $payload): ?array
+    {
+        $type = $payload['card_type'] ?? null;
+        foreach ($spec->steps() as $step) {
+            if ($step->node->atomicOp() === Op::RECALL_ACTIVATE && ($step->node->params['card'] ?? null) === self::EVENT_CARD && is_string($type)) {
+                $group = MemoryCards::get($type)->recall->group();
+                $groups = (array) ($step->node->params['groups'] ?? []);
+
+                return ['group' => $group, 'allowed' => $groups === [] || in_array($group, $groups, true)];
+            }
+        }
+
+        return null;
+    }
 
     public function execute(OpContext $context, OpAnswer $answer): array
     {

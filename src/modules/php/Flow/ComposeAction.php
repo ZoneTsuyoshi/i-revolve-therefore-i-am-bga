@@ -90,38 +90,8 @@ final class ComposeAction
                 'tapCandidates' => $this->energy->tapCandidates($player, $context),
                 'extraMax' => $this->energy->extraPayMax($player),
             ],
-            'private' => ['hand' => $hand, 'architectPairs' => $this->architectPairs($player, $context)],
+            'private' => ['hand' => $hand, 'architectPairs' => $this->planner->architectPairs($player, $context)],
         ];
-    }
-
-    /**
-     * I03（建築家）で入れ替えられる `[自己構成済みのカード ID, 手札のカード ID]` の組（`architect` が受け付けるものだけ）。
-     *
-     * @return list<array{int, int}>
-     */
-    private function architectPairs(int $player, ComposeContext $context): array
-    {
-        $tableau = $this->view->tableauIds($player);
-        $pairs = [];
-        foreach ($tableau as $tableauId) {
-            foreach ($this->view->handIds($player) as $handId) {
-                if (!$this->energy->architectSubstituteAllowed($player, $tableauId, $handId, $context)) {
-                    continue;
-                }
-                $type = $this->view->cardType($handId);
-                $duplicate = false;
-                foreach ($tableau as $otherId) {
-                    if ($otherId !== $tableauId && $this->view->cardType($otherId) === $type) {
-                        $duplicate = true;
-                    }
-                }
-                if (!$duplicate) {
-                    $pairs[] = [$tableauId, $handId];
-                }
-            }
-        }
-
-        return $pairs;
     }
 
     /**
@@ -215,11 +185,8 @@ final class ComposeAction
         if (!$this->energy->architectSubstituteAllowed($player, $tableauCardId, $newCardId, $context)) {
             throw new EffectViolation(clienttranslate('That substitution is not allowed'));
         }
-        $newType = $this->view->cardType($newCardId);
-        foreach ($this->view->tableauIds($player) as $otherId) {
-            if ($otherId !== $tableauCardId && $this->view->cardType($otherId) === $newType) {
-                throw new EffectViolation(clienttranslate('A card with the same name is already constructed'));
-            }
+        if (!in_array([$tableauCardId, $newCardId], $this->planner->architectPairs($player, $context), true)) {
+            throw new EffectViolation(clienttranslate('A card with the same name is already constructed'));
         }
         $notices = [];
         $name = ($this->nameOf)($player);

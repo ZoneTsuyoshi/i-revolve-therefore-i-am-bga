@@ -176,6 +176,15 @@ final class StateMachineTest extends TestCase
         }
     }
 
+    /** 016 §A-6: 61・62 は取り消せるので、説明文は `may`。 */
+    public function testCancellableActionsSayMay(): void
+    {
+        foreach ([61 => 'construct a Memory card', 62 => 'perform a Psychoanalysis'] as $id => $action) {
+            self::assertSame('${actplayer} may ' . $action, self::$states[$id]->description);
+            self::assertSame('${you} may ' . $action, self::$states[$id]->descriptionMyTurn);
+        }
+    }
+
     public function testPossibleActionsFollowNamingAndSignatureRules(): void
     {
         foreach (self::$states as $id => $state) {

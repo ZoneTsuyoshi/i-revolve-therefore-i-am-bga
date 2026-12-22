@@ -162,6 +162,35 @@ final class ChoiceFlow
     }
 
     /**
+     * 71 で待っている選択が手札に依存するなら、frame の待ちを解く（心光への変換の後。016 §A-4）。分岐・確認・進んだ段はそのままで、
+     * 70 が同じ段から評価し直す（選ぶ余地がなくなっていれば自動で解決する）。
+     *
+     * @return bool 解いたか（真なら 70 へ）
+     */
+    public function reopenIfHandDependent(): bool
+    {
+        $head = $this->stack->peek();
+        if ($head === null || $head->status !== EffectFrame::WAITING || $head->choice === null) {
+            return false;
+        }
+        $kind = ChoiceRequest::fromArray($head->choice)->kind;
+        if (
+            !in_array($kind, [
+                ChoiceKind::PICK_DISCARD,
+                ChoiceKind::SELECT_DISCARD_FOR_LIGHT,
+                ChoiceKind::SELECT_SWAP_HAND_FIELD,
+                ChoiceKind::SELECT_SWAP_SAME_COST,
+                ChoiceKind::ENTREPRENEUR_SWAP,
+            ], true)
+        ) {
+            return false;
+        }
+        $this->stack->markReady($head->id ?? throw new \LogicException('frame is not stored'));
+
+        return true;
+    }
+
+    /**
      * 71 にいるか（保留中の選択がエンジンの選択・確認・順序のいずれか）。
      */
     public function isWaiting(): bool

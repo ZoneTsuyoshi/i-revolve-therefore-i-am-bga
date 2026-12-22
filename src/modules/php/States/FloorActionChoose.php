@@ -39,14 +39,20 @@ class FloorActionChoose extends GameState
             descriptionMyTurn: clienttranslate('${you} must choose a floor action'),
             transitions: [
                 Transition::CHOSEN => StateId::EFFECT_RESOLVE,
+                Transition::REFRESH => StateId::FLOOR_ACTION_CHOOSE,
                 Transition::GAME_END => StateId::GAME_END,
             ],
         );
     }
 
+    protected function irStayTransition(int $playerId): ?string
+    {
+        return Transition::REFRESH;
+    }
+
     /**
      * 選択肢の一覧（`kind`: `FLOOR` / `FLOOR_A` / `FLOOR_B`（「/」の分岐。分岐の順）/ `ALT_ANALYSIS` / `ALT_COMPOSE`（想起効果の代替。
-     * `discount` はコスト・エネルギーの割引））と、現在の部屋の床カード。
+     * `discount` はコスト・エネルギーの割引。`possible` は今行えるか）と、現在の部屋の床カード。
      *
      * @return array<string, mixed>
      */

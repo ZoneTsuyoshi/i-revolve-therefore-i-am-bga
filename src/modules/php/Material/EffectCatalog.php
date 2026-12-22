@@ -372,7 +372,6 @@ final class EffectCatalog
             EffectKind::TURN_START,
             [Event::TURN_START],
             [$node],
-            optional: true,
             unit: true,
         );
         $lockReduction = ['reduction' => 1];
@@ -515,13 +514,12 @@ final class EffectCatalog
             modifier: $modifier,
             params: $params,
         );
-        $turnStart = static fn (string $card, EffectNode $node, bool $optional = false): EffectSpec => $trigger(
+        $turnStart = static fn (string $card, EffectNode $node): EffectSpec => $trigger(
             $card . '.1',
             $card,
             EffectKind::TURN_START,
             [Event::TURN_START],
             [$node],
-            optional: $optional,
             unit: true,
         );
         $draw = $effect(Op::DRAW_DECK, ['n' => 1]);
@@ -539,7 +537,7 @@ final class EffectCatalog
             $trigger('I04.2', 'I04', EffectKind::ACTIVATED, [Event::PERSONA_STOPPED], [EffectNode::op(Op::COLLECT_UNDER_FLOOR)], params: [
                 'needs' => 'UNDER_FLOOR_CARDS',
             ]),
-            $turnStart('I05', EffectNode::optional(EffectNode::op(Op::SWAP_HAND_ROOM), ChoiceKind::ENTREPRENEUR_SWAP), true),
+            $turnStart('I05', EffectNode::optional(EffectNode::op(Op::SWAP_HAND_ROOM), ChoiceKind::ENTREPRENEUR_SWAP)),
             $trigger('I06.1', 'I06', EffectKind::ACTIVATED, [Event::MOVE_ENDED], [$draw], [
                 ConditionRef::of(Condition::NO_WILD_TOKEN_USED),
             ], limit: EffectLimit::ONCE_PER_TURN),

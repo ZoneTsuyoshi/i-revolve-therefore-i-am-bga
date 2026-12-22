@@ -14,10 +14,15 @@ use Bga\Games\IRevolveThereforeIAm\Data\EffectStack;
 use Bga\Games\IRevolveThereforeIAm\Data\GlobalValues;
 use Bga\Games\IRevolveThereforeIAm\Data\PlayerValues;
 use Bga\Games\IRevolveThereforeIAm\Data\RoomRepository;
+use Bga\Games\IRevolveThereforeIAm\Effects\Catalog\SpecSource;
+use Bga\Games\IRevolveThereforeIAm\Effects\Context\ActionAvailability;
 use Bga\Games\IRevolveThereforeIAm\Effects\EffectEngine;
 use Bga\Games\IRevolveThereforeIAm\Effects\EffectViolation;
 use Bga\Games\IRevolveThereforeIAm\Material\ActionKind;
+use Bga\Games\IRevolveThereforeIAm\Material\ComposeContext;
+use Bga\Games\IRevolveThereforeIAm\Material\EffectNode;
 use Bga\Games\IRevolveThereforeIAm\Material\FloorCards;
+use Bga\Games\IRevolveThereforeIAm\Material\Op;
 
 /**
  * 50 `FloorActionStart` と 51 `FloorActionChoose`: 床アクションフェイズ（001 §8、006 §5.3）。
@@ -38,6 +43,8 @@ final class FloorActionPhase
         private readonly EffectStack $stack,
         private readonly EffectEngine $engine,
         private readonly \Closure $nameOf,
+        private readonly SpecSource $specs,
+        private readonly ActionAvailability $availability,
     ) {
     }
 
@@ -50,30 +57,81 @@ final class FloorActionPhase
     }
 
     /**
-     * 選択肢の一覧。
+     * 選択肢の一覧。`possible` は今その行動を行えるか（自己構成・精神分析だけが false になりうる。016 §A-5）。
+     * 画面の案内用で、false の選択肢も選べる。
      *
-     * @return list<array{kind: string, branch?: int, discount?: int}>
+     * @return list<array{kind: string, branch?: int, discount?: int, possible: bool}>
      */
     public function options(): array
     {
         $floorId = sprintf('F%02d', $this->floorNumber());
         $branches = $this->engine->branchCount($floorId);
+        $nodes = ($this->specs->find($floorId) ?? throw new \LogicException("unknown floor $floorId"))->ops;
         $options = [];
         if ($branches > 0) {
             for ($branch = 0; $branch < $branches; $branch++) {
-                $options[] = ['kind' => 'FLOOR_' . chr(ord('A') + $branch), 'branch' => $branch];
+                $options[] = [
+                    'kind' => 'FLOOR_' . chr(ord('A') + $branch),
+                    'branch' => $branch,
+                    'possible' => $this->possible([$nodes[0]->children[$branch]]),
+                ];
             }
         } else {
-            $options[] = ['kind' => 'FLOOR'];
+            $options[] = ['kind' => 'FLOOR', 'possible' => $this->possible($nodes)];
         }
         foreach ($this->globals->turnContext()->floorAlternatives as $alternative) {
             $kind = ActionKind::tryFrom((string) ($alternative['kind'] ?? ''));
             if ($kind !== null) {
-                $options[] = ['kind' => 'ALT_' . $kind->value, 'discount' => (int) ($alternative['discount'] ?? 0)];
+                $discount = (int) ($alternative['discount'] ?? 0);
+                $turn = $this->globals->turnPlayer();
+                $options[] = [
+                    'kind' => 'ALT_' . $kind->value,
+                    'discount' => $discount,
+                    'possible' => $kind === ActionKind::ANALYSIS
+                        ? $this->availability->canAnalyze($turn, $discount)
+                        : $this->availability->canCompose($turn, ComposeContext::FLOOR, $discount),
+                ];
             }
         }
 
         return $options;
+    }
+
+    /**
+     * 床アクション（分岐）を行えるか。引く・得るを含むなら常に行える。自己構成・精神分析だけなら、どれかが行えるとき。
+     *
+     * @param list<EffectNode> $nodes
+     */
+    private function possible(array $nodes): bool
+    {
+        $turn = $this->globals->turnPlayer();
+        $turnDiscount = 0;
+        $results = [];
+        while ($nodes !== []) {
+            $node = array_shift($nodes);
+            array_unshift($nodes, ...$node->children);
+            $discount = $node->intParam('discount', 0);
+            switch ($node->atomicOp()) {
+                case Op::DRAW_DECK:
+                case Op::GAIN_OPEN:
+                case Op::GAIN_LIGHT:
+                    return true;
+                case Op::SET_TURN_COMPOSE_DISCOUNT:
+                    // まだ実行していない床の軽減（POSEIDON）を判定に入れる
+                    $turnDiscount = $node->intParam('n', 0);
+                    break;
+                case Op::COMPOSE:
+                    $results[] = $this->availability->canCompose($turn, ComposeContext::FLOOR, $discount + $turnDiscount);
+                    break;
+                case Op::ANALYZE:
+                    $results[] = $this->availability->canAnalyze($turn, $discount);
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        return $results === [] || in_array(true, $results, true);
     }
 
     /**
