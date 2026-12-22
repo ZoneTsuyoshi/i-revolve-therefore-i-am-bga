@@ -6,6 +6,7 @@ namespace IRevolveTests\Unit\Cards;
 
 use Bga\Games\IRevolveThereforeIAm\Data\PlayerValues;
 use Bga\Games\IRevolveThereforeIAm\Effects\Catalog\CatalogSpecSource;
+use Bga\Games\IRevolveThereforeIAm\Flow\Notification;
 use Bga\Games\IRevolveThereforeIAm\Flow\StateId;
 use Bga\Games\IRevolveThereforeIAm\Flow\Transition;
 use Bga\Games\IRevolveThereforeIAm\Material\ComposeContext;
@@ -16,7 +17,8 @@ use IRevolveTests\Support\MoveFixture;
 use PHPUnit\Framework\TestCase;
 
 /**
- * カード効果の点検（仕様書 016 §A）の回帰テスト: M071 の誘発（A-1）、建築家の入れ替えと自己構成の可否（A-2）、確認の重複（A-3）。定義は本番の `EffectCatalog` を使う。
+ * カード効果の点検（仕様書 016 §A）の回帰テスト: M071 の誘発（A-1）、建築家の入れ替えと自己構成の可否（A-2）、確認の重複（A-3）、
+ * O006 の英語名（A-7）。定義は本番の `EffectCatalog` を使う。
  */
 final class CardAuditTest extends TestCase
 {
@@ -150,6 +152,13 @@ final class CardAuditTest extends TestCase
             self::assertSame(Transition::COMPOSE, $b->fx->kit->resolver->resolve()->transition, "floor $pos");
             self::swap($b);
         }
+    }
+
+    // ---- A-7 ----
+
+    public function testPsychoanalysisTierGoalName(): void
+    {
+        self::assertSame('Psychoanalysis Tier Goal', Notification::objectiveName('O006'));
     }
 
     /**

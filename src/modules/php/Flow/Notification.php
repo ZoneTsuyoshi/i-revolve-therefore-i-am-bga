@@ -642,7 +642,7 @@ final class Notification
             'O003' => clienttranslate('Single-Engine Goal'),
             'O004' => clienttranslate('Hand Goal'),
             'O005' => clienttranslate('Psychic Light Goal'),
-            'O006' => clienttranslate('Psychoanalysis Floor Goal'),
+            'O006' => clienttranslate('Psychoanalysis Tier Goal'),
             'O007' => clienttranslate('Multi-Engine Goal'),
             default => throw new \InvalidArgumentException("unknown objective: $objectiveId"),
         };
