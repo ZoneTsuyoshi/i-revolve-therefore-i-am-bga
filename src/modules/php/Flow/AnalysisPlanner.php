@@ -119,11 +119,65 @@ final class AnalysisPlanner
     }
 
     /**
+     * 手札の一部を心光に変える（フリーアクション。001 §11-3）ことも数えて、精神分析を行えるか（016 A-12）。
+     * 精神分析の状態（62）の中でも変換できるので、62 に入るか・トークンを使えるかはこちらで判定する。
+     * 「今すぐ払えるか」は {@see self::canAnalyze()}。
+     *
+     * 手札の各カードは、鍵として払う・心光に変える・何もしない のどれか。払わないカードは全部まとめて変えるのが最も得
+     * （レベルの合計 2 につき心光 1。切り捨て）。そこで「コストのどれを何個払えるか」ごとに、払いに使う手札の重みの最小値を
+     * 求める（0-1 ナップサック型の DP）。状態の数はコストの本数の組（最大 5×5×5）なので、手札が多くても軽い。
+     */
+    public function canAnalyzeWithConversion(int $player, int $discount): bool
+    {
+        $lights = $this->players->light($player);
+        $tableau = [];
+        foreach ($this->view->tableauIds($player) as $cardId) {
+            if (!$this->view->isTapped($cardId)) {
+                $tableau[] = MemoryCards::get($this->view->cardType($cardId))->keys;
+            }
+        }
+        $hand = array_map(
+            fn (int $cardId) => MemoryCards::get($this->view->cardType($cardId)),
+            $this->view->handIds($player),
+        );
+        $handWeight = array_sum(array_map(static fn ($card): int => $card->level, $hand));
+
+        $reduction = $this->reduction($player, $discount);
+        foreach ($this->destinations($player) as $card) {
+            foreach ($this->removals($card->cost, min($reduction, array_sum($card->cost))) as $remaining) {
+                // 「コストの種類ごとの、払えた本数」→ そのために使う手札の重みの最小値
+                $states = [implode(',', array_fill(0, count($remaining), 0)) => 0];
+                foreach ($tableau as $keys) {
+                    $states = $this->cover($player, $states, $keys, $remaining, 0);
+                }
+                foreach ($hand as $held) {
+                    $states = $this->cover($player, $states, $held->keys, $remaining, $held->level);
+                }
+                foreach ($states as $covered => $weight) {
+                    $shortfall = array_sum($remaining) - array_sum(array_map('intval', explode(',', (string) $covered)));
+                    if ($shortfall <= $this->lightUsesFor($player, $lights + intdiv($handWeight - $weight, 2))) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * 心光でコストの鍵を何個分まで払えるか。
      */
     public function maxLightUses(int $player): int
     {
-        $lights = $this->players->light($player);
+        return $this->lightUsesFor($player, $this->players->light($player));
+    }
+
+    /**
+     * 心光を `$lights` 個持つとき、心光でコストの鍵を何個分まで払えるか。
+     */
+    private function lightUsesFor(int $player, int $lights): int
+    {
         $uses = 0;
         while ($uses < self::MAX_USES && $this->light->totalLights($player, ActionContext::ANALYSIS, $uses + 1) <= $lights) {
             $uses++;
@@ -217,6 +271,43 @@ final class AnalysisPlanner
         }
 
         return new AnalysisPlan($destination, array_values($tapped), array_values($discarded), $uses, $lights);
+    }
+
+    /**
+     * カード 1 枚の鍵を、まだ払えていないコストに割り当てるすべての方法（割り当てないことも含む）で状態を進める。
+     * 1 つでも割り当てたら、そのカードの重み `$weight` を足す。同じ状態は重みの小さいほうを残す。
+     *
+     * @param array<string, int> $states
+     * @param list<KeyType> $keys
+     * @param array<string, int> $cost
+     * @return array<string, int>
+     */
+    private function cover(int $player, array $states, array $keys, array $cost, int $weight): array
+    {
+        $types = array_keys($cost);
+        $result = $states;
+        foreach ($states as $covered => $used) {
+            $partial = [(string) $covered => true];
+            foreach ($keys as $held) {
+                foreach (array_keys($partial) as $from) {
+                    $counts = array_map('intval', explode(',', (string) $from));
+                    foreach ($types as $i => $type) {
+                        if ($counts[$i] >= $cost[$type] || !$this->keyView->canServeAs($player, $held, KeyType::from($type), ActionContext::ANALYSIS)) {
+                            continue;
+                        }
+                        $next = $counts;
+                        $next[$i]++;
+                        $partial[implode(',', $next)] = true;
+                    }
+                }
+            }
+            unset($partial[(string) $covered]);
+            foreach (array_keys($partial) as $next) {
+                $result[$next] = min($result[$next] ?? PHP_INT_MAX, $used + $weight);
+            }
+        }
+
+        return $result;
     }
 
     /**

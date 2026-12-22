@@ -8,11 +8,11 @@
  * 3. 選んだ資源は規則を守って各部屋の錠前に自動で割り当てられる（`solveMovePayment`）。ステータスバーに充足・不足・余りが出る
  * 4. 全部の錠前が払えたら「Confirm move」（割り当ての結果を `{rooms, payments}` にして送る）。Reset はない（010 §2.3）
  * ターンプレイヤーには、手札のレールの「Discard 2 for Psychic Light」（BGA 標準のボタン）と、獲得できる目標（青の「Claim Goal」）のフリーアクションも出す（006 §6.2。FreeActionsUi.js）。
- * 払える移動が無いときは「Stay」で空の経路を送る（Q-38）。
+ * 払える移動が無いときは「Stay」で空の経路を送る（Q-38）。手札を心光に変えれば移動できるときは、題でそのことを示す（016 A-12）。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import {
-  after, afterDiscard, boardFromArgs, keepReachableRoute, lightCostOf, lockTotal, payableCards, pruneSelection, reachableRooms, routeExtras, solveMovePayment, toInput, withoutDiscarded,
+  after, afterDiscard, boardFromArgs, canMoveAfterConversion, keepReachableRoute, lightCostOf, lockTotal, payableCards, pruneSelection, reachableRooms, routeExtras, solveMovePayment, toInput, withoutDiscarded,
 } from './move-plan.js';
 import { cumulativeOf, lightLimit, sortButtons } from './action-bar-model.js';
 import { FreeActionsUi } from './FreeActionsUi.js';
@@ -256,7 +256,7 @@ export class MoveState {
     }
 
     if (route.length === 0) {
-      bar.setTitle(board.canMove ? _('${you} must choose the next room') : _('${you} cannot afford to move'));
+      bar.setTitle(board.canMove ? _('${you} must choose the next room') : this.cannotMoveTitle(board));
     } else if (solution !== null) {
       // 経路は盤面の順番の札で見えるので文に出さない（011 §3.4）。鍵はアイコン（HTML）
       setTitleHtml(this.bga, '${status}', {
@@ -285,6 +285,17 @@ export class MoveState {
     }
     this.free.add();
     this.flushButtons();
+  }
+
+  /**
+   * 今は移動できないときの題。手札を心光に変えれば移動できるなら、そう伝える（016 A-12。Stay は残す）。
+   * @param {import('./move-plan.js').MoveBoard} board
+   * @returns {string}
+   */
+  cannotMoveTitle(board) {
+    return canMoveAfterConversion(board)
+      ? _('${you} may discard cards for Psychic Light to move, or stay')
+      : _('${you} cannot afford to move');
   }
 
   /**

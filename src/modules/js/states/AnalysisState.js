@@ -5,11 +5,12 @@
  * 流れ: 進む先を選ぶ（払えない先は無効。1 つなら自動）→ 払うものをまとめて選ぶ
  * （縦向きの自己構成済みカード・手札はクリックで選択のオン・オフ、心光はトークンを押して数量）。
  * 軽減で取り除く鍵と各コストへの割り当ては自動（`solveAnalysisPayment`）で、ステータスバーに充足・不足・余りが出る。
+ * 今は払えなくても手札を心光に変えれば払えるときは、題でそのことを示す（変換のボタンは手札のレール。016 A-12）。
  * 全部払えたら「Confirm」で `actAnalyze`。「Change destination」で進む先を選び直し、「Cancel」（赤・右端）で戻る。Reset はない（010 §2.3）。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import { ActionState } from './ActionState.js';
-import { analysisAfterDiscard, analysisFromArgs, canPay, destinationOf, lightCost, payableCards, solveAnalysisPayment, toPayment } from './analysis-plan.js';
+import { analysisAfterDiscard, analysisFromArgs, canPay, canPayAfterConversion, destinationOf, lightCost, payableCards, solveAnalysisPayment, toPayment } from './analysis-plan.js';
 import { lightLimit } from './action-bar-model.js';
 import { cardLabel, destinationLabel, neededText, cannotPayText, quantityTokenPick, spiritName, statusText } from './payment-ui.js';
 import { iconHtmlOf, setTitleHtml, textToHtml } from '../ui/status-title.js';
@@ -78,7 +79,7 @@ export class AnalysisState extends ActionState {
     }
     const bar = this.bga.statusBar;
     if (!board.canAnalyze || board.destinations.length === 0) {
-      bar.setTitle(_('${you} cannot pay for any psychoanalysis now'));
+      bar.setTitle(this.cannotPayTitle(board));
     } else if (destinationOf(board, this.destination) === undefined) {
       bar.setTitle(_('${you} may choose a Mind Track card to advance to'));
       this.drawDestinations(board);
@@ -91,6 +92,20 @@ export class AnalysisState extends ActionState {
     } else {
       this.button(_('Skip'), () => this.send('actCancel'), { color: 'secondary', tooltip: _('Do not psychoanalyze. This action is lost') });
     }
+  }
+
+  /**
+   * 今は払えないときの題。手札を心光に変えれば払えるなら、そう伝える（016 A-12）。
+   * @param {import('./analysis-plan.js').AnalysisBoard} board
+   * @returns {string}
+   */
+  cannotPayTitle(board) {
+    if (!canPayAfterConversion(board)) {
+      return _('${you} cannot pay for any psychoanalysis now');
+    }
+    return board.cancelReturns
+      ? _('${you} may discard cards for Psychic Light to pay, or cancel')
+      : _('${you} may discard cards for Psychic Light to pay, or skip');
   }
 
   /**
@@ -115,9 +130,19 @@ export class AnalysisState extends ActionState {
       const payable = canPay(board, destination);
       // 鍵はアイコンで出す。名前は読み上げとツールチップに残す（016 B-12）
       this.button(label, () => choose(destination.id), {
-        disabled: !payable, ariaLabel: plain, tooltip: payable ? plain : `${plain}. ${_('You cannot pay for this')}`,
+        disabled: !payable, ariaLabel: plain, tooltip: payable ? plain : `${plain}. ${this.cannotPayReason(board, destination)}`,
       });
     }
+  }
+
+  /**
+   * 今は払えない進み先の理由。手札を心光に変えれば払えるなら、そう伝える（016 A-12）。
+   * @param {import('./analysis-plan.js').AnalysisBoard} board
+   * @param {import('./analysis-plan.js').Destination} destination
+   * @returns {string}
+   */
+  cannotPayReason(board, destination) {
+    return canPayAfterConversion(board, [destination]) ? _('Discard cards for Psychic Light to pay for this') : _('You cannot pay for this');
   }
 
   /**

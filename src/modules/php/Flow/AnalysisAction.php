@@ -62,7 +62,7 @@ final class AnalysisAction
         }
         $hand = [];
         foreach ($this->view->handIds($player) as $cardId) {
-            $hand[] = $this->cardView($cardId, false);
+            $hand[] = $this->cardView($cardId, false) + ['level' => MemoryCards::get($this->view->cardType($cardId))->level];
         }
         $lightTotals = [];
         for ($uses = 1; $uses <= 8; $uses++) {
@@ -82,6 +82,7 @@ final class AnalysisAction
                 'lightTotals' => $lightTotals,
                 'maxLightUses' => $this->planner->maxLightUses($player),
             ],
+            // canAnalyze は今すぐ払えるか。手札を心光に変えれば払えるかは画面が手札のレベルから計算する（016 A-12）
             'private' => ['hand' => $hand, 'canAnalyze' => $this->planner->canAnalyze($player, $pending->discount)],
         ];
     }

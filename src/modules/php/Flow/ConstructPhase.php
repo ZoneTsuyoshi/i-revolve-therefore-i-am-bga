@@ -22,7 +22,7 @@ use Bga\Games\IRevolveThereforeIAm\Material\ComposeContext;
  *
  * 各アクションは行動の frame（と手札上限の確認）を積んで 61・62 へ出る。フェイズの自己構成の使用済みとトークンの消費は、
  * 行動が確定したときに行う（取り消しでは何も消費しない。空撃ち防止 Q-28）。トークンは、行える状況（自己構成できるカードがある、
- * コストを払える）でだけ使える。
+ * コストを払える。手札を心光に変えて払える場合を含む）でだけ使える。
  */
 final class ConstructPhase
 {
@@ -54,7 +54,7 @@ final class ConstructPhase
                 'canPhaseCompose' => !$used && $this->compose->canCompose($turnPlayer, ComposeContext::PHASE, 0),
                 'canComposeToken' => $this->players->composeTokens($turnPlayer) > 0
                     && $this->compose->canCompose($turnPlayer, ComposeContext::TOKEN, 0),
-                'canAnalysisToken' => $this->players->analysisTokens($turnPlayer) > 0 && $this->analysis->canAnalyze($turnPlayer, 0),
+                'canAnalysisToken' => $this->players->analysisTokens($turnPlayer) > 0 && $this->analysis->canAnalyzeWithConversion($turnPlayer, 0),
             ]],
         ];
     }
@@ -89,7 +89,7 @@ final class ConstructPhase
     }
 
     /**
-     * 精神分析トークンで追加の精神分析アクション。コストを払えないときは使えない（空撃ち不可。Q-28）。
+     * 精神分析トークンで追加の精神分析アクション。手札を心光に変えてもコストを払えないときは使えない（空撃ち不可。Q-28、016 A-12）。
      *
      * @throws EffectViolation
      */
@@ -98,7 +98,7 @@ final class ConstructPhase
         if ($this->players->analysisTokens($player) < 1) {
             throw new EffectViolation(clienttranslate('You have no Psychoanalysis token'));
         }
-        if (!$this->analysis->canAnalyze($player, 0)) {
+        if (!$this->analysis->canAnalyzeWithConversion($player, 0)) {
             throw new EffectViolation(clienttranslate('You cannot pay for a Psychoanalysis, so the token cannot be used'));
         }
         $this->pushAction(EffectFrame::KIND_ANALYZE, $player, 'TOKEN');
