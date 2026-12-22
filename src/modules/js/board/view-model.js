@@ -187,6 +187,7 @@ export function faceDownMemory(id, back) {
  * @property {number} level
  * @property {CardView} floor 床カード（横長）
  * @property {CardView | null} card 部屋の想い出カード（裏向きなら裏面、想起中は表）。無ければ null
+ * @property {{ id: number, type: number }[]} under 床カードの下のカード（I04。公開。016 C-5）
  */
 
 /**
