@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace IRevolveTests\Unit\Flow;
 
 use Bga\Games\IRevolveThereforeIAm\Data\EffectFrame;
+use Bga\Games\IRevolveThereforeIAm\Data\EgoRepository;
 use Bga\Games\IRevolveThereforeIAm\Data\MemoryLocation;
 use Bga\Games\IRevolveThereforeIAm\Flow\Notice;
 use Bga\Games\IRevolveThereforeIAm\Flow\ResolveResult;
 use Bga\Games\IRevolveThereforeIAm\Flow\StateId;
 use Bga\Games\IRevolveThereforeIAm\Flow\Transition;
 use IRevolveTests\Support\MoveFixture;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -324,6 +326,28 @@ final class RecallPhaseTest extends TestCase
         $fx2->kit->resolver->resolve();
         self::assertSame(3, $fx2->players->persona(11));
         self::assertSame(0, $fx2->players->light(11));
+    }
+
+    /**
+     * Q-74: 想起効果の移動で飛ばした部屋に他の人格がいても、I07（冒険家）は発動しない。
+     * 次のレベル 1（M033。四隅を飛ばす）と、次のレベル 2（M096。間のレベル 1 の 2 部屋を飛ばす）の両方。
+     */
+    #[TestWith([3, 33, 4, 5])]
+    #[TestWith([1, 96, 2, 4])]
+    public function testMoveNextPastAnotherPersonaDoesNotTriggerTheAdventurer(int $from, int $card, int $other, int $to): void
+    {
+        $fx = $this->fx;
+        $fx->egos->move('I07', EgoRepository::OWNED, 11);
+        $fx->place(11, $from);
+        $fx->place(22, $other);
+        $fx->roomCard($from, $card);
+        $fx->kit->recall->start();
+        $this->resolve();
+        $fx->kit->choices->answer(11, ['use' => true]);
+        $this->resolve();
+
+        self::assertSame($to, $fx->players->persona(11));
+        self::assertSame(0, $fx->memory->count(MemoryLocation::Hand, 11), '引かない');
     }
 
     /** 想起効果の移動は、ターンプレイヤー以外は発動できない（Q-39）。 */
