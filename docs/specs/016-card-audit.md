@@ -156,7 +156,7 @@ M052〜M057・M072・I05 は、`CONFIRM_USE` のあとにスキップできる�
 
 ボタンを短くし、部屋名はタイトルに移す（`${card}: ${you} must choose a floor action`）。代替は `Construction instead`、`Construction instead (energy -1)`、`Psychoanalysis instead`、`Psychoanalysis instead (cost -1)`（全文はツールチップ）。`_private` の `possible` が `false` の選択肢は無効（灰）にし、理由をツールチップに出す。全部 `false` なら全部有効。根拠: [G][g] B.2。
 
-60 の「Construct a card」も、今は行えなければ無効（理由はツールチップ）。行えるかは手札から分かるので、トークンの可否と合わせて 60 の args の `_private[本人]`（`canPhaseCompose`・`canComposeToken`・`canAnalysisToken`）に入れる。31 の `canMove`、61 の `canCompose`、62 の `canAnalyze` も同じく `_private[本人]` に入れる。サーバーは行えないときの `actStartCompose` も受け付ける。
+60 の「Construct a card」も、今は行えなければ無効（理由はツールチップ）。行えるかは手札から分かるので、トークンの可否と合わせて 60 の args の `_private[本人]`（`canPhaseCompose`・`canComposeToken`・`canAnalysisToken`）に入れる。61 の `canCompose`、62 の `canAnalyze` も同じく `_private[本人]` に入れる。サーバーは行えないときの `actStartCompose` も受け付ける。
 
 #### B-4. 「やめると失う」自己構成・精神分析は Skip
 
@@ -301,7 +301,7 @@ A-12 で「手札を心光に変えて払ってもよい」の題は出るよう
 | A-5 | PHPUnit: 51 の args の `_private` の `possible`（公開部分には無い。行えない・入れ替えだけ可・全部不可） |
 | A-6 | プレビュー: 61・62 のタイトル |
 | A-7 | JS の単体テスト: O006 の英語名 |
-| A-12 | PHPUnit: 変換すれば払える DIONYSUS で 62 に入り確定できる・変換しても払えなければ飛ばす・総当たりとの突き合わせ・同じ二択を出さない。JS の単体テスト: 題の切り替え、変換後の計算し直し。進み先のツールチップの理由、31 の題と変換後の部屋の選択（総当たりとの突き合わせ）。プレビュー: `4p-analysis-convert`、`4p-move-convert` |
+| A-12 | PHPUnit: 変換すれば払える DIONYSUS で 62 に入り確定できる・変換しても払えなければ飛ばす・総当たりとの突き合わせ・同じ二択を出さない。JS の単体テスト: 題の切り替え、変換後の計算し直し。進み先のツールチップの理由。プレビュー: `4p-analysis-convert` |
 | A-13 | PHPUnit: 個数 1 と値式を区別する・カタログの全ての組で PHP の注意が出ない |
 | A-14 | PHPUnit: 資源があってもなくても空の経路を断る、zombie がトークン 1 つで必ず進む（次がレベル 2 のときはスキップ）、31 の args に `canMove` が無い。JS の単体テスト: Stay のボタンと題が出ない。自動対戦: 開始時のトークンと移動の組み立て |
 | B-1 | JS の単体テスト: 選択の種類ごとのタイトルの組み立て（出典と個数） |
