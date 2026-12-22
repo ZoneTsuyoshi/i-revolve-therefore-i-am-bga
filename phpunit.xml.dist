@@ -4,6 +4,7 @@
          bootstrap="tests/bootstrap.php"
          colors="true"
          failOnWarning="true"
+         failOnNotice="true"
          failOnRisky="true">
     <testsuites>
         <testsuite name="unit">

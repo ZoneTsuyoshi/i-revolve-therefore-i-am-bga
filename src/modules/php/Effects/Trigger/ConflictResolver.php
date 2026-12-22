@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Bga\Games\IRevolveThereforeIAm\Effects\Trigger;
 
 use Bga\Games\IRevolveThereforeIAm\Material\EffectCatalog;
+use Bga\Games\IRevolveThereforeIAm\Material\EffectSpec;
 use Bga\Games\IRevolveThereforeIAm\Material\MemoryCards;
 use Bga\Games\IRevolveThereforeIAm\Material\Op;
 use Bga\Games\IRevolveThereforeIAm\Material\ResourceTouch;
@@ -34,7 +35,7 @@ final class ConflictResolver
             for ($j = $i + 1; $j < $count; $j++) {
                 $a = $effects[$i]->spec;
                 $b = $effects[$j]->spec;
-                if ($a->ops == $b->ops && $a->conditions == $b->conditions) {
+                if (self::sameDefinition($a, $b)) {
                     continue;
                 }
                 if (ResourceTouch::anyConflict($this->touchesOf($effects[$i]), $this->touchesOf($effects[$j]))) {
@@ -44,6 +45,14 @@ final class ConflictResolver
         }
 
         return false;
+    }
+
+    /**
+     * 操作列と条件が同じか。`==` は個数の整数 1 と値式（`ValueExpr`）を等しいとみなし、PHP の注意も出すので、型まで含めて比べる。
+     */
+    private static function sameDefinition(EffectSpec $a, EffectSpec $b): bool
+    {
+        return serialize([$a->ops, $a->conditions]) === serialize([$b->ops, $b->conditions]);
     }
 
     /**

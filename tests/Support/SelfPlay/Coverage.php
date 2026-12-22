@@ -49,7 +49,7 @@ final class Coverage
                 break;
             case 'floorActionChosen':
                 $this->add('floorKind', (string) $args['kind']);
-                $this->add('floor', (string) $args['action_name']);
+                $this->add('floor', (string) ($args['room_name'] ?? $args['action_name']));
                 break;
             case 'spiritAdvanced':
                 $this->add('spirit', (string) ($args['to_spirit']));

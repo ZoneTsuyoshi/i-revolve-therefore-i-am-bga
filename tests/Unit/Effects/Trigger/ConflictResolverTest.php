@@ -6,14 +6,17 @@ namespace IRevolveTests\Unit\Effects\Trigger;
 
 use Bga\Games\IRevolveThereforeIAm\Effects\Trigger\ConflictResolver;
 use Bga\Games\IRevolveThereforeIAm\Effects\Trigger\TriggeredEffect;
+use Bga\Games\IRevolveThereforeIAm\Material\EffectCatalog;
 use Bga\Games\IRevolveThereforeIAm\Material\EffectKind;
 use Bga\Games\IRevolveThereforeIAm\Material\EffectNode;
 use Bga\Games\IRevolveThereforeIAm\Material\EffectSpec;
 use Bga\Games\IRevolveThereforeIAm\Material\Event;
+use Bga\Games\IRevolveThereforeIAm\Material\KeyType;
 use Bga\Games\IRevolveThereforeIAm\Material\Mechanism;
 use Bga\Games\IRevolveThereforeIAm\Material\Op;
 use Bga\Games\IRevolveThereforeIAm\Material\OwnerScope;
 use Bga\Games\IRevolveThereforeIAm\Material\ResourceTouch;
+use Bga\Games\IRevolveThereforeIAm\Material\ValueExpr;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -98,6 +101,52 @@ final class ConflictResolverTest extends TestCase
         );
 
         self::assertFalse($this->resolver->needsOrder([$a, new TriggeredEffect($spec, 'M053')]));
+    }
+
+    /** 個数が整数 1 の効果と、値式（鍵の数だけ）の効果は、同一の定義ではない（M076 と M097。016 A-13）。 */
+    public function testACountIsNotTheSameDefinitionAsAnExpression(): void
+    {
+        $make = static fn (string $id, int|ValueExpr $n): TriggeredEffect => new TriggeredEffect(new EffectSpec(
+            id: $id . '.1',
+            source: $id,
+            mechanism: Mechanism::TRIGGER,
+            kind: EffectKind::ACTIVATED,
+            ownerScope: OwnerScope::OWNER,
+            ops: [EffectNode::op(Op::GAIN_LIGHT, ['n' => $n])],
+            events: [Event::COMPOSED],
+            touchesOverride: ResourceTouch::parseList('Lw'),
+        ), $id);
+        $expression = ValueExpr::composedKeys(KeyType::WISDOM);
+
+        self::assertTrue($this->resolver->needsOrder([$make('M076', 1), $make('M097', $expression)]));
+        self::assertFalse($this->resolver->needsOrder([$make('M097', $expression), $make('X', ValueExpr::composedKeys(KeyType::WISDOM))]));
+        self::assertTrue($this->resolver->needsOrder([$make('M097', $expression), $make('X', ValueExpr::composedKeys(KeyType::WILL))]));
+    }
+
+    /** 同じイベントに反応する効果のどの組でも、PHP の注意・警告を出さずに判定できる（016 A-13）。 */
+    public function testEveryPairOfCatalogTriggersIsComparedCleanly(): void
+    {
+        $triggers = array_values(array_filter(EffectCatalog::all(), static fn (EffectSpec $s): bool => $s->events !== []));
+        $raised = [];
+        set_error_handler(static function (int $level, string $message) use (&$raised): bool {
+            $raised[] = $message;
+
+            return true;
+        });
+        $pairs = 0;
+        try {
+            foreach ($triggers as $i => $a) {
+                foreach (array_slice($triggers, $i + 1) as $b) {
+                    $this->resolver->needsOrder([new TriggeredEffect($a, $a->source), new TriggeredEffect($b, $b->source)]);
+                    $pairs++;
+                }
+            }
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertGreaterThan(100, $pairs);
+        self::assertSame([], array_values(array_unique($raised)));
     }
 
     /** UT-74: 固定順は、自己構成したカード自身の効果が先、その後は効果 ID の昇順。 */
