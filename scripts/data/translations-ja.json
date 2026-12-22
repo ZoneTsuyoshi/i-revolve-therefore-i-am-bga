@@ -49,6 +49,8 @@
   "Bonus": "ボーナス",
   "Enhanced Ego": "強化自我",
   "${you} cannot pay for any psychoanalysis now": "${you} は今は精神分析のコストを支払えません",
+  "${you} may discard cards for Psychic Light to pay, or cancel": "${you} はカードを捨てて心光を得れば支払えます（やめることもできます）",
+  "${you} may discard cards for Psychic Light to pay, or skip": "${you} はカードを捨てて心光を得れば支払えます（行わないこともできます）",
   "${card}: ${you} must choose a Mind Track card to advance to": "${card}: ${you} は進む精神カードを選んでください",
   "${you} may choose a Mind Track card to advance to": "${you} は進む精神カードを選べます",
   "Cancel": "キャンセル",

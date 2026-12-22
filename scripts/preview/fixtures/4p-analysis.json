@@ -116,7 +116,8 @@
                                 "keys": [
                                     "EMOTION"
                                 ],
-                                "tapped": false
+                                "tapped": false,
+                                "level": 1
                             },
                             {
                                 "id": 70,
@@ -124,7 +125,8 @@
                                 "keys": [
                                     "EMOTION"
                                 ],
-                                "tapped": false
+                                "tapped": false,
+                                "level": 1
                             },
                             {
                                 "id": 76,
@@ -133,7 +135,8 @@
                                     "WISDOM",
                                     "EMOTION"
                                 ],
-                                "tapped": false
+                                "tapped": false,
+                                "level": 1
                             },
                             {
                                 "id": 83,
@@ -141,7 +144,8 @@
                                 "keys": [
                                     "WILL"
                                 ],
-                                "tapped": false
+                                "tapped": false,
+                                "level": 1
                             },
                             {
                                 "id": 84,
@@ -149,7 +153,8 @@
                                 "keys": [
                                     "WILL"
                                 ],
-                                "tapped": false
+                                "tapped": false,
+                                "level": 1
                             },
                             {
                                 "id": 136,
@@ -157,7 +162,8 @@
                                 "keys": [
                                     "WISDOM"
                                 ],
-                                "tapped": false
+                                "tapped": false,
+                                "level": 1
                             }
                         ],
                         "canAnalyze": true

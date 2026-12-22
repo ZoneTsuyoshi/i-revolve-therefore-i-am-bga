@@ -41,6 +41,7 @@ export const REASON = {
  * @property {number} id
  * @property {string[]} keys 印刷順の鍵
  * @property {boolean} tapped
+ * @property {number} level レベル（手札を心光に変えるときの枚数分。自己構成済みカードでは使わない）
  */
 
 /**
@@ -90,7 +91,7 @@ const DEFAULT_SERVES = { WISDOM: ['WISDOM'], WILL: ['WILL'], EMOTION: ['EMOTION'
  */
 function cardOf(raw, tableau) {
   const c = obj(raw);
-  return { id: int(c.id), keys: list(c.keys).map(String), tapped: tableau && c.tapped === true };
+  return { id: int(c.id), keys: list(c.keys).map(String), tapped: tableau && c.tapped === true, level: c.level === 2 ? 2 : 1 };
 }
 
 /**
@@ -775,4 +776,56 @@ export function analysisAfterDiscard(board, discarded, gain) {
     maxLightUses: lightLimit((uses) => lightCost(board, uses), light, board.lightTotals.length),
   };
   return { ...next, canAnalyze: next.destinations.some((destination) => canPay(next, destination)) };
+}
+
+/**
+ * 手札の一部を心光に変える（フリーアクション）ことも数えて、どれかの進む先を払えるか
+ * （`AnalysisPlanner::canAnalyzeWithConversion` と同じ考え方。016 A-12）。
+ * 手札の各カードは、鍵として払う・心光に変える・何もしない のどれか。払わないカードはまとめて変えるのが最も得なので、
+ * 「コストのどれを何個払えるか」ごとに、払いに使う手札のレベルの合計の最小値を求める。
+ * @param {AnalysisBoard} board
+ * @returns {boolean}
+ */
+export function canPayAfterConversion(board) {
+  const hand = [...board.hand.values()];
+  const handWeight = hand.reduce((sum, c) => sum + c.level, 0);
+  /** @param {number} weight 払いに使う手札のレベルの合計 */
+  const lightUsesLeft = (weight) => {
+    const gain = Math.floor((handWeight - weight) / 2);
+    return gain === 0 ? board.maxLightUses : lightLimit((uses) => lightCost(board, uses), board.light + gain, board.lightTotals.length);
+  };
+  const supplies = [
+    ...[...board.tableau.values()].filter((c) => !c.tapped).map((c) => ({ keys: c.keys, weight: 0 })),
+    ...hand.map((c) => ({ keys: c.keys, weight: c.level })),
+  ];
+  return board.destinations.some((destination) => removals(destination.cost, removalCount(board, destination)).some((removed) => {
+    const cost = Object.entries(remainingCost(destination, removed));
+    const slots = cost.reduce((sum, [, n]) => sum + n, 0);
+    /** @type {Map<string, number>} 種類ごとの払えた本数 → 手札のレベルの合計の最小値 */
+    let states = new Map([[cost.map(() => 0).join(), 0]]);
+    for (const { keys, weight } of supplies) {
+      const next = new Map(states);
+      for (const [covered, used] of states) {
+        let partial = new Set([covered]);
+        for (const held of keys) {
+          const grown = new Set(partial);
+          for (const from of partial) {
+            const counts = from.split(',').map(Number);
+            cost.forEach(([type, n], i) => {
+              if (counts[i] < n && serves(board, held, type)) {
+                grown.add(counts.map((c, j) => (i === j ? c + 1 : c)).join());
+              }
+            });
+          }
+          partial = grown;
+        }
+        partial.delete(covered);
+        for (const to of partial) {
+          next.set(to, Math.min(next.get(to) ?? Infinity, used + weight));
+        }
+      }
+      states = next;
+    }
+    return [...states].some(([covered, weight]) => slots - covered.split(',').reduce((sum, n) => sum + Number(n), 0) <= lightUsesLeft(weight));
+  }));
 }

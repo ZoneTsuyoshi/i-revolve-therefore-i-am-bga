@@ -13,7 +13,8 @@ use Bga\Games\IRevolveThereforeIAm\Effects\Context\ActionAvailability;
 use Bga\Games\IRevolveThereforeIAm\Material\ComposeContext;
 
 /**
- * 自己構成・精神分析を行える状況かの答え（{@see ActionAvailability}）。エンジンが 61・62 へ出る前の判断と、トークンの空撃ち防止（Q-28）に使う。
+ * 自己構成・精神分析を行える状況かの答え（{@see ActionAvailability}）。エンジンが 61・62 へ出る前の判断と、51 の選択肢の案内に使う。
+ * 精神分析は、62 の中で手札を心光に変えれば払える場合も「行える」（016 A-12）。自己構成は変換で行えるようにはならないので、そのまま。
  */
 final class ActionAvailabilityService implements ActionAvailability
 {
@@ -30,6 +31,6 @@ final class ActionAvailabilityService implements ActionAvailability
 
     public function canAnalyze(int $player, int $discount): bool
     {
-        return $this->analysis->canAnalyze($player, $discount);
+        return $this->analysis->canAnalyzeWithConversion($player, $discount);
     }
 }

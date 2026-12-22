@@ -29,7 +29,8 @@ use Bga\Games\IRevolveThereforeIAm\Material\Op;
  * ターンプレイヤーの現在の部屋（想起で移動していれば移動先。FAQ 行 8）の床アクションと、想起で記録された代替から選択肢を作る。
  * 選択肢の `kind`:
  * - `FLOOR`: 床アクション。「/」の分岐がある床（APHRODITE・HEPHAESTUS）は分岐ごとに `FLOOR_A`・`FLOOR_B`（分岐の順）。
- * - `ALT_ANALYSIS` / `ALT_COMPOSE`: 想起効果の代替（同じ種類は割引が最大の 1 つだけ。FAQ 行 12）。
+ * - `ALT_ANALYSIS` / `ALT_COMPOSE`: 想起効果の代替（同じ種類は割引が最大の 1 つだけ。FAQ 行 12）。床アクションが精神分析だけの
+ *   部屋（HERMES・DIONYSUS）では、割引が床以下の精神分析の代替は同じ中身なので出さない（016 B-11）。
  * 選択肢が 1 つなら 51 を経由せずに実行する。実行は frame を積むことで行い（床アクション全体と代替が手札上限の単位）、
  * 戻り先は 60。代替の自己構成・精神分析は床アクション扱いで、取り消すと 50 から選び直せる。
  */
@@ -94,12 +95,31 @@ final class FloorActionPhase
         }
         foreach ($this->globals->turnContext()->floorAlternatives as $alternative) {
             $kind = ActionKind::tryFrom((string) ($alternative['kind'] ?? ''));
-            if ($kind !== null) {
-                $options[] = ['kind' => 'ALT_' . $kind->value, 'discount' => (int) ($alternative['discount'] ?? 0)];
+            $discount = (int) ($alternative['discount'] ?? 0);
+            if ($kind !== null && !($kind === ActionKind::ANALYSIS && $branches === 0 && $this->coversAnalysis($floorId, $discount))) {
+                $options[] = ['kind' => 'ALT_' . $kind->value, 'discount' => $discount];
             }
         }
 
         return $options;
+    }
+
+    /**
+     * 床アクションが精神分析 1 つだけで、その割引が `$discount` 以上か（代替の精神分析と同じかそれより得。016 B-11）。
+     */
+    private function coversAnalysis(string $floorId, int $discount): bool
+    {
+        $nodes = $this->engine->opsOf($floorId);
+        $ops = [];
+        while ($nodes !== []) {
+            $node = array_shift($nodes);
+            array_unshift($nodes, ...$node->children);
+            if ($node->atomicOp() !== null) {
+                $ops[] = $node;
+            }
+        }
+
+        return count($ops) === 1 && $ops[0]->atomicOp() === Op::ANALYZE && $discount <= $ops[0]->intParam('discount', 0);
     }
 
     /**
