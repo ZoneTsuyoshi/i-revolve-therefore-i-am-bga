@@ -272,6 +272,10 @@ body::before {
  * Stock の要素（.ir-room-floor・.ir-slot-room-card）は箱の中で通常の流れに置く。
  */
 .ir-room {
+    --ir-meeple-gap: calc(var(--ir-room-w) * 0.005);
+    --ir-meeple-w: calc(var(--ir-room-card-left) - 2 * var(--ir-meeple-gap));
+    --ir-meeple-h: calc(var(--ir-meeple-w) * 84 / 62);
+
     position: relative;
     width: var(--ir-room-w);
     height: var(--ir-room-h);
@@ -882,7 +886,7 @@ body::before {
  * 操作の見た目（011 §5.1）。カード・部屋・トークンで同じ 4 つのクラスを同じ意味で使う。クラスは cards/selection.js が 1 か所で付け外しし、
  * 状態を出るときに全部外す。bga-cards の既定の見た目（オレンジの破線・紫の実線・contrast）は cards/managers.js で無効にしてある。
  *   ir-can     選べる: 白の輪郭 2px + 外側の柔らかい光。ホバー（マウスだけ）で光を少し強くする
- *   ir-picked  選択中: 金の輪郭 3px + 角にチェックの印（金の四角い地。SVG の背景）
+ *   ir-picked  選択中: 金の輪郭 3px + 上辺の中央にチェックの印（金の四角い地。SVG の背景）
  *   ir-off     今は選べない: 暗くする（押すと理由をメッセージで出す。Game.js）。使用済み（ir-tapped）は元から暗いので重ねない
  *   ir-subject 効果の発生源・問いの対象: 金の破線の輪郭 2px
  * 点滅・持ち上げはしない。
@@ -922,12 +926,12 @@ body::before {
     border-radius: var(--ir-r);
 }
 
-/* チェックの印: 金の小さな四角に、インライン SVG のチェック（stroke は --ir-on-pick の #1a1408）。content の文字は使わない */
+/* チェックの印: カードの上辺の中央にまたがせる（上半分は外。角の結晶・エネルギー・名前・得点・鍵を隠さない。015 §8.3）。金の小さな四角に、インライン SVG のチェック（stroke は --ir-on-pick の #1a1408）。content の文字は使わない */
 .ir-card.ir-picked::after {
     content: "";
     position: absolute;
-    top: 3px;
-    right: 3px;
+    top: -10px;
+    left: calc(50% - 10px);
     z-index: 4;
     width: 20px;
     height: 20px;
@@ -1317,21 +1321,26 @@ body::before {
     display: none !important;
 }
 
-/* 部屋の左右の余白にミープル（高さ 0.3 W。幅は縦横比で決まる）。スロット 0 = 左上、1 = 右上、2 = 左下、3 = 右下（009 §3.1） */
+/*
+ * 部屋の左右の余白にミープル（009 §3.1、015 §8.1）。余白は台座の左右の外側（幅 --ir-room-card-left = ROOM_SLOT.left × W ≒ 0.143 W）。
+ * ミープルの幅は余白から両側の隙間（0.005 W ずつ）を引いた値、高さは画像の縦横比（62 : 84）で決める。見えるカード（裏向き・表向き）と床の名前には重ならない。
+ * スロット 0 = 左上、1 = 右上、2 = 左下、3 = 右下（左右に 2 つずつ縦に並べる）。縦の間隔は 0.02 W。大きさの変数は `.ir-room` に持つ。
+ */
 .ir-meeple {
     position: absolute;
-    height: calc(var(--ir-room-w) * 0.3);
+    width: var(--ir-meeple-w);
+    height: var(--ir-meeple-h);
     pointer-events: auto;
 }
 
 .ir-meeple[data-slot="0"],
 .ir-meeple[data-slot="2"] {
-    left: calc(var(--ir-room-w) * 0.01);
+    left: var(--ir-meeple-gap);
 }
 
 .ir-meeple[data-slot="1"],
 .ir-meeple[data-slot="3"] {
-    right: calc(var(--ir-room-w) * 0.01);
+    right: var(--ir-meeple-gap);
 }
 
 .ir-meeple[data-slot="0"],
@@ -1341,7 +1350,7 @@ body::before {
 
 .ir-meeple[data-slot="2"],
 .ir-meeple[data-slot="3"] {
-    top: calc(var(--ir-room-w) * 0.36);
+    top: calc(var(--ir-room-w) * 0.02 + var(--ir-meeple-h) + var(--ir-room-w) * 0.02);
 }
 
 /* 精神トラック: 心光は右上、キューブは下端に横並び（009 §3.4） */

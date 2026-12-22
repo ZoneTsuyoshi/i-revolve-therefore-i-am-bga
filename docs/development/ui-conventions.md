@@ -73,7 +73,7 @@ bga-cards の既定の選択の見た目（オレンジの破線、持ち上げ�
 
 UI を変えたら、PR の前に次を実行する（`npm run preview`・`preview:shots` は Chrome が必要。場所は `CHROME_PATH`）。
 
-1. `npm run preview:shots`: 全場面 × 画面の大きさ × ライト / ダークの画像を `scripts/preview/out/` に出し、自動検査（`scripts/preview/checks.mjs`。検査 2〜14。[README](../../scripts/preview/README.md)）を走らせる。**警告 0 を保つ。** 絞り込み: `-- --fixture 4p-late --size 390x844 --theme dark`。`--strict` で警告を失敗にする。ツールチップの検査は `--no-tips` で省ける。
+1. `npm run preview:shots`: 全場面 × 画面の大きさ × ライト / ダークの画像を `scripts/preview/out/` に出し、自動検査（`scripts/preview/checks.mjs`。検査 2〜15。[README](../../scripts/preview/README.md)）を走らせる。**警告 0 を保つ。** 絞り込み: `-- --fixture 4p-late --size 390x844 --theme dark`。`--strict` で警告を失敗にする。ツールチップの検査は `--no-tips` で省ける。
 2. 画像を自分で開いて見る（自動検査は見た目の不具合を拾えない。013 の不具合は検査 0 件のまま見つかった）。最低でも 1920x1080・1366x768・768x1024・390x844 の `4p-late`・`4p-move-plan` と、変えた場面。
 3. カードの面を変えたら `npm run preview:faces`（`faces.html`。全カードを実物の `paintCardFace` で幅ごとに並べ、はみ出し・アイコンの見かけ・名前の収まりを測る。`--pseudo` で名前を約 40 % 長くする）。
 4. `npm run lint`、`npm run test:js`、`npm run test:lint`。PHP を変えたら `npm run test:unit`（Docker）と PHPStan（`composer lint:stan`）。

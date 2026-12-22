@@ -881,6 +881,29 @@ export function withoutDiscarded(selection, discarded) {
 }
 
 /**
+ * 経路を短くしたあと、短くなった経路で使われなくなった選択を外す（テストプレイ 2026-12-22。015 §8.2）。
+ * 経路が空なら選択は全部空にする。使われなかった選択は `solveMovePayment` の `unused` で決める。
+ * @param {MoveBoard} board
+ * @param {number[]} route 短くしたあとの経路
+ * @param {{ tableau: number[], hand: number[], light: number, token: number }} selection
+ * @returns {{ tableau: number[], hand: number[], light: number, token: number }}
+ */
+export function pruneSelection(board, route, selection) {
+  if (route.length === 0) {
+    return { tableau: [], hand: [], light: 0, token: 0 };
+  }
+  const { unused } = solveMovePayment(board, route, selection);
+  const dropTableau = new Set(unused.tableau);
+  const dropHand = new Set(unused.hand);
+  return {
+    tableau: selection.tableau.filter((id) => !dropTableau.has(id)),
+    hand: selection.hand.filter((id) => !dropHand.has(id)),
+    light: Math.max(0, selection.light - unused.light),
+    token: Math.max(0, selection.token - unused.token),
+  };
+}
+
+/**
  * 保存した経路を、入り直した盤面で今も歩けるところまで残す（先頭から順に入れる部屋だけ。残りは捨てる）。
  * @param {MoveBoard} board
  * @param {number[]} route
