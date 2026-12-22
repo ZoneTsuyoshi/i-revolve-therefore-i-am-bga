@@ -10,11 +10,13 @@
                 "roomName": "DEMETER",
                 "options": [
                     {
-                        "kind": "FLOOR"
+                        "kind": "FLOOR",
+                        "possible": true
                     },
                     {
                         "kind": "ALT_ANALYSIS",
-                        "discount": 1
+                        "discount": 1,
+                        "possible": true
                     }
                 ]
             }

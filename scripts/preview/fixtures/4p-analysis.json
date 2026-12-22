@@ -7,6 +7,7 @@
             "args": {
                 "turnPlayer": 11,
                 "context": "TOKEN",
+                "cancelReturns": true,
                 "discount": 0,
                 "reduction": 0,
                 "destinations": [
