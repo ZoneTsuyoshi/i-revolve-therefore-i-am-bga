@@ -15,9 +15,10 @@
  * - 13: 部屋の扉（裏向きの想い出カード）が床カードの下半分（上端から 50% より下）を覆わない（013 §3.3）
  * - 15: ミープル（`.ir-meeple`。4 人が 1 部屋に集まったときの 4 つのスロットを仮に置いて測る）が、見える部屋の想い出カード（`.ir-room-card-box`）・床の名前と数字（`.ir-fl-name`・`.ir-fl-room`・`.ir-fl-n`）・ほかのミープルと重ならない（015 §8.1）
  * - 16: 部屋の裏向きカードの錠前のアイコン（`.ir-room-lock-icon`。`data-count` が 1 以上のもの）が、印刷の錠前（カードの上から 58.7〜69.7%、レベル 2 はさらに 72.2〜83.2%。横は幅の 40.9〜58.7%）を 0.5px 以上の余裕で覆う。数がレベルと等しい。アイコンが想い出カードの箱の上下に収まり、祖先（`.ir-room` まで）に mask-image を持つ要素がない（015 §8.4）
+ * - 17: 選んだ個数の札（`.ir-token-badge`。押すと 1 つ戻す）の押せる範囲が、トークンの絵の上から 65% にかからない（同じ場所を続けて押して足せる。016 B-18）
  * （検査 9 は `runBlockedClickCheck`。検査 7 は `locateTipTarget` / `measureTip`）
  * - 14: （名前が 1 行に収まることも見る。015 §5.4）表のカード（`[data-ir-key]` が `M001`・`F01`・`R1A`・`I01`・`E01`・`O001`・`Erev`）に面の層（`.ir-face-layer`。`data-ir-layer-key` がキーと同じ）が 1 つあり、裏向き（`Rev1B`・`Frev1`・不明）のカードには層も `data-ir-layer-key` も無い（012 §10.2）
- * @returns {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[], 14: string[], 15: string[], 16: string[] }}
+ * @returns {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[], 14: string[], 15: string[], 16: string[], 17: string[] }}
  */
 export function runChecks() {
   /** 検査 8 で角丸を許す部品（物理的に丸い部品の画像の要素。仕様書 011 §1.1） */
@@ -34,8 +35,8 @@ export function runChecks() {
     return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden';
   };
   const uniq = (/** @type {string[]} */ list) => [...new Set(list)];
-  /** @type {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[], 14: string[], 15: string[], 16: string[] }} */
-  const out = { 2: [], 3: [], 4: [], 5: [], 6: [], 8: [], 10: [], 11: [], 12: [], 13: [], 14: [], 15: [], 16: [] };
+  /** @type {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[], 14: string[], 15: string[], 16: string[], 17: string[] }} */
+  const out = { 2: [], 3: [], 4: [], 5: [], 6: [], 8: [], 10: [], 11: [], 12: [], 13: [], 14: [], 15: [], 16: [], 17: [] };
 
   // 2: 浮いた要素
   for (const e of document.querySelectorAll(scope)) {
@@ -286,6 +287,19 @@ export function runChecks() {
   for (const key of /** @type {const} */ ([2, 3, 4, 5, 6, 8, 10, 11, 12, 13, 14, 15, 16])) {
     out[key] = uniq(out[key]);
   }
+  // 17: 個数の札の押せる範囲が、トークンの絵を覆わない（016 B-18）
+  for (const badge of document.querySelectorAll('#ir-root .ir-token-badge')) {
+    const icon = badge.closest('.ir-token')?.querySelector('.ir-token-icon');
+    if (icon === null || icon === undefined || !visible(badge)) {
+      continue;
+    }
+    const b = badge.getBoundingClientRect();
+    const i = icon.getBoundingClientRect();
+    if (b.right > i.left && b.left < i.right && b.top < i.top + i.height * 0.65) {
+      out[17].push(`${label(badge)}（絵の上から ${Math.round(((b.top - i.top) / i.height) * 100)}% から下を覆う）`);
+    }
+  }
+
   return out;
 }
 

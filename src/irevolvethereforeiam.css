@@ -742,16 +742,16 @@ body::before {
 }
 
 /*
- * 選んだ個数の札。押せる範囲は 32 × 32px の button、見える札はその左下の 22px の金の四角（.ir-token-badge-n）。絵と残りの数を隠さないように、
- * トークンの左下の外へ出す。BGA の共通の CSS は button を親の幅いっぱい（width: 100%）にするので、幅と高さを必ず指定する（016 B-9）。
+ * 選んだ個数の札。押せる範囲は 32 × 32px の button、見える札はその左上の 22px の金の四角（.ir-token-badge-n）。絵と残りの数を隠さないように、
+ * トークンの左下の外へ出す。押せる範囲の余りは下へ広げ、絵の上から 70% は「足す」のまま残す（同じ場所を続けて押したとき、足した分を戻さない。016 B-18）。BGA の共通の CSS は button を親の幅いっぱい（width: 100%）にするので、幅と高さを必ず指定する（016 B-9）。
  */
 .ir-token .ir-token-badge {
     position: absolute;
-    bottom: -10px;
+    bottom: -20px;
     left: -12px;
     z-index: 2;
     display: flex;
-    align-items: flex-end;
+    align-items: flex-start;
     justify-content: flex-start;
     width: 32px;
     height: 32px;
