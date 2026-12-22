@@ -130,7 +130,7 @@ final class CardAuditTest extends TestCase
     {
         $b = self::architect();
         $b->fx->players->setToken(self::P, PlayerValues::COLUMN_COMPOSE, 1);
-        self::assertTrue($b->fx->kit->construct->args(self::P)['canComposeToken']);
+        self::assertTrue($b->fx->kit->construct->args(self::P)['_private'][self::P]['canComposeToken']);
 
         $b->fx->kit->construct->useComposeToken(self::P);
         self::assertSame(Transition::COMPOSE, $b->fx->kit->resolver->resolve()->transition);

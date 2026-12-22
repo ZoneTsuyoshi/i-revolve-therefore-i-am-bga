@@ -102,6 +102,8 @@ M052〜M057・M072・I05 は、`CONFIRM_USE` のあとにスキップできる�
 
 ボタンを短くし、部屋名はタイトルに移す（`${card}: ${you} must choose a floor action`）。代替は `Construction instead`、`Construction instead (energy -1)`、`Psychoanalysis instead`、`Psychoanalysis instead (cost -1)`（全文はツールチップ）。`possible` が `false` の選択肢は無効（灰）にし、理由をツールチップに出す。全部 `false` なら全部有効。根拠: [G][g] B.2。
 
+60 の「Construct a card」も、今は行えなければ無効（理由はツールチップ）。行えるかは手札から分かるので、トークンの可否と合わせて 60 の args の `_private[本人]`（`canPhaseCompose`・`canComposeToken`・`canAnalysisToken`）に入れる。サーバーは行えないときの `actStartCompose` も受け付ける。
+
 #### B-4. 「やめると失う」自己構成・精神分析は Skip
 
 効果から行うもの（床アクション、精神分析ボーナス、M089 など）は、赤の Cancel ではなく白の Skip にし、ツールチップで失うことを伝える。フェイズの 1 回・トークン・床アクションの代替は元に戻るので赤の Cancel のまま。床アクションと代替は `context` が同じ `FLOOR` なので、61・62 の公開 args の `cancelReturns`（やめると元に戻るか）で見分ける。根拠: [G][g] C.3（色の意味）。
@@ -172,6 +174,8 @@ M052〜M057・M072・I05 は、`CONFIRM_USE` のあとにスキップできる�
 #### C-6. 移ったカードに残る飾り
 
 別の置き場へ移ったカードに「Used」・横向きの灰色・「Under: 1」・エネルギー「E2」が残る（bga-cards が要素を使い回すため）。移すときに外す。テストの偽の Stock も要素を使い回す動きに直す。
+
+選択の印（`ir-can` / `ir-picked` / `ir-off`）は、動きの途中で付くと移った先に残るので、印を付けた側（`SelectionController`）が、移った先のカードからも外す。
 
 #### C-7. ツールチップの英語
 

@@ -36,20 +36,26 @@ final class ConstructPhase
     }
 
     /**
-     * 60 の args。
+     * 60 の args。行動を行えるかは手札から分かるので、ターンプレイヤーだけに届く `_private[本人]`
+     * （`canPhaseCompose`・`canComposeToken`・`canAnalysisToken`）に入れる（016 §B-3）。
      *
      * @return array<string, mixed>
      */
     public function args(int $turnPlayer): array
     {
+        $used = $this->globals->turnContext()->phaseComposeUsed;
+
         return [
             'turnPlayer' => $turnPlayer,
-            'phaseComposeUsed' => $this->globals->turnContext()->phaseComposeUsed,
+            'phaseComposeUsed' => $used,
             'composeTokens' => $this->players->composeTokens($turnPlayer),
             'analysisTokens' => $this->players->analysisTokens($turnPlayer),
-            'canComposeToken' => $this->players->composeTokens($turnPlayer) > 0
-                && $this->compose->canCompose($turnPlayer, ComposeContext::TOKEN, 0),
-            'canAnalysisToken' => $this->players->analysisTokens($turnPlayer) > 0 && $this->analysis->canAnalyze($turnPlayer, 0),
+            '_private' => [$turnPlayer => [
+                'canPhaseCompose' => !$used && $this->compose->canCompose($turnPlayer, ComposeContext::PHASE, 0),
+                'canComposeToken' => $this->players->composeTokens($turnPlayer) > 0
+                    && $this->compose->canCompose($turnPlayer, ComposeContext::TOKEN, 0),
+                'canAnalysisToken' => $this->players->analysisTokens($turnPlayer) > 0 && $this->analysis->canAnalyze($turnPlayer, 0),
+            ]],
         ];
     }
 

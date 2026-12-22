@@ -58,14 +58,17 @@ export class FreeActionsUi {
       return;
     }
     this.clearDiscardButton();
-    const destination = host.getDeps().playerAreas?.handActionsElement();
+    const areas = host.getDeps().playerAreas;
+    const destination = areas?.handActionsElement();
     if (destination !== null && destination !== undefined) {
+      // 手札を全部捨てても心光を得られないときは灰色（消さない）。手札の増減は画面の作り直しで反映する
+      const disabled = discardLightGain([...(areas?.handData.keys() ?? [])].map((id) => areas?.handLevel(id) ?? 1)) < 1;
       // 色は secondary（白）。title・tooltip は付けない（説明は U-18 の data-ir-tip。検査 4 に掛けない）
       this.discardButton = /** @type {HTMLElement | null} */ (addButton(host.bga, _('Discard 2 for Psychic Light'), () => {
         this.discardMode = true;
         this.discardSelected = [];
         host.render();
-      }, { color: 'secondary', destination }));
+      }, { color: 'secondary', destination, disabled }));
       if (this.discardButton !== null) {
         setTip(this.discardButton, _('Discard Memory cards from your hand. Every 2 cards\' worth gives 1 Psychic Light (a level 2 card counts as 2)'));
       }
@@ -120,7 +123,7 @@ export class FreeActionsUi {
     this.clearDiscardButton();
     const areas = host.getDeps().playerAreas;
     const gain = discardLightGain(this.discardSelected.map((id) => areas?.handLevel(id) ?? 1));
-    host.bga.statusBar.setTitle(_('${you} may discard cards for Psychic Light (gain ${light})'), { light: gain });
+    host.bga.statusBar.setTitle(_('${you} may discard cards: every 2 cards\' worth gives 1 Psychic Light (gain ${light})'), { light: gain });
     areas?.selectHand({
       ids: areas.handData.keys(),
       mode: 'multiple',

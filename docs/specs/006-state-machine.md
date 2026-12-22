@@ -97,7 +97,7 @@
 | 40 | `RecallStart` | GAME | 想起フェイズ。ターンプレイヤーの部屋の想い出カードを表向きにして公開。部屋にいる全員の発動をターンプレイヤーから時計回りにスタックへ積み、続けて「ターンプレイヤーが部屋のカードを獲得」「手札上限の確認」を積む（§5.2） | `resolve` → 70（resume = 50） |
 | 50 | `FloorActionStart` | GAME | 床アクションフェイズ。ターンプレイヤーの現在の部屋の床アクションと、想起で得た代替（`ALT_*`）から選択肢を作る。選ぶ余地がなければ自動で実行する（§5.3） | `choose` → 51、`execute` → 70（resume = 60） |
 | 51 | `FloorActionChoose` | ACTIVE_PLAYER | 床アクションか代替かの選択（「/」の分岐を含む）。公開 args: 選択肢の一覧。act: `actChooseFloorAction`、フリーアクション | `chosen` → 70（resume = 60） |
-| 60 | `Construct` | ACTIVE_PLAYER | 自己構成フェイズの窓。ここで自己構成アクション（フェイズの 1 回）、自己構成トークン、精神分析トークン、フリーアクションを任意の順に使い、`actEndConstruct` で終える（§5.5）。公開 args: フェイズの自己構成を使用済みか、使えるトークン数 | `act` → 70（resume = 60）、`end` → 70（resume = 80） |
+| 60 | `Construct` | ACTIVE_PLAYER | 自己構成フェイズの窓。ここで自己構成アクション（フェイズの 1 回）、自己構成トークン、精神分析トークン、フリーアクションを任意の順に使い、`actEndConstruct` で終える（§5.5）。公開 args: フェイズの自己構成を使用済みか、トークン数。行えるか（`canPhaseCompose`・`canComposeToken`・`canAnalysisToken`）は手札から分かるので `_private[本人]`（016 B-3） | `act` → 70（resume = 60）、`end` → 70（resume = 80） |
 | 61 | `Compose` | ACTIVE_PLAYER | 自己構成アクションの実行。コンテキスト（フェイズ・床・トークン・ボーナス・代替）は DB の frame に持つ（§5.5）。act: `actCompose`、`actComposeArchitect`（I03）、`actCancel`、フリーアクション | `done` → 70 |
 | 62 | `Analysis` | ACTIVE_PLAYER | 精神分析アクションの実行。act: `actAnalyze`、`actCancel`、フリーアクション | `done` → 70 |
 | 70 | `EffectResolve` | GAME | 効果解決スタックの処理（§7）。自動で済む効果はループ内で解決し、選択が要るところで `EffectChoice`、特別な状態（自己構成・精神分析・手札上限）が要るところで 61・62・72 へ。スタックが空になったら `resume` へ | `choice` → 71、`compose` → 61、`analysis` → 62、`handLimit` → 72。`resume` は ID を `int` で返す。終局は 95 |

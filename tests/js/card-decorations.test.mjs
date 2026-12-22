@@ -7,6 +7,7 @@ import { buildBoard } from '../../src/modules/js/board/Board.js';
 import { CommonArea } from '../../src/modules/js/board/CommonArea.js';
 import { PlayerAreas } from '../../src/modules/js/board/PlayerAreas.js';
 import { createCardManagers } from '../../src/modules/js/cards/managers.js';
+import { SelectionController } from '../../src/modules/js/cards/selection.js';
 import { CommonNotifications } from '../../src/modules/js/notifications.js';
 import { PlayerNotifications } from '../../src/modules/js/player-notifications.js';
 
@@ -141,4 +142,94 @@ test('床の下の札（016 C-5）: 再読み込み・置く・取る・床の�
   // 取る
   await cn.notif_cardsGained({ player_id: P2, source: 'UNDER_FLOOR', pos: 2, cards: [{ id: 91, type: 2 }, { id: 92, type: 1 }], hand_count: 4 });
   assert.equal(chip(2), null);
+});
+
+/** 手札の 2 枚を選べるようにして、手札と捨札の偽の Stock を返す（016 C-6: 印を付けた側が、移った先のカードからも外す） */
+async function selectionSetup() {
+  FakeStock.owners.clear();
+  const hand = new FakeStock(null, new FakeElement('div'));
+  const discard = new FakeStock(null, new FakeElement('div'));
+  await hand.addCard({ id: 30, key: 'M001' });
+  await hand.addCard({ id: 31, key: 'M002' });
+  const selection = new SelectionController();
+  selection.start(hand, { ids: [30, 31], selected: [30] });
+  const picked = elementIn(hand, 30);
+  const can = elementIn(hand, 31);
+  assert.equal(picked.hasClass('ir-picked'), true);
+  assert.equal(can.hasClass('ir-can'), true);
+  return { hand, discard, selection, picked, can };
+}
+
+test('選択の印: 移ったカードは clear() で印が消える', async () => {
+  const { discard, selection, picked, can } = await selectionSetup();
+  await discard.addCard({ id: 30, key: 'M001' });
+  await discard.addCard({ id: 31, key: 'M002' });
+  selection.clear();
+  assertClean(picked, '捨てた 30');
+  assertClean(can, '捨てた 31');
+});
+
+test('選択の印: 移ったカードは refresh() で印が消える。残ったカードの印と ir-subject はそのまま', async () => {
+  const { hand, discard, selection, picked, can } = await selectionSetup();
+  picked.classList.add('ir-subject');
+  await discard.addCard({ id: 30, key: 'M001' });
+  selection.refresh();
+  assert.equal(picked.hasClass('ir-picked'), false);
+  assert.equal(picked.hasClass('ir-can'), false);
+  assert.equal(picked.hasClass('ir-subject'), true, 'ir-subject には触らない');
+  assert.equal(can.hasClass('ir-can'), true);
+  assert.equal(elementIn(hand, 31), can);
+});
+
+test('選択の印: 同じ Stock の設定を置き換えても、移ったカードの印を取りこぼさない', async () => {
+  const { hand, discard, selection, can } = await selectionSetup();
+  await discard.addCard({ id: 31, key: 'M002' });
+  selection.start(hand, { ids: [30] });
+  assertClean(can, '置き換え後の 31');
+  selection.start(hand, { ids: [30] });
+  await discard.addCard({ id: 30, key: 'M001' });
+  selection.start(hand, { ids: [] });
+  selection.clear();
+  assertClean(elementIn(discard, 30), '置き換え後に移った 30');
+});
+
+test('選択の印: 移った先の Stock を別の設定が選べるようにしているなら、その印は残る', async () => {
+  for (const order of ['移った先を後に設定', '移った先を先に設定']) {
+    const { hand, discard, selection, can } = await selectionSetup();
+    if (order === '移った先を先に設定') {
+      selection.start(discard, { ids: null });
+      await discard.addCard({ id: 31, key: 'M002' });
+      selection.refresh();
+    } else {
+      await discard.addCard({ id: 31, key: 'M002' });
+      selection.start(discard, { ids: null });
+    }
+    assert.equal(can.hasClass('ir-can'), true, order);
+    selection.refresh();
+    selection.start(hand, { ids: [30] });
+    assert.equal(can.hasClass('ir-can'), true, `${order}: 手札の描き直しの後`);
+    selection.clear();
+    assertClean(can, order);
+  }
+});
+
+// 支払いで選んだカードが Stock から外れると、bga-cards が onSelectionChange を呼んで塗り直す（画面は作り直されない）
+test('選択の印: onSelectionChange の塗り直しが移る前に走っても、次の clear() で印が消える', async () => {
+  const { hand, discard, selection, picked, can } = await selectionSetup();
+  hand.unselectCard({ id: 30 });
+  await discard.addCard({ id: 30, key: 'M001' });
+  await discard.addCard({ id: 31, key: 'M002' });
+  selection.clear();
+  assertClean(picked, '捨てた 30');
+  assertClean(can, '捨てた 31');
+});
+
+test('選択の印: 移った後の onSelectionChange の塗り直しで、移ったカードの印が消える', async () => {
+  const { hand, discard, selection, picked, can } = await selectionSetup();
+  await discard.addCard({ id: 30, key: 'M001' });
+  hand.onSelectionChange?.(hand.getSelection(), { id: 30 });
+  assertClean(picked, '捨てた 30');
+  assert.equal(can.hasClass('ir-can'), true, '手札に残る 31');
+  selection.clear();
+  assertClean(can, '31');
 });

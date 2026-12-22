@@ -9,8 +9,13 @@
                 "phaseComposeUsed": false,
                 "composeTokens": 1,
                 "analysisTokens": 1,
-                "canComposeToken": true,
-                "canAnalysisToken": true
+                "_private": {
+                    "11": {
+                        "canPhaseCompose": true,
+                        "canComposeToken": true,
+                        "canAnalysisToken": true
+                    }
+                }
             }
         }
     },
