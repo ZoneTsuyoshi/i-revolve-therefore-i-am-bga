@@ -42,6 +42,7 @@ export const REASON = {
  * @property {number} id
  * @property {string[]} keys
  * @property {boolean} tapped
+ * @property {number} level レベル（手札を心光に変えるときの枚数分。自己構成済みカードでは使わない）
  */
 
 /**
@@ -85,7 +86,7 @@ function cardMap(list) {
   for (const raw of Array.isArray(list) ? list : []) {
     const c = obj(raw);
     const id = int(c.id);
-    map.set(id, { id, keys: Array.isArray(c.keys) ? c.keys.map(String) : [], tapped: c.tapped === true || c.tapped === 1 || c.tapped === '1' });
+    map.set(id, { id, keys: Array.isArray(c.keys) ? c.keys.map(String) : [], tapped: c.tapped === true || c.tapped === 1 || c.tapped === '1', level: int(c.level) === 2 ? 2 : 1 });
   }
   return map;
 }
@@ -893,6 +894,23 @@ export function afterDiscard(board, discarded, gain) {
     light: board.light + gain,
   };
   return { ...next, canMove: reachableRooms(next, []).length > 0 };
+}
+
+/**
+ * 手札の一部を心光に変えれば（フリーアクション）、次の部屋かそのスキップ先に入れるか（016 A-12）。サーバーの `canMove` は変換を数えないので、案内にだけ使う。
+ * 入るのは 1 部屋で錠前は 2 個までなので、鍵として払う手札は 2 枚まで。払わないカードはまとめて変えるのが最も得。
+ * そこで払いに残すのを 0〜2 枚にする全通りで、残りを捨てた盤面（`afterDiscard`）を調べる（手札 8 枚なら 37 通り）。
+ * @param {MoveBoard} board
+ * @returns {boolean}
+ */
+export function canMoveAfterConversion(board) {
+  const hand = [...board.hand.values()];
+  const keeps = [[], ...hand.flatMap((a, i) => [[a], ...hand.slice(i + 1).map((b) => [a, b])])];
+  return keeps.some((keep) => {
+    const gone = hand.filter((c) => !keep.includes(c));
+    const gain = Math.floor(gone.reduce((sum, c) => sum + c.level, 0) / 2);
+    return afterDiscard(board, gone.map((c) => c.id), gain).canMove;
+  });
 }
 
 /**

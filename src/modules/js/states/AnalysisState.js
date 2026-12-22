@@ -130,9 +130,19 @@ export class AnalysisState extends ActionState {
       const payable = canPay(board, destination);
       // 鍵はアイコンで出す。名前は読み上げとツールチップに残す（016 B-12）
       this.button(label, () => choose(destination.id), {
-        disabled: !payable, ariaLabel: plain, tooltip: payable ? plain : `${plain}. ${_('You cannot pay for this')}`,
+        disabled: !payable, ariaLabel: plain, tooltip: payable ? plain : `${plain}. ${this.cannotPayReason(board, destination)}`,
       });
     }
+  }
+
+  /**
+   * 今は払えない進み先の理由。手札を心光に変えれば払えるなら、そう伝える（016 A-12）。
+   * @param {import('./analysis-plan.js').AnalysisBoard} board
+   * @param {import('./analysis-plan.js').Destination} destination
+   * @returns {string}
+   */
+  cannotPayReason(board, destination) {
+    return canPayAfterConversion(board, [destination]) ? _('Discard cards for Psychic Light to pay for this') : _('You cannot pay for this');
   }
 
   /**

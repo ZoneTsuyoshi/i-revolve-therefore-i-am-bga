@@ -175,7 +175,8 @@
                                 "keys": [
                                     "EMOTION"
                                 ],
-                                "tapped": false
+                                "tapped": false,
+                                "level": 1
                             },
                             {
                                 "id": 37,
@@ -183,7 +184,8 @@
                                 "keys": [
                                     "EMOTION"
                                 ],
-                                "tapped": false
+                                "tapped": false,
+                                "level": 1
                             },
                             {
                                 "id": 54,
@@ -191,7 +193,8 @@
                                 "keys": [
                                     "EMOTION"
                                 ],
-                                "tapped": false
+                                "tapped": false,
+                                "level": 1
                             },
                             {
                                 "id": 81,
@@ -199,7 +202,8 @@
                                 "keys": [
                                     "WISDOM"
                                 ],
-                                "tapped": false
+                                "tapped": false,
+                                "level": 1
                             },
                             {
                                 "id": 119,
@@ -207,7 +211,8 @@
                                 "keys": [
                                     "WISDOM"
                                 ],
-                                "tapped": false
+                                "tapped": false,
+                                "level": 1
                             }
                         ],
                         "canMove": true

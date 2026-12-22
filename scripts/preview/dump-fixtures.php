@@ -41,6 +41,23 @@ function seat(PreviewRig $rig, array $personas, bool $withEgos = true): void
     }
 }
 
+/**
+ * 手札を指定の種類（card_type）のカードだけにする（山札から取る。元の手札はゲームから除く）。
+ *
+ * @param list<int> $types
+ */
+function setHand(PreviewRig $rig, int $player, array $types): void
+{
+    foreach ($rig->memory->inLoc(MemoryLocation::Hand, $player) as $card) {
+        $rig->memory->move($card->id, MemoryLocation::Out);
+    }
+    foreach ($types as $type) {
+        $id = $rig->db->value("SELECT MIN(`card_id`) FROM `memory_card` WHERE `card_type` = $type AND `card_loc` IN ('DECK1', 'DECK2')")
+            ?? throw new LogicException("no card of type $type in the deck");
+        $rig->memory->move((int) $id, MemoryLocation::Hand, $player);
+    }
+}
+
 // カタログ（全場面で共通。007 §8.2）
 writeJson($outDir, 'catalog', PublicView::catalog());
 
@@ -267,5 +284,37 @@ $rig = $late(5);
 $rig->globals->setPhase(GamePhase::End);
 $rig->globals->setEndReason('DECK_OUT');
 writeJson($outDir, '4p-end-deckout', scene($rig, 11, 'GameEnd', []));
+
+// 13. 4p-analysis-convert: 今は払えないが、手札を心光に変えれば払える精神分析（016 A-12）
+$rig = new PreviewRig(4, 9);
+seat($rig, [11 => 5, 22 => 4, 33 => 8, 44 => 10]);
+$rig->startTurn(11, 5, GamePhase::Construct);
+setHand($rig, 11, [1, 2, 3]); // 知恵・感情・意志の鍵が 1 本ずつ
+$rig->players->setToken(11, 'player_light', 0);
+$rig->players->setToken(11, 'player_analysis_tok', 1);
+$rig->kit->construct->useAnalysisToken(11);
+$analysis = $rig->kit->analysis->args(11);
+if ($analysis['private']['canAnalyze']) {
+    throw new LogicException('4p-analysis-convert: 今は払えない場面にする');
+}
+writeJson($outDir, '4p-analysis-convert', scene($rig, 11, 'Analysis', [
+    'turnPlayer' => 11,
+    ...$analysis['public'],
+    '_private' => [11 => $analysis['private']],
+]));
+
+// 14. 4p-move-convert: 今は移動できないが、手札を心光に変えれば移動できる（016 A-12）
+$rig = new PreviewRig(4, 6);
+seat($rig, [11 => 1, 22 => 4, 33 => 7, 44 => 10]);
+$rig->startTurn(11, 6, GamePhase::Move);
+$rig->roomCard(2, 1); // 次の部屋の錠前は知恵
+setHand($rig, 11, [2, 3, 5]); // 知恵鍵は無い
+$rig->players->setToken(11, 'player_light', 0);
+$rig->players->setToken(11, 'player_wild_up', 0);
+$move = $moveArgs($rig, 11);
+if ($move['_private'][11]['canMove']) {
+    throw new LogicException('4p-move-convert: 今は移動できない場面にする');
+}
+writeJson($outDir, '4p-move-convert', scene($rig, 11, 'Move', $move));
 
 echo "fixtures written to $outDir\n";

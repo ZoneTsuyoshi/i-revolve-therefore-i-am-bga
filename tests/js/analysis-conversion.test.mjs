@@ -17,12 +17,15 @@ const args = (/** @type {any} */ { hand = [], light = 0, canAnalyze = false, ...
 });
 
 function screen() {
-  const out = { title: '', labels: /** @type {string[]} */ ([]) };
+  const out = { title: '', labels: /** @type {string[]} */ ([]), params: /** @type {any[]} */ ([]) };
   const bga = /** @type {any} */ ({
     statusBar: {
       setTitle: (/** @type {string} */ title) => { out.title = title; },
-      addActionButton: (/** @type {string} */ label) => out.labels.push(label.replace(/<[^>]*>/g, '')),
-      removeActionButtons: () => { out.labels = []; },
+      addActionButton: (/** @type {string} */ label, /** @type {unknown} */ _onClick, /** @type {any} */ params = {}) => {
+        out.labels.push(label.replace(/<[^>]*>/g, ''));
+        out.params.push(params);
+      },
+      removeActionButtons: () => { out.labels = []; out.params = []; },
     },
     actions: { performAction: () => Promise.resolve() },
     images: { getImgUrl: (/** @type {string} */ file) => file },
@@ -92,4 +95,15 @@ test('A-12: canPayAfterConversion は、手札の部分集合を捨てて心光�
   }
   assert.ok(only > 30, `only=${only}`);
   assert.ok(no > 30, `no=${no}`);
+});
+
+test('A-12: 進み先のボタンは、変換すれば払えるものと払えないものでツールチップの理由を分ける', () => {
+  const s = screen();
+  const tooltips = () => s.out.params.slice(0, 2).map((p) => [p.disabled, String(p.tooltip).replace(/^.*?\. /, '')]);
+  // 知恵 2 は今払える。意志 2 は意志鍵 1 つ + 変換（心光 1）で払える
+  s.state.onEnteringState(args({ canAnalyze: true, hand: [card(1, 1, 'WISDOM'), card(2, 1, 'WISDOM'), card(3, 1, 'WILL'), card(4, 2)] }), true);
+  assert.deepEqual(tooltips(), [[false, String(s.out.params[0].tooltip)], [true, 'Discard cards for Psychic Light to pay for this']]);
+  // 意志鍵が無く、変えても足りない
+  s.state.onEnteringState(args({ canAnalyze: true, hand: [card(1, 1, 'WISDOM'), card(2, 1, 'WISDOM')] }), true);
+  assert.equal(tooltips()[1][1], 'You cannot pay for this');
 });

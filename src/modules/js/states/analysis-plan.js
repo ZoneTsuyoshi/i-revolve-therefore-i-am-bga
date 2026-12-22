@@ -779,14 +779,15 @@ export function analysisAfterDiscard(board, discarded, gain) {
 }
 
 /**
- * 手札の一部を心光に変える（フリーアクション）ことも数えて、どれかの進む先を払えるか
+ * 手札の一部を心光に変える（フリーアクション）ことも数えて、`destinations`（既定は全部）のどれかを払えるか
  * （`AnalysisPlanner::canAnalyzeWithConversion` と同じ考え方。016 A-12）。
  * 手札の各カードは、鍵として払う・心光に変える・何もしない のどれか。払わないカードはまとめて変えるのが最も得なので、
  * 「コストのどれを何個払えるか」ごとに、払いに使う手札のレベルの合計の最小値を求める。
  * @param {AnalysisBoard} board
+ * @param {Destination[]} [destinations]
  * @returns {boolean}
  */
-export function canPayAfterConversion(board) {
+export function canPayAfterConversion(board, destinations = board.destinations) {
   const hand = [...board.hand.values()];
   const handWeight = hand.reduce((sum, c) => sum + c.level, 0);
   /** @param {number} weight 払いに使う手札のレベルの合計 */
@@ -798,7 +799,7 @@ export function canPayAfterConversion(board) {
     ...[...board.tableau.values()].filter((c) => !c.tapped).map((c) => ({ keys: c.keys, weight: 0 })),
     ...hand.map((c) => ({ keys: c.keys, weight: c.level })),
   ];
-  return board.destinations.some((destination) => removals(destination.cost, removalCount(board, destination)).some((removed) => {
+  return destinations.some((destination) => removals(destination.cost, removalCount(board, destination)).some((removed) => {
     const cost = Object.entries(remainingCost(destination, removed));
     const slots = cost.reduce((sum, [, n]) => sum + n, 0);
     /** @type {Map<string, number>} 種類ごとの払えた本数 → 手札のレベルの合計の最小値 */

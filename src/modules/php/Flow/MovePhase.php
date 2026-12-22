@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Bga\Games\IRevolveThereforeIAm\Flow;
 
+use Bga\Games\IRevolveThereforeIAm\Data\PublicView;
 use Bga\Games\IRevolveThereforeIAm\Effects\Query\LightScheduleQuery;
 use Bga\Games\IRevolveThereforeIAm\Effects\Query\MovePaymentQuery;
 use Bga\Games\IRevolveThereforeIAm\Material\ActionContext;
@@ -103,7 +104,8 @@ final class MovePhase
         }
         $hand = [];
         foreach ($board->hand as $card) {
-            $hand[] = $this->cardView($card);
+            // level は、手札を心光に変えれば移動できるかを画面が計算するのに使う（016 A-12）
+            $hand[] = $this->cardView($card) + ['level' => PublicView::definition($card->type)->level];
         }
 
         return [
