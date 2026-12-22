@@ -21,7 +21,7 @@ function gamedatas() {
     playerorder: [P1, P2],
     turnPlayer: String(P1),
     rooms: [], open: [], decks: {}, discards: {}, spirit: [], enhDeckCount: 2,
-    objectives: [{ id: 1, slot: 0, owner: null }, { id: 4, slot: 1, owner: String(P2) }],
+    objectives: [{ id: 1, slot: 0, owner: null }, { id: 4, slot: 1, owner: String(P2), points: '2' }],
     playerData: {
       [P1]: {
         persona: 1, tokens: { light: 2, wildUp: 3, wildUsed: 1, compose: 1, analysis: 0 }, handCount: 3,
@@ -78,6 +78,7 @@ test('setup: 手札・自己構成済み・横向き・下のカード・自我�
   assert.deepEqual(keysIn(mine.ego), ['I02']);
   assert.deepEqual(keysIn(mine.enhEgo), ['E01']);
   assert.deepEqual(keysIn(theirs.ownedGoals), ['O004']);
+  assert.equal(stockOf(areas, P2).owned.getCardElement({ id: 'O004' }).querySelector('.ir-goal-points')?.textContent, '+2', '読み込み直しても得点の札が出る（016 B-17）');
   assert.equal(mine.area.dataset.turn, '1');
   assert.equal(theirs.area.dataset.turn, undefined);
   assert.equal(mine.area.querySelector('.ir-turn-mark'), null, '「Your turn」の札は廃止');
@@ -280,6 +281,10 @@ test('通知: 場札・部屋・交換・目標・自我が手札と領域に届
   assert.equal(board.playerAreas.get(P1)?.ownedGoals.hidden, false, '0 → 1 枚のとき、カードを加える前に表示する');
   assert.deepEqual(keysIn(board.playerAreas.get(P1)?.ownedGoals), ['O001']);
   assert.equal(stockOf(areas, P1).owned.getCardElement({ id: 'O001' }).querySelector('.ir-goal-points')?.textContent, '+3');
+  // N21: 獲得した目標の得点は X に応じて変わる（Q-13）。札も続けて変わる（016 B-17）
+  await pn.notif_scoreUpdated({ scores: { [P1]: { total: 1, memory: 0, objective: 1, goals: { 1: 1 } } } });
+  assert.equal(stockOf(areas, P1).owned.getCardElement({ id: 'O001' }).querySelector('.ir-goal-points')?.textContent, '+1');
+  assert.equal(stockOf(areas, P2).owned.getCardElement({ id: 'O004' }).querySelector('.ir-goal-points')?.textContent, '+2', '変わっていない人の札はそのまま');
   assert.equal(board.playerAreas.get(P2)?.enhEgo.hidden, true, '獲得前は枠を出さない');
   await cn.notif_enhancedEgoObtained({ player_id: P2, ego_id: 'E03', deck_count: 1 });
   assert.equal(board.playerAreas.get(P2)?.enhEgo.hidden, false);

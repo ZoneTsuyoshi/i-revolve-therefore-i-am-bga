@@ -110,7 +110,7 @@ final class WinCheckerTest extends TestCase
         self::assertNotNull($notice);
         self::assertSame('scoreUpdated', $notice->type);
         $score = \Bga\Games\IRevolveThereforeIAm\Data\PublicView::definition($type)->score;
-        self::assertSame([22 => ['total' => $score, 'memory' => $score, 'objective' => 0]], $notice->args['scores']);
+        self::assertSame([22 => ['total' => $score, 'memory' => $score, 'objective' => 0, 'goals' => []]], $notice->args['scores']);
         self::assertNull($this->rig->reporter->report(), '変わらなければ送らない');
     }
 

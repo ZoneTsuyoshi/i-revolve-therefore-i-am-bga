@@ -72,6 +72,11 @@ final class ScreenModel
             $state["room.{$room['pos']}"] = $room['card']['id'] ?? null;
             $state["floor.{$room['pos']}"] = $room['floor'];
         }
+        foreach ($data['objectives'] as $goal) {
+            if ($goal['owner'] !== null) {
+                $state["goalPoints.{$goal['id']}"] = $goal['points'];
+            }
+        }
         foreach ($data['playerData'] as $id => $player) {
             foreach (['persona', 'tier', 'handCount', 'score', 'enhancedEgo'] as $key) {
                 $state["$key.$id"] = $player[$key];
@@ -143,6 +148,9 @@ final class ScreenModel
             case 'scoreUpdated':
                 foreach ($args['scores'] as $id => $row) {
                     $this->state["score.$id"] = $row['total'];
+                    foreach ($row['goals'] as $goal => $points) {
+                        $this->state["goalPoints.$goal"] = $points;
+                    }
                 }
                 break;
             case 'enhancedEgoObtained':

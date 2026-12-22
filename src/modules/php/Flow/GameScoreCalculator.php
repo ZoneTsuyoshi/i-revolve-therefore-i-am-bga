@@ -45,13 +45,20 @@ final class GameScoreCalculator implements ScoreCalculator
                 $memory += PublicView::definition($card->type)->score;
                 $attached += count(array_filter($under, static fn ($u): bool => $u->locationArg === $card->id));
             }
-            $objective = 0;
+            $goals = [];
             foreach ($owned as $o) {
                 if ($o['owner'] === $playerId) {
-                    $objective += $this->evaluator->scoreOf(ObjectiveEvaluator::cardId($o['id']), $playerId);
+                    $goals[$o['id']] = $this->evaluator->scoreOf(ObjectiveEvaluator::cardId($o['id']), $playerId);
                 }
             }
-            $out[$playerId] = ['memory' => $memory, 'attached' => $attached, 'objective' => $objective, 'total' => $memory + $attached + $objective];
+            $objective = array_sum($goals);
+            $out[$playerId] = [
+                'memory' => $memory,
+                'attached' => $attached,
+                'objective' => $objective,
+                'total' => $memory + $attached + $objective,
+                'goals' => $goals,
+            ];
         }
 
         return $out;

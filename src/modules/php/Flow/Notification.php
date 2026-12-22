@@ -656,7 +656,7 @@ final class Notification
     /**
      * N21: 自己構成スコアの変化（変わったプレイヤーだけ。ログには出さない）。
      *
-     * @param array<int, array{total: int, memory: int, objective: int}> $scores プレイヤー ID → 内訳
+     * @param array<int, array{total: int, memory: int, objective: int, goals: array<int, int>}> $scores プレイヤー ID → 内訳（goals = 獲得した目標の ID → 現在の得点）
      */
     public static function scoreUpdated(array $scores): Notice
     {
