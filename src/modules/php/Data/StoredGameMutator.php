@@ -277,7 +277,7 @@ final class StoredGameMutator implements GameMutator
         $context = $this->globals->turnContext();
         $context->turnComposeDiscount = $count;
         $this->globals->setTurnContext($context);
-        $this->notifyDiscount($context);
+        $this->notifyDiscount($context, 'TURN', $count);
     }
 
     public function addNextComposeDiscount(int $count): void
@@ -285,7 +285,7 @@ final class StoredGameMutator implements GameMutator
         $context = $this->globals->turnContext();
         $context->nextComposeDiscount += $count;
         $this->globals->setTurnContext($context);
-        $this->notifyDiscount($context);
+        $this->notifyDiscount($context, 'NEXT', $count);
     }
 
     public function setFloorAlternatives(array $alternatives): void
@@ -603,7 +603,7 @@ final class StoredGameMutator implements GameMutator
         };
     }
 
-    private function notifyDiscount(TurnContext $context): void
+    private function notifyDiscount(TurnContext $context, string $scope, int $amount): void
     {
         $turn = $this->globals->turnPlayer();
         $this->notices[] = Notification::composeDiscountChanged(
@@ -611,6 +611,8 @@ final class StoredGameMutator implements GameMutator
             ($this->nameOf)($turn),
             $context->turnComposeDiscount,
             $context->nextComposeDiscount,
+            $scope,
+            $amount,
         );
     }
 }

@@ -198,12 +198,18 @@ final class Notification
      */
     public static function floorActionChosen(int $playerId, string $playerName, string $kind, string $actionName): Notice
     {
-        return new Notice('floorActionChosen', clienttranslate('${player_name} performs ${action_name}'), [
+        // 床アクションの名前は部屋名なので、`room_name` で送ってほかの部屋名と同じ見た目にする
+        $field = str_starts_with($kind, 'ALT_') ? 'action_name' : 'room_name';
+        $message = $field === 'room_name'
+            ? clienttranslate('${player_name} performs ${room_name}')
+            : clienttranslate('${player_name} performs ${action_name}');
+
+        return new Notice('floorActionChosen', $message, [
             'player_id' => $playerId,
             'player_name' => $playerName,
             'kind' => $kind,
-            'action_name' => $actionName,
-            'i18n' => ['action_name'],
+            $field => $actionName,
+            'i18n' => [$field],
         ]);
     }
 
@@ -418,7 +424,14 @@ final class Notification
      */
     public static function floorAlternativeRecorded(int $playerId, string $playerName, array $alternatives): Notice
     {
-        return new Notice('floorAlternativeRecorded', clienttranslate('${player_name} may perform another action instead of a floor action'), [
+        $kinds = array_column($alternatives, 'kind');
+        $message = match (true) {
+            !in_array('COMPOSE', $kinds, true) => clienttranslate('${player_name} may perform a Psychoanalysis instead of the floor action'),
+            !in_array('ANALYSIS', $kinds, true) => clienttranslate('${player_name} may perform a Construction instead of the floor action'),
+            default => clienttranslate('${player_name} may perform a Construction or a Psychoanalysis instead of the floor action'),
+        };
+
+        return new Notice('floorAlternativeRecorded', $message, [
             'player_id' => $playerId,
             'player_name' => $playerName,
             'alternatives' => $alternatives,
@@ -427,15 +440,34 @@ final class Notification
 
     /**
      * N34: 自己構成エネルギーの軽減の現在の合計（POSEIDON と、次の自己構成の軽減）。
+     *
+     * @param string|null $scope 軽減が増えた範囲（`TURN` = このターン / `NEXT` = 次の自己構成）。null（使い切った）はログに出さない
+     * @param int $amount ログに出す軽減の量
      */
-    public static function composeDiscountChanged(int $playerId, string $playerName, int $turnDiscount, int $nextDiscount): Notice
-    {
-        return new Notice('composeDiscountChanged', clienttranslate('${player_name} reduces Construction energy'), [
+    public static function composeDiscountChanged(
+        int $playerId,
+        string $playerName,
+        int $turnDiscount,
+        int $nextDiscount,
+        ?string $scope = null,
+        int $amount = 0,
+    ): Notice {
+        $message = match ($scope) {
+            'TURN' => clienttranslate('${player_name} reduces Construction energy by ${amount} for this turn'),
+            'NEXT' => clienttranslate('${player_name} reduces the Construction energy of their next Construction by ${amount}'),
+            default => '',
+        };
+        $args = [
             'player_id' => $playerId,
             'player_name' => $playerName,
             'turn_compose_discount' => $turnDiscount,
             'next_compose_discount' => $nextDiscount,
-        ]);
+        ];
+        if ($message !== '') {
+            $args['amount'] = $amount;
+        }
+
+        return new Notice('composeDiscountChanged', $message, $args);
     }
 
     /**

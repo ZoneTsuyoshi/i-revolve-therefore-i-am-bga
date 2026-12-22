@@ -574,9 +574,9 @@ class Game extends \Bga\GameFramework\Table
     private function irDeliver(Notice $notice): void
     {
         if ($notice->recipient !== null) {
-            $this->bga->notify->player($notice->recipient, $notice->type, $notice->message, $notice->args);
+            $this->bga->notify->player($notice->recipient, $notice->type, $notice->message, $notice->sendArgs());
         } else {
-            $this->bga->notify->all($notice->type, $notice->message, $notice->args);
+            $this->bga->notify->all($notice->type, $notice->message, $notice->sendArgs());
         }
     }
 
