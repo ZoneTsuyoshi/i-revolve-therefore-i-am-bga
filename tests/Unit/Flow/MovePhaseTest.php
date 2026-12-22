@@ -305,6 +305,29 @@ final class MovePhaseTest extends TestCase
         self::assertSame([], $fx->globals->turnContext()->enteredRooms);
     }
 
+    /** Q-75: 手札を心光に変えれば移動できるときも、変えずに移動しないことを選べる。変えて払えるようになったら、移動しなければならない（Q-38）。 */
+    public function testMayStayInsteadOfConvertingCardsForLight(): void
+    {
+        $staying = new MoveFixture();
+        $fx = $this->fx;
+        foreach ([$staying, $fx] as $game) {
+            $game->place(self::P, 5);
+            $game->lock(6, KeyType::WILL);
+        }
+
+        // 知恵鍵の札 2 枚と心光 0 個。2 枚を心光 1 個に変えれば、6 の錠前を払える
+        $staying->giveHand(self::P, [1, 13]);
+        $result = $staying->phase->submit(self::P, 'Alice', ['rooms' => [], 'payments' => []]);
+        self::assertSame(['moveBlocked'], self::types($result));
+        self::assertSame(5, $staying->players->persona(self::P));
+        self::assertSame(2, $staying->memory->count(MemoryLocation::Hand, self::P), '手札は減らない');
+
+        $fx->kit->free->discardForLight(self::P, $fx->giveHand(self::P, [1, 13]));
+        self::assertSame(1, $fx->players->light(self::P));
+        $this->expectException(MoveViolation::class);
+        $this->move(['rooms' => [], 'payments' => []]);
+    }
+
     public function testCannotStayWhileAMoveIsAffordable(): void
     {
         $fx = $this->fx;
