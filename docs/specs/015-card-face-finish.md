@@ -119,7 +119,7 @@
 - `OFL.txt` を `src/fonts/` に添える。
 - 生成の手順は**道具（スクリプト。`scripts/` 配下。fonttools の instancer と subsetter を想定）**にして再現できるようにし、生成物（woff2）をコミットする。入力の ttf は Git に上げない。
 - ローカルのプレビュー（`scripts/preview`）でも同じ書体が読み込まれるようにする（BGA が `fonts` を自動で読み込むのをまねる。`@font-face` はプレビューだけに置く）。
-- 同期（005）は `src/` 全体なので `fonts` も対象になる。`check-assets.mjs` など `lint:assets` の上限・拡張子の規則に woff2 が通ることを確かめる。
+- 同期（005）の転送対象に `fonts/` を足した（本来の 005 は img・modules・直下だけで、Studio に書体が届かなかったため修正。`fix/sync-fonts`）。`check-assets.mjs` など `lint:assets` の上限・拡張子の規則に woff2 が通ることを確かめる。
 
 #### 5.4 名前の 1 行収め
 

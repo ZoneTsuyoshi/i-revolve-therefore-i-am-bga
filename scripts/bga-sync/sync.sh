@@ -117,14 +117,22 @@ check_skeleton() {
     echo "src/img/ にサブディレクトリがあります。BGA では使えません" >&2
     return 1
   fi
+  # src/fonts/ も平らな置き場（BGA の書体の読み込みはサブディレクトリを見ない）
+  if [ -d src/fonts ] && [ -n "$(find src/fonts -mindepth 1 -type d -print -quit)" ]; then
+    echo "src/fonts/ にサブディレクトリがあります。BGA では使えません" >&2
+    return 1
+  fi
 }
 
-# 転送（img → modules → ルート直下の 3 段階）。--delete なし。第 1 引数が dry なら mirror --dry-run（書き込みなし）
+# 転送（img → fonts → modules → ルート直下の 4 段階）。--delete なし。第 1 引数が dry なら mirror --dry-run（書き込みなし）
 transfer() {
   local flag="" cmds=""
   [ "${1:-}" = dry ] && flag="--dry-run"
   if [ -d src/img ]; then
     cmds+="mirror --reverse --no-perms --parallel=2 --verbose $flag src/img $remote/img; "
+  fi
+  if [ -d src/fonts ]; then
+    cmds+="mirror --reverse --no-perms --parallel=2 --verbose $flag src/fonts $remote/fonts; "
   fi
   if [ -d src/modules ]; then
     cmds+="mirror --reverse --no-perms --parallel=2 --verbose $flag src/modules $remote/modules; "
