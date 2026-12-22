@@ -57,6 +57,7 @@ bga-cards の既定の選択の見た目（オレンジの破線、持ち上げ�
 - **アイコンの式（014）の新しい部品は、等倍（DPR 1）の 18 px で見て読めるものだけ**にする。原稿（`icons.ai`）の絵を切り出して使い、図案を描き変えない。足りない分は単純な図形（SVG）で足す。
 - 小さく縮めると線が欠ける絵は、2 通りに分ける。(1) 単純な絵（歯車・稲妻・砂時計・手・∞・矢印・山札・場札・足跡＋扉・人格）は、`npm run build:card-faces -- --vectors-js src/modules/js/ui/icon-vectors.js` が原稿の描画命令から作るベクター（`ui/icon-vectors.js`。生成物）のインライン SVG にする。(2) 複雑な絵（鍵・錠前・筆・脳・エネルギー・スコア・トークン）は、小さい版と大きい版（キー + `_l`）のスプライトを持ち、CSS が表示の大きさ × devicePixelRatio に近いほうを選ぶ。
 - アイコンの記法は `{light}` など（名前は `ui/icon-names.js`）。文字の中では `renderText`、ステータスバー・ログでは `iconHtmlOf` / `textToHtml` を通す。ステータスバーの「数 + 鍵」の組は、改行で離さない（`.ir-nowrap`）。
+- ログの整形（`ui/log-format.js`）がログ文の外で読む引数は、BGA が履歴のログ（読み込み直した後）で落とす。読む引数を増やしたら `Flow/Notice.php` の `LOG_ARGS` にも足す（007 §10.1）。
 - スプライトを足したら `npm run build:sprites`（`src/img/` に出る。総量・1 枚の大きさの上限は `npm run lint:assets`）。
 
 ## ツールチップ

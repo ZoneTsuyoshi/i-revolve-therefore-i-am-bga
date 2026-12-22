@@ -6,6 +6,8 @@
  *   - 部屋名（`room_name`・`room_a`・`room_b`）→ `span.ir-log-room`（太字）
  *   - トークン名（`token_name`）→ アイコン + 名前
  * 置き換えた引数は HTML なので、`i18n` の一覧から外す（HTML は翻訳しない。名前は `texts.js` の `_()` で翻訳済み）。
+ * ここで読む引数のうちログ文に出てこないもの（`card`・`delta` など）は、BGA が履歴のログから落とす。
+ * 読む引数を増やしたら `Flow/Notice.php` の `LOG_ARGS`（`preserve` に並べる一覧）にも足す。
  * 整形済みの印（`ir_formatted`）を付けるので、二重に呼ばれても結果は同じ。DOM にも BGA にも依存しない（アイコンの HTML は呼び出し側が渡す）。欠けた引数・壊れた引数でも例外を出さず、元のまま返す。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */

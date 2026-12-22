@@ -470,6 +470,7 @@ export function buildCardTexts() {
   - 自己構成・獲得・捨てるなど公開情報はカード名を出す。精神分析の階層の移動は「X advances to tier N」。想起効果の発動は「X recalls No.N 英語名」に続けて、適用の結果を出す。
   - 全員敗北は 001 §15 のとおり「All players lose: the memory deck ran out」。
   - ログ内のカード名を `span` に置き換える方法（`format_string_recursive` に相当する新しい API）は、実装時に GameJs で確認する（**【未確認】**。未確定事項 技術 No.10）。
+- **ログの整形に使う引数は履歴で落ちる**: BGA は読み込み直した後のログで、ログ文に出てこない引数を落とす。整形（`ui/log-format.js`）がログ文の外で読む引数は、サーバーが `preserve` に並べて残す（007 §10.1）。読む引数を増やすときは `Flow/Notice.php` の `LOG_ARGS` にも足す。
 - 文を断片から組み立てない。ボタン・タイトルの末尾にピリオドを付けない（003 §7.1）。
 - 画像の日本語文字はそのまま。`language_dependency` は設定しない（003 §8）。
 
