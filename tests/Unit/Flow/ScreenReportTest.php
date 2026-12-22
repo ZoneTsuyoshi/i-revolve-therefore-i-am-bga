@@ -112,17 +112,7 @@ final class ScreenReportTest extends TestCase
         // 万能移動鍵トークン 5 個で 3 点、6 個で 4 点
         $game->irPlayerValues()->setToken($turn, PlayerValues::COLUMN_WILD_UP, 5);
         $game->irObjectives()->claim($this->objectiveId($driver, 'O001'), $turn, 1);
-        $memory = $game->irMemoryCards();
-        $sum = 0;
-        for ($i = 1; $i <= 144 && $sum < 16; $i++) {
-            $card = $memory->find($i);
-            $score = $card === null ? 0 : MemoryCards::all()[sprintf('M%03d', $card->type)]->score;
-            if ($score > 0 && $sum + $score <= 16) {
-                $memory->move($i, MemoryLocation::Hand, $turn);
-                $memory->compose($i, $turn);
-                $sum += $score;
-            }
-        }
+        $this->composeScore($driver, $turn, 16);
         self::assertSame(19, $game->irScoreCalculator()->scores($driver->env->seats)[$turn]['total']);
         $payment = array_fill(0, $room['locks'], ['src' => 'LIGHT']);
 
@@ -130,6 +120,126 @@ final class ScreenReportTest extends TestCase
 
         self::assertSame('FRAGMENTS', $driver->game()->irGlobals()->endReason());
         self::assertSame(StateId::GAME_END, $driver->stateId);
+    }
+
+    /** 移動の途中の周遊ボーナスで 20 点に届いたら、後の支払いで下がる経路でも、そこで終わる（Q-09）。 */
+    public function testTheMoveStopsAtTheRoomWhereTheTourBonusReachesTheGoalScore(): void
+    {
+        [$driver, $turn, $room] = $this->aboutToReach20WithLightBonus();
+        $next = $room['pos'] % 12 + 1;
+
+        $driver->perform('actMove', ['plan' => [
+            'rooms' => [$room['pos'], $next],
+            'payments' => [array_fill(0, $room['locks'], ['src' => 'TOKEN']), [['src' => 'LIGHT']]],
+        ]]);
+
+        $game = $driver->game();
+        self::assertSame(StateId::GAME_END, $driver->stateId);
+        self::assertSame('FRAGMENTS', $game->irGlobals()->endReason());
+        self::assertSame($room['pos'], $game->irPlayerValues()->persona($turn));
+        self::assertSame(6, $game->irPlayerValues()->light($turn));
+        self::assertCount(1, $this->notices($driver, 'roomEntered'));
+        self::assertSame(20, $this->notices($driver, 'scoreUpdated')[0]['args']['scores'][$turn]['total']);
+        $context = $game->irGlobals()->turnContext();
+        self::assertSame([$room['pos']], $context->enteredRooms);
+        self::assertSame(0, $context->moveSummary['light_spent']);
+        self::assertSame($room['locks'], $context->moveSummary['wild_tokens_used']);
+    }
+
+    /** スキップした部屋の周遊ボーナスで届いたら、その先の支払いと入室はしない。 */
+    public function testTheMoveStopsWhenTheSkippedRoomBonusReachesTheGoalScore(): void
+    {
+        [$driver, $turn, $room] = $this->aboutToReach20WithLightBonus();
+        $from = $driver->game()->irPlayerValues()->persona($turn);
+
+        $driver->perform('actMove', ['plan' => [
+            'rooms' => [$room['pos'] % 12 + 1],
+            'payments' => [[['src' => 'TOKEN']]],
+        ]]);
+
+        $game = $driver->game();
+        self::assertSame(StateId::GAME_END, $driver->stateId);
+        self::assertSame('FRAGMENTS', $game->irGlobals()->endReason());
+        self::assertSame($from, $game->irPlayerValues()->persona($turn));
+        self::assertSame(0, $game->irPlayerValues()->wildUsed($turn));
+        self::assertSame([], $this->notices($driver, 'roomEntered'));
+        self::assertSame([$room['pos']], $game->irGlobals()->turnContext()->skippedRooms);
+        self::assertSame(0, $game->irGlobals()->turnContext()->moveSummary['wild_tokens_used']);
+    }
+
+    /** 想起の移動で通過した部屋の周遊ボーナスで届いたら、そこで終わる。 */
+    public function testTheRecallMoveStopsWhenATourBonusReachesTheGoalScore(): void
+    {
+        [$driver, $turn, $room] = $this->aboutToReach20WithLightBonus();
+        $game = $driver->game();
+        $from = $game->irPlayerValues()->persona($turn);
+        // 通過する部屋（レベル 2）の手前に「次のレベル 1 の部屋に移動」（M033）のカードを置く
+        $memory = $game->irMemoryCards();
+        $reader = null;
+        for ($i = 1; $i <= 144; $i++) {
+            if ($memory->find($i)?->type === 33) {
+                $reader = $i;
+                break;
+            }
+        }
+        $old = $memory->inLoc(MemoryLocation::Room, $from)[0];
+        if ($old->id !== $reader) {
+            $memory->move($old->id, MemoryLocation::Hand, $turn);
+            $memory->move((int) $reader, MemoryLocation::Room, $from);
+        }
+        $driver->enterState(StateId::RECALL_START);
+        self::assertSame(StateId::EFFECT_CHOICE, $driver->stateId);
+
+        $driver->perform('actResolveChoice', ['payload' => ['use' => true]]);
+
+        $game = $driver->game();
+        self::assertSame(StateId::GAME_END, $driver->stateId);
+        self::assertSame('FRAGMENTS', $game->irGlobals()->endReason());
+        self::assertSame($from, $game->irPlayerValues()->persona($turn));
+        self::assertSame([], $this->notices($driver, 'personaMoved'));
+    }
+
+    /**
+     * 心光の目標（O005）を持つ手番の人が 19 点で、次の部屋（心光の周遊ボーナスを持つ四隅）のボーナスで 20 点になる場面。
+     *
+     * @return array{SelfPlayDriver, int, array<string, mixed>} 駆動部、手番のプレイヤー、その部屋の args
+     */
+    private function aboutToReach20WithLightBonus(): array
+    {
+        [$driver, $turn] = $this->atMove(['O005']);
+        $game = $driver->game();
+        $room = array_values(array_filter($driver->args['rooms'], static fn (array $r): bool => $r['bonus'] === 'LIGHT'))[0];
+        self::assertSame(2, $room['level']);
+        $game->irPlayerValues()->setPersona($turn, ($room['pos'] + 10) % 12 + 1);
+        // 心光 5 個で 3 点、6 個で 4 点
+        $game->irPlayerValues()->setToken($turn, PlayerValues::COLUMN_LIGHT, 5);
+        $game->irPlayerValues()->setToken($turn, PlayerValues::COLUMN_WILD_UP, 10);
+        $game->irObjectives()->claim($this->objectiveId($driver, 'O005'), $turn, 1);
+        $this->composeScore($driver, $turn, 16);
+        self::assertSame(19, $game->irScoreCalculator()->scores($driver->env->seats)[$turn]['total']);
+
+        return [$driver, $turn, $room];
+    }
+
+    /** 想い出カードのスコアの合計がちょうど `$target` になるように自己構成済みにする。 */
+    private function composeScore(SelfPlayDriver $driver, int $player, int $target): void
+    {
+        $memory = $driver->game()->irMemoryCards();
+        $sum = 0;
+        for ($i = 1; $i <= 144 && $sum < $target; $i++) {
+            $card = $memory->find($i);
+            // 部屋のカードは動かさない。錠前を減らすカード（M064〜M066）は支払いの数が変わるので使わない
+            if ($card === null || $card->location === MemoryLocation::Room || in_array($card->type, [64, 65, 66], true)) {
+                continue;
+            }
+            $score = MemoryCards::all()[sprintf('M%03d', $card->type)]->score;
+            if ($score > 0 && $sum + $score <= $target) {
+                $memory->move($i, MemoryLocation::Hand, $player);
+                $memory->compose($i, $player);
+                $sum += $score;
+            }
+        }
+        self::assertSame($target, $sum);
     }
 
     /**

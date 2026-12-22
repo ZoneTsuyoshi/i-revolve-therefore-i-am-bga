@@ -17,21 +17,26 @@ use Bga\Games\IRevolveThereforeIAm\Data\PublicView;
 use Bga\Games\IRevolveThereforeIAm\Data\RoomRepository;
 use Bga\Games\IRevolveThereforeIAm\Data\TurnContext;
 use Bga\Games\IRevolveThereforeIAm\Effects\Context\GameEvent;
+use Bga\Games\IRevolveThereforeIAm\Effects\Query\MovePaymentQuery;
 use Bga\Games\IRevolveThereforeIAm\Material\Event;
 use Bga\Games\IRevolveThereforeIAm\Material\FloorBonus;
 use Bga\Games\IRevolveThereforeIAm\Material\KeyType;
 
 /**
  * 検証済みの移動（`MoveOutcome`）を DB に適用する（仕様書 006 §5.1 の 4、008 §6.2 の 5）。
- * 部屋を 1 つずつ順に、スキップした部屋の周遊ボーナス → 支払い → 移動と入室の記録 → 入室した部屋の周遊ボーナス → 勝利判定。
- * 12 部屋目に入室した時点で刹那の追憶が成立し、残りの経路は適用しない（Q-09）。
+ * 部屋を 1 つずつ順に、スキップした部屋の周遊ボーナス → 支払い → 移動と入室の記録 → 入室した部屋の周遊ボーナス。
+ * それぞれの直後に勝利判定をし（Q-09。満たした瞬間に終了）、成立したら残りの経路は適用しない。
  */
 final class MoveExecutor
 {
+    /**
+     * @param \Closure(): void $checkVictory 点数の入力が変わった直後の勝利判定。成立したら end_reason を書く
+     */
     public function __construct(
         private readonly MemoryCardRepository $memoryCards,
         private readonly PlayerValues $players,
         private readonly GlobalValues $globals,
+        private readonly \Closure $checkVictory,
     ) {
     }
 
@@ -49,7 +54,18 @@ final class MoveExecutor
             return new MoveResult($notices, false, $this->endEvents($board, $outcome));
         }
 
+        // 判定はターンの記録を読むことがあるので、ここまでの分を保存してから行う
+        $won = function () use ($ctx): bool {
+            $this->globals->setTurnContext($ctx);
+            ($this->checkVictory)();
+
+            return $this->globals->endReason() !== null;
+        };
+
         $ended = false;
+        $paid = [];
+        $wildTokens = 0;
+        $lightUses = 0;
         foreach ($outcome->steps as $index => $step) {
             if ($step->skipped !== null) {
                 $skipped = $board->room($step->skipped);
@@ -57,9 +73,20 @@ final class MoveExecutor
                 $ctx->moveSteps++;
                 $notices[] = Notification::roomSkipped($player, $playerName, $skipped->pos, $skipped->name);
                 array_push($notices, ...$this->grantBonus($player, $playerName, $step->skipBonus, $ctx));
+                if ($won()) {
+                    $ended = true;
+                    break;
+                }
             }
 
             $paymentInfo = $this->pay($player, $playerName, $step, $ctx, $notices);
+            array_push($paid, ...$step->payments);
+            $wildTokens += $step->tokens;
+            $lightUses += $step->lightUses;
+            if ($won()) {
+                $ended = true;
+                break;
+            }
 
             $this->players->setPersona($player, $step->pos);
             $room = $board->room($step->pos);
@@ -75,11 +102,18 @@ final class MoveExecutor
                 $paymentInfo,
                 $ctx->roomsEnteredCount,
             );
-            array_push($notices, ...$this->grantBonus($player, $playerName, $step->entryBonus, $ctx));
 
-            if (count($ctx->enteredRooms) >= RoomRepository::ROOM_COUNT) {
+            // 刹那の追憶は入室の瞬間に成立する。この部屋の周遊ボーナスで 20 点に届くより先
+            $allEntered = count($ctx->enteredRooms) >= RoomRepository::ROOM_COUNT;
+            if ($allEntered) {
                 $this->globals->setEndReason('INSTANT_MEMORY');
                 $this->globals->setWinnerId($player);
+            } elseif ($won()) {
+                $ended = true;
+                break;
+            }
+            array_push($notices, ...$this->grantBonus($player, $playerName, $step->entryBonus, $ctx));
+            if ($allEntered || $won()) {
                 $ended = true;
                 break;
             }
@@ -88,10 +122,11 @@ final class MoveExecutor
         $ctx->moveSummary = [
             'key_kinds_paid' => array_values(array_unique([
                 ...$ctx->moveSummary['key_kinds_paid'],
-                ...array_map(static fn(KeyType $k): string => $k->value, $outcome->keyKinds),
+                // 途中で終局したときは、払ったところまで
+                ...array_map(static fn(KeyType $k): string => $k->value, MovePaymentQuery::keyKindsPaid($paid)),
             ])),
-            'wild_tokens_used' => $ctx->moveSummary['wild_tokens_used'] + $outcome->wildTokensUsed,
-            'light_spent' => $ctx->moveSummary['light_spent'] + $outcome->lightUses,
+            'wild_tokens_used' => $ctx->moveSummary['wild_tokens_used'] + $wildTokens,
+            'light_spent' => $ctx->moveSummary['light_spent'] + $lightUses,
         ];
         $this->globals->setTurnContext($ctx);
 

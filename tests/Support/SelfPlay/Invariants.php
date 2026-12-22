@@ -15,6 +15,10 @@ use Bga\Games\IRevolveThereforeIAm\Flow\StateId;
  */
 final class Invariants
 {
+    private const AVAILABILITY_KEYS = [
+        'canMove', 'possible', 'composable', 'canCompose', 'canAnalyze', 'canPhaseCompose', 'canComposeToken', 'canAnalysisToken',
+    ];
+
     /** @var array<int, int> card_id → card_type（セットアップ時） */
     private array $cards = [];
 
@@ -76,6 +80,21 @@ final class Invariants
         }
     }
 
+    /** public の args に、手札から分かる値（行えるかどうか）が無いこと。 */
+    private function hidesAvailability(array $args): void
+    {
+        foreach ($args as $key => $value) {
+            $this->check(
+                !in_array($key, self::AVAILABILITY_KEYS, true),
+                'leak.availability',
+                "state args have public '$key'",
+            );
+            if (is_array($value)) {
+                $this->hidesAvailability($value);
+            }
+        }
+    }
+
     public function afterRequest(SelfPlayGame $game, int $stateId, array $args, bool $ended): void
     {
         $this->markPublic($game);
@@ -91,6 +110,7 @@ final class Invariants
             $this->scan($data, $hidden[$viewer], 'leak.allDatas', "allDatas($viewer)");
             $public = $args;
             unset($public['_private']);
+            $this->hidesAvailability($public);
             $private = $args['_private'][$viewer] ?? [];
             $this->scan([$public, $private], $hidden[$viewer], 'leak.args', "args of state $stateId for $viewer");
         }

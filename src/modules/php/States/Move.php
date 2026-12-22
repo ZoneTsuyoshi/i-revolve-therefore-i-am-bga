@@ -104,9 +104,7 @@ class Move extends GameState
             throw new UserException($this->irMessage($e->reason));
         }
         $this->game->irSend(...$result->notices);
-        // 周遊ボーナスのトークンで目標の得点が上がり、20 点に届くことがある（001 §14、006 §9.1）
-        $this->game->irCheckVictory();
-        if ($result->ended || $this->game->irGlobals()->endReason() !== null) {
+        if ($result->ended) {
             return Transition::GAME_END;
         }
 

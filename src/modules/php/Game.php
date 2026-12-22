@@ -356,7 +356,21 @@ class Game extends \Bga\GameFramework\Table
         return new MovePhase(
             new MoveBoardReader($this->irMemoryCards(), $this->irRooms(), $this->irPlayerValues(), $this->irGlobals()),
             new MovePlanner($payments, $light),
-            new MoveExecutor($this->irMemoryCards(), $this->irPlayerValues(), $this->irGlobals()),
+            new MoveExecutor(
+                $this->irMemoryCards(),
+                $this->irPlayerValues(),
+                $this->irGlobals(),
+                function (): void {
+                    // 移動で点数が変わるのは獲得済みの目標を通してだけ。誰も持っていなければ計算を省く
+                    foreach ($this->irObjectives()->all() as $objective) {
+                        if ($objective['owner'] !== null) {
+                            $this->irCheckVictory();
+
+                            return;
+                        }
+                    }
+                },
+            ),
             $this->irHandLimit(),
             $payments,
             $light,

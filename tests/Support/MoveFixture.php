@@ -133,7 +133,9 @@ final class MoveFixture
         $this->phase = new MovePhase(
             new MoveBoardReader($this->memory, $rooms, $this->players, $this->globals),
             $this->planner,
-            new MoveExecutor($this->memory, $this->players, $this->globals),
+            new MoveExecutor($this->memory, $this->players, $this->globals, function (): void {
+                $this->victoryChecks++;
+            }),
             $this->handLimit,
             $payments,
             $light,
