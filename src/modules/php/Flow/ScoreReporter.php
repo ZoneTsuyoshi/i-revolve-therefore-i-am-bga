@@ -15,7 +15,7 @@ namespace Bga\Games\IRevolveThereforeIAm\Flow;
  */
 final class ScoreReporter
 {
-    /** @var array<int, int>|null プレイヤー ID → 前回の合計 */
+    /** @var array<int, array{total: int, goals: array<int, int>}>|null プレイヤー ID → 前回の合計と、獲得した目標ごとの得点 */
     private ?array $last = null;
 
     /**
@@ -32,30 +32,37 @@ final class ScoreReporter
      */
     public function prime(): void
     {
-        $this->last = $this->totals($this->calculator->scores(($this->seats)()));
+        $this->last = $this->shown($this->calculator->scores(($this->seats)()));
     }
 
     public function report(): ?Notice
     {
         $scores = $this->calculator->scores(($this->seats)());
-        $totals = $this->totals($scores);
+        $shown = $this->shown($scores);
         $changed = [];
         foreach ($scores as $playerId => $row) {
-            if ($this->last === null || ($this->last[$playerId] ?? null) !== $totals[$playerId]) {
-                $changed[$playerId] = ['total' => $row['total'], 'memory' => $row['memory'] + $row['attached'], 'objective' => $row['objective']];
+            if ($this->last === null || ($this->last[$playerId] ?? null) !== $shown[$playerId]) {
+                $changed[$playerId] = [
+                    'total' => $row['total'],
+                    'memory' => $row['memory'] + $row['attached'],
+                    'objective' => $row['objective'],
+                    'goals' => $row['goals'],
+                ];
             }
         }
-        $this->last = $totals;
+        $this->last = $shown;
 
         return $changed === [] ? null : Notification::scoreUpdated($changed);
     }
 
     /**
-     * @param array<int, array{total: int}> $scores
-     * @return array<int, int>
+     * 画面に出ている値。合計が同じでも、目標の得点の札（009 §3.7）が変わることがある。
+     *
+     * @param array<int, array{total: int, goals: array<int, int>}> $scores
+     * @return array<int, array{total: int, goals: array<int, int>}>
      */
-    private function totals(array $scores): array
+    private function shown(array $scores): array
     {
-        return array_map(static fn (array $row): int => $row['total'], $scores);
+        return array_map(static fn (array $row): array => ['total' => $row['total'], 'goals' => $row['goals']], $scores);
     }
 }

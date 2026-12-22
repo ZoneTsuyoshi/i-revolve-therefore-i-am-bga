@@ -366,27 +366,32 @@
             {
                 "id": 2,
                 "slot": 0,
-                "owner": null
+                "owner": null,
+                "points": null
             },
             {
                 "id": 1,
                 "slot": 1,
-                "owner": null
+                "owner": null,
+                "points": null
             },
             {
                 "id": 3,
                 "slot": 2,
-                "owner": 22
+                "owner": 22,
+                "points": 4
             },
             {
                 "id": 7,
                 "slot": 3,
-                "owner": 11
+                "owner": 11,
+                "points": 3
             },
             {
                 "id": 4,
                 "slot": 4,
-                "owner": null
+                "owner": null,
+                "points": null
             }
         ],
         "playerData": {

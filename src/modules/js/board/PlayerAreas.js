@@ -20,8 +20,8 @@ import {
     TOKEN_KINDS, applyTotals, compareHand, composedModel, energyMap, handCard, handCountState, handModel, handWarning, memoryInfoTable,
     restoreWild, scoreLabel, tokenChip, tokensModel, underModel,
 } from './player-view-model.js';
-import { scoresFromArgs } from './player-panel-model.js';
-import { colorName, egoCard, faceUpMemory, meepleSprite, objectivesModel, toInt } from './view-model.js';
+import { goalPointsFromArgs, scoresFromArgs } from './player-panel-model.js';
+import { colorName, egoCard, faceUpMemory, meepleSprite, objectiveKey, objectivesModel, toInt } from './view-model.js';
 
 /**
  * @typedef {object} PlayerAreasDeps
@@ -167,6 +167,9 @@ export class PlayerAreas {
         }
         for (const entry of objectivesModel(gamedatas?.objectives).owned) {
             this.reveal(entry.owner, 'owned');
+            if (entry.points !== null) {
+                this.goalPoints.set(entry.card.key, entry.points);
+            }
             jobs.push(this.stocks.get(entry.owner)?.owned.addCard(entry.card));
         }
         const mine = this.me === null ? undefined : this.stocks.get(this.me);
@@ -186,7 +189,7 @@ export class PlayerAreas {
             }
         }
         this.setTurn(toInt(gamedatas?.turnPlayer));
-        this.ready = Promise.all(jobs).then(() => undefined);
+        this.ready = Promise.all(jobs).then(() => this.refreshGoalBadges());
     }
 
     /**
@@ -238,13 +241,17 @@ export class PlayerAreas {
     }
 
     /**
-     * N21 `scoreUpdated` の `scores`。
+     * N21 `scoreUpdated` の `scores`。獲得した目標の得点の札も合わせる（X に応じて変わる。Q-13）。
      * @param {unknown} scores
      */
     setScores(scores) {
         for (const [playerId, total] of scoresFromArgs(scores)) {
             this.setScore(playerId, total);
         }
+        for (const [id, points] of goalPointsFromArgs(scores)) {
+            this.goalPoints.set(objectiveKey(id), points);
+        }
+        this.refreshGoalBadges();
     }
 
     /**

@@ -822,17 +822,19 @@ body::before {
     }
 }
 
-/* 獲得した目標カードの「+N」（右上） */
+/* 獲得した目標カードの現在の得点「+N」。面の「SCORE」の見出しを隠さないように、右上の角の外へ少し出す（016 B-17） */
 .ir-goal-points {
     position: absolute;
-    top: 0;
-    right: 0;
-    padding: 1px 5px;
+    top: -9px;
+    right: -5px;
+    padding: 2px 6px;
     border-radius: var(--ir-r);
-    background: var(--ir-tag-bg);
+    background: #1a1408;
+    box-shadow: 0 0 0 1px var(--ir-ink);
     color: var(--ir-ink);
-    font-size: 12px;
+    font-size: 16px;
     font-weight: bold;
+    line-height: 1.1;
 }
 
 /* I08 の下のカード（本人の中身の欄は空なら出さない） */

@@ -103,7 +103,7 @@ export function clampTier(tier) {
 }
 
 /**
- * N21 `scoreUpdated` の `scores`（`{player_id: {total, memory, objective}}`）→ プレイヤー ID → 合計。
+ * N21 `scoreUpdated` の `scores`（`{player_id: {total, memory, objective, goals}}`）→ プレイヤー ID → 合計。
  * @param {unknown} scores
  * @returns {Map<number, number>}
  */
@@ -115,6 +115,21 @@ export function scoresFromArgs(scores) {
       if (total !== undefined && total !== null) {
         out.set(toInt(id), Math.max(0, toInt(total)));
       }
+    }
+  }
+  return out;
+}
+
+/**
+ * N21 `scoreUpdated` の `scores` → 目標カードの ID → 現在の得点（全員分。1 枚の目標の持ち主は 1 人なので分けない。016 B-17）。
+ * @param {unknown} scores
+ * @returns {Map<number, number>}
+ */
+export function goalPointsFromArgs(scores) {
+  const out = new Map();
+  for (const row of scores !== null && typeof scores === 'object' ? Object.values(scores) : []) {
+    for (const [id, points] of Object.entries(row?.goals ?? {})) {
+      out.set(toInt(id), toInt(points));
     }
   }
   return out;

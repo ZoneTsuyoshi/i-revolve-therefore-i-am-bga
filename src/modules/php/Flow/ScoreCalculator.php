@@ -17,7 +17,8 @@ interface ScoreCalculator
 {
     /**
      * @param list<int> $seats 評価するプレイヤー
-     * @return array<int, array{memory: int, attached: int, objective: int, total: int}> プレイヤー ID → 内訳（total = 3 つの合計）
+     * @return array<int, array{memory: int, attached: int, objective: int, total: int, goals: array<int, int>}> プレイヤー ID → 内訳
+     *     （total = memory + attached + objective、goals = 獲得した目標カードの ID → 現在の得点。合計が objective）
      */
     public function scores(array $seats): array;
 }

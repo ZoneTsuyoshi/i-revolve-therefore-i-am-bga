@@ -353,11 +353,11 @@ export function spiritModel(spirit, playerData, seatOrder) {
  * @typedef {object} ObjectivesModel
  * @property {number} slotCount 共通の場のスロット数（獲得されても枠は残す）
  * @property {{ slot: number, card: CardView }[]} common 場に並んでいるもの
- * @property {{ owner: number, card: CardView }[]} owned 獲得済み（獲得者の領域へ）
+ * @property {{ owner: number, card: CardView, points: number | null }[]} owned 獲得済み（獲得者の領域へ）。points は現在の得点
  */
 
 /**
- * getAllDatas の `objectives`（`{id, slot, owner}`）→ 場と獲得者に振り分ける。
+ * getAllDatas の `objectives`（`{id, slot, owner, points}`）→ 場と獲得者に振り分ける。
  * @param {unknown} objectives
  * @returns {ObjectivesModel}
  */
@@ -373,7 +373,7 @@ export function objectivesModel(objectives) {
     slotCount = Math.max(slotCount, slot + 1);
     index++;
     if (row?.owner !== null && row?.owner !== undefined) {
-      owned.push({ owner: toInt(row.owner), card });
+      owned.push({ owner: toInt(row.owner), card, points: row.points === null || row.points === undefined ? null : toInt(row.points) });
     } else {
       common.push({ slot, card });
     }

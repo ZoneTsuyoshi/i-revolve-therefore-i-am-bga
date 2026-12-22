@@ -184,6 +184,32 @@ final class ObjectiveFlowTest extends TestCase
         self::assertSame(self::P, $this->ownerOf(5), '獲得した目標は手放さない');
     }
 
+    /** 016 B-17: 獲得した目標ごとの得点を N21 で送る。合計が同じでも、目標の得点が変われば送る。 */
+    public function testScoreUpdatedCarriesThePointsOfEachOwnedObjective(): void
+    {
+        $this->fx->players->setToken(self::P, PlayerValues::COLUMN_LIGHT, 4);
+        $context = $this->fx->globals->turnContext();
+        $context->lightsGained = 4;
+        $this->fx->globals->setTurnContext($context);
+        $reporter = new \Bga\Games\IRevolveThereforeIAm\Flow\ScoreReporter($this->calculator(), static fn (): array => MoveFixture::SEATS);
+        $reporter->prime();
+        $this->service->claim(self::P, 5, ObjectiveWindow::none());
+
+        self::assertSame([5 => 3], $reporter->report()?->args['scores'][self::P]['goals'] ?? null);
+        self::assertNull($reporter->report());
+
+        // 目標が 3 → 1 点、想い出が +2 点で、合計は変わらない
+        $this->fx->players->setToken(self::P, PlayerValues::COLUMN_LIGHT, 1);
+        $twoPoints = array_find_key(\Bga\Games\IRevolveThereforeIAm\Material\MemoryCards::all(), static fn ($def): bool => $def->score === 2);
+        self::assertIsString($twoPoints);
+        $this->fx->giveTableau(self::P, [(int) substr($twoPoints, 1)]);
+        $row = $reporter->report()?->args['scores'][self::P] ?? null;
+
+        self::assertNotNull($row);
+        self::assertSame(3, $row['total']);
+        self::assertSame([5 => 1], $row['goals']);
+    }
+
     /** UT-68: O001 の X は使用済みの万能移動鍵も数える。 */
     public function testO001CountsUsedKeysInTheScore(): void
     {
@@ -332,6 +358,11 @@ final class ObjectiveFlowTest extends TestCase
 
         self::assertSame(3, $data['playerData'][self::P]['score']);
         self::assertSame(3, $rows[0]['objective_score']);
+        self::assertSame(
+            [1 => 3, 2 => null],
+            array_intersect_key(array_column($data['objectives'], 'points', 'id'), [1 => true, 2 => true]),
+            '獲得した目標は現在の得点つき、未獲得は null（016 B-17）',
+        );
         self::assertSame($this->scores()[self::P]['total'], $rows[0]['total']);
         self::assertCount(6, $data['myObjectiveStatus']);
         self::assertSame(['id', 'x', 'points', 'claimable'], array_keys($data['myObjectiveStatus'][0]));
@@ -343,16 +374,19 @@ final class ObjectiveFlowTest extends TestCase
     }
 
     /**
-     * @return array<int, array{memory: int, attached: int, objective: int, total: int}>
+     * @return array<int, array{memory: int, attached: int, objective: int, total: int, goals: array<int, int>}>
      */
     private function scores(): array
     {
-        $calc = new \Bga\Games\IRevolveThereforeIAm\Flow\GameScoreCalculator(
+        return $this->calculator()->scores(MoveFixture::SEATS);
+    }
+
+    private function calculator(): \Bga\Games\IRevolveThereforeIAm\Flow\GameScoreCalculator
+    {
+        return new \Bga\Games\IRevolveThereforeIAm\Flow\GameScoreCalculator(
             $this->fx->memory,
             $this->objectives,
             \Bga\Games\IRevolveThereforeIAm\Effects\Objective\ObjectiveEvaluator::forView($this->fx->view, \IRevolveTests\Support\ArrayCatalog::withTestSpecs()),
         );
-
-        return $calc->scores(MoveFixture::SEATS);
     }
 }

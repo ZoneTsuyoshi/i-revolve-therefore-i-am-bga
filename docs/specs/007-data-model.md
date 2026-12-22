@@ -449,7 +449,7 @@ D4 の API に保存する。キーは snake_case で 50 文字以内。「書�
   "discards": { "1": [{ "id": 8, "type": 3 }], "2": [] },
   "spirit": [{ "id": "R1A", "tier": 1, "slot": 0, "light": true }],
   "enhDeckCount": 3,
-  "objectives": [{ "id": 2, "slot": 0, "owner": null }],
+  "objectives": [{ "id": 2, "slot": 0, "owner": null, "points": null }],
   "playerData": {
     "2310001": {
       "persona": 4, "spirit": "R1A", "tier": 1,
@@ -551,7 +551,7 @@ D4 の API に保存する。キーは snake_case で 50 文字以内。「書�
 | N18 | `cardComposed` | 全員 | `card`（`cardRef` = 種類つき）、`card_name`（i18n）、`context`（`PHASE` / `TOKEN` / `FLOOR` / `BONUS_LV1` / `BONUS_ANY` / `EFFECT` / `ARCHITECT`）、`payment`（`{discarded: [cardRef], light, energy}`）、`tableau_count`、`hand_count` | `${player_name} composes ${card_name}` | 61。手札から自己構成済みエリアへ。N15・N16 の `PAYMENT` が続く。I03 の入れ替えは `ARCHITECT` |
 | N19 | `cardsAttached` | 全員+本人 | 公開: `host_id`、`count`、`hand_count`。`_private[本人]`: `cards`（`[cardRef]`） | `${player_name} puts ${count} memory card(s) under ${card_name}` | I08（主人公）の追加支払い。他人には枚数のみ（確定。R-3）。自己構成スコアが +count |
 | N20 | `cardsPlacedUnderFloor` | 全員 | `pos`、`room_name`（i18n）、`cards`（`[cardRef]` = 種類つき）、`hand_count` | `${player_name} places ${count} memory card(s) under ${room_name}` | I04（論理学者）。公開（確定。R-2）。取り出しは N13（`UNDER_FLOOR`） |
-| N21 | `scoreUpdated` | 全員 | `scores`（`{player_id: {total, memory, objective}}`。変化した人だけ） | `''` | 自己構成スコアの変化。プレイヤーパネルのカウンター（009 §6） |
+| N21 | `scoreUpdated` | 全員 | `scores`（`{player_id: {total, memory, objective, goals}}`。`goals` は獲得した目標の `{obj_id: 現在の得点}`。合計か `goals` が変化した人だけ） | `''` | 自己構成スコアの変化。プレイヤーパネルのカウンター（009 §6） |
 | N22 | `objectiveClaimed` | 全員 | `obj_id`、`objective_name`（i18n）、`points` | `${player_name} claims ${objective_name}` | 目標の獲得（Q-12、Q-48）。共通の場の枠が空き、獲得者の領域へ |
 | N23 | `objectiveStatus` | 本人 | `statuses`（`[{obj_id, x, points, claimable}]`）。ターンプレイヤー以外は `claimable` が常に false | `''` | 未獲得の目標の現在の X・得点（009 §3.6）。ターンの開始・終了時は全プレイヤーに本人用を 1 通ずつ送る。ほかは、内容が変わったプレイヤーにだけ、通知を送るたびに続けて送る（§11） |
 | N24 | `spiritAdvanced` | 全員 | `from_spirit`（NULL = 開始位置）、`to_spirit`、`tier`、`via`（`ACTION` / `EFFECT`。M088 は `EFFECT` で `payment` は null、`analysis_count` は増えない）、`light_taken`（到着した精神カード上の心光があったか = 008 の `dest_had_light`）、`payment`（N06 と同形）、`analysis_count` | `${player_name} advances to tier ${tier}` | 62。キューブを動かす。心光の獲得は N16（`reason: ANALYSIS`）。階層 5 なら次に `gameEnded` |

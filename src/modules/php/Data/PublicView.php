@@ -78,7 +78,7 @@ final class PublicView
             ],
             'spirit' => $this->spirits->all(),
             'enhDeckCount' => $this->egos->count(EgoRepository::ENH_DECK),
-            'objectives' => $this->objectivesView(),
+            'objectives' => $this->objectivesView($seats),
             'playerData' => $this->playerData($seats, $hand, $tableau, $underCard),
             'myHand' => [],
             'myUnder' => [],
@@ -198,7 +198,7 @@ final class PublicView
      * `Game::irScoreCalculator()`（勝利判定）と同じ計算器を使う。
      *
      * @param list<int> $seats
-     * @return array<int, array{memory: int, attached: int, objective: int, total: int}>
+     * @return array<int, array{memory: int, attached: int, objective: int, total: int, goals: array<int, int>}>
      */
     public function scores(array $seats): array
     {
@@ -376,18 +376,20 @@ final class PublicView
     }
 
     /**
-     * 使う目標カード（OUT は出さない）。獲得済みも枠を保ったまま持ち主付きで返す。
+     * 使う目標カード（OUT は出さない）。獲得済みも枠を保ったまま、持ち主と現在の得点（Q-13。未獲得は null）付きで返す。
      *
-     * @return list<array{id: int, slot: ?int, owner: ?int}>
+     * @param list<int> $seats
+     * @return list<array{id: int, slot: ?int, owner: ?int, points: ?int}>
      */
-    private function objectivesView(): array
+    private function objectivesView(array $seats): array
     {
+        $scores = $this->scores($seats);
         $out = [];
         foreach ($this->objectives->all() as $o) {
             if ($o['state'] === ObjectiveRepository::OUT) {
                 continue;
             }
-            $out[] = ['id' => $o['id'], 'slot' => $o['slot'], 'owner' => $o['owner']];
+            $out[] = ['id' => $o['id'], 'slot' => $o['slot'], 'owner' => $o['owner'], 'points' => $scores[$o['owner'] ?? 0]['goals'][$o['id']] ?? null];
         }
 
         return $out;
