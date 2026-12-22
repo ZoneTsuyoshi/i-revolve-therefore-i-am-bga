@@ -145,7 +145,9 @@ export function statusText({ paid, total, needed, unused, keys = false, iconHtml
  */
 export function quantityTokenPick({ kind, count, max, cumulative, onChange }) {
   const view = tokenQuantityView({ count, max, cumulative });
-  const selected = String(count);
+  // 札に出すのは払う個数（心光の N 回目は N 個で 1 つ分なので、回数とは違う。016 B-16）
+  const spent = cumulative === undefined ? count : cumulative(count);
+  const selected = String(spent);
   let tooltip;
   if (!view.canAdd) {
     tooltip = max > 0 ? _('You have selected as many as you can use') : _('You cannot use this now');
@@ -156,7 +158,7 @@ export function quantityTokenPick({ kind, count, max, cumulative, onChange }) {
   }
   return {
     canAdd: view.canAdd,
-    count,
+    count: spent,
     cost: kind === 'light' ? view.nextCost : null,
     tooltip,
     removeTooltip: _('Deselect one'),

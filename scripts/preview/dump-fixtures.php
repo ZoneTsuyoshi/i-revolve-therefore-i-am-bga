@@ -303,6 +303,25 @@ writeJson($outDir, '4p-analysis-convert', scene($rig, 11, 'Analysis', [
     '_private' => [11 => $analysis['private']],
 ]));
 
+// 13b. 4p-analysis-convert-one: 同じで、進み先が 1 つ（第二階層: 3 種の鍵を 1 本ずつ）だけ（016 B-15）
+$rig = new PreviewRig(4, 9);
+seat($rig, [11 => 6, 22 => 4, 33 => 8, 44 => 10]);
+$rig->startTurn(11, 5, GamePhase::Construct);
+$rig->spirit(11, 1);
+setHand($rig, 11, [13, 59, 76]); // すべて知恵の鍵
+$rig->players->setToken(11, 'player_light', 2);
+$rig->players->setToken(11, 'player_analysis_tok', 1);
+$rig->kit->construct->useAnalysisToken(11);
+$analysis = $rig->kit->analysis->args(11);
+if ($analysis['private']['canAnalyze'] || count($analysis['public']['destinations']) !== 1) {
+    throw new LogicException('4p-analysis-convert-one: 今は払えず、進み先が 1 つの場面にする');
+}
+writeJson($outDir, '4p-analysis-convert-one', scene($rig, 11, 'Analysis', [
+    'turnPlayer' => 11,
+    ...$analysis['public'],
+    '_private' => [11 => $analysis['private']],
+]));
+
 // 14. 4p-move-convert: 今は移動できないが、手札を心光に変えれば移動できる（016 A-12）
 $rig = new PreviewRig(4, 6);
 seat($rig, [11 => 1, 22 => 4, 33 => 7, 44 => 10]);

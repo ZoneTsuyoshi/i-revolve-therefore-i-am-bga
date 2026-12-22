@@ -62,6 +62,22 @@ test('A-12: 変換の後は払えるかを計算し直し、進み先が選べ�
   assert.equal(s.out.title, '${you} may choose a Mind Track card to advance to');
 });
 
+test('B-15: 今は払えないときも、進み先と必要な鍵を押せないボタンで見せる（進み先が 1 つでも）', () => {
+  const tier2 = [{ id: 'R2', tier: 2, cost: { WISDOM: 1, WILL: 1, EMOTION: 1 } }];
+  const s = screen();
+  s.state.onEnteringState(args({ hand: [card(1, 1, 'WISDOM'), card(2, 1, 'WISDOM'), card(3, 1, 'WISDOM')], light: 2, destinations: tier2, cancelReturns: true }), true);
+  assert.equal(s.out.title, '${you} may discard cards for Psychic Light to pay, or cancel');
+  assert.equal(s.out.labels.length, 2);
+  assert.equal(s.out.labels[0].replace(/\s+/g, ' ').trim(), 'Tier 2: 1 + 1 + 1');
+  assert.equal(s.out.params[0].disabled, true);
+  assert.match(s.out.params[0].tooltip, /Discard cards for Psychic Light to pay for this/);
+  assert.equal(s.out.labels[1], 'Cancel');
+
+  s.state.onDiscardedForLight([2, 3], 1);
+  s.state.render();
+  assert.equal(s.state.destination, 'R2', '払えるようになったら、行き先が 1 つなら支払いへ進む');
+});
+
 test('A-12: canPayAfterConversion は、手札の部分集合を捨てて心光に変える総当たりと一致する', () => {
   let seed = 1;
   const random = (/** @type {number} */ n) => {

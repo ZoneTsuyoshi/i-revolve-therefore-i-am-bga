@@ -80,6 +80,8 @@ export class AnalysisState extends ActionState {
     const bar = this.bga.statusBar;
     if (!board.canAnalyze || board.destinations.length === 0) {
       bar.setTitle(this.cannotPayTitle(board));
+      // 何の鍵が足りないかを見せる（押せないボタン。016 B-15）
+      this.drawDestinations(board);
     } else if (destinationOf(board, this.destination) === undefined) {
       bar.setTitle(_('${you} may choose a Mind Track card to advance to'));
       this.drawDestinations(board);

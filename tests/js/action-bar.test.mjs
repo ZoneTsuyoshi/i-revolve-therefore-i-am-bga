@@ -68,6 +68,14 @@ test('quantityTokenPick: 押すと +1、バッジで -1、上限では押せな�
   full.onAdd();
 });
 
+test('B-16: 心光の札とツールチップは、行使の回数でなく払う個数を出す（2 回なら 1 + 2 = 3 個）', () => {
+  const pick = quantityTokenPick({ kind: 'light', count: 2, max: 3, cumulative: cumulativeOf((n) => n), onChange: () => {} });
+  assert.equal(pick.count, 3);
+  assert.match(pick.tooltip, /Selected: 3$/);
+  assert.equal(quantityTokenPick({ kind: 'light', count: 0, max: 3, cumulative: cumulativeOf((n) => n), onChange: () => {} }).count, 0);
+  assert.equal(quantityTokenPick({ kind: 'wildUp', count: 2, max: 3, onChange: () => {} }).count, 2, '万能移動鍵は 1 つで 1 個');
+});
+
 test('claimView: 獲得できなくなった目標の選択は外れる。獲得できる目標がなければ空', () => {
   const claimable = [{ key: 'O001', id: 1, points: 3 }, { key: 'O004', id: 4, points: 2 }];
   assert.deepEqual(claimView(claimable, 'O004'), { keys: ['O001', 'O004'], selected: claimable[1] });
