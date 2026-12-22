@@ -605,13 +605,13 @@ frame の `origin`（006 §7.1）は、反応する効果が「何による獲�
 | M062.1 | `self_contradiction` | `ACTIVATED` | `MODIFIER` | MD-11 | CD-04(想起フェイズ開始時の部屋) | `RECALL_TIMES(2)` | 2 回目は可 | — | — | FAQ 行 12・13・14。ターンプレイヤーの発動だけが 2 回 |
 | M063.1 | `closed_album` | `CONSTANT` | `MODIFIER` | MD-04 | — | `LIGHT_SCHEDULE(context=MOVE, table=[1,1,2,2,3])` | — | — | — | FAQ 行 15・17 |
 | M064.1 | `preserved_moment` | `ACTIVATED` | `MODIFIER` | MD-06 | CD-05 | `MOVE_LOCK_REDUCTION(reduction=1)` | — | — | — | FAQ 行 21・22、Q-70。重ねて最大 -2（錠前は 2 個） |
-| M065.1 | `amid_contemplation` | `ACTIVATED` | `MODIFIER` | MD-06 | CD-05 | `MOVE_PAYMENT_GRANT(key=WILD, src=EFFECT)` | — | ONCE_PER_TURN | — | FAQ 行 21・22。3 枚あっても錠前は 2 つ |
-| M066.1 | `great_leader` | `ACTIVATED` | `MODIFIER` | MD-06 | CD-05 | `MOVE_PAYMENT_GRANT(key=WILD, src=EFFECT)` | — | ONCE_PER_TURN | — | FAQ 行 21・22。3 枚あっても錠前は 2 つ |
+| M065.1 | `amid_contemplation` | `ACTIVATED` | `MODIFIER` | MD-06 | CD-05 | `MOVE_LOCK_REDUCTION(reduction=1)` | — | — | — | FAQ 行 21・22、Q-70。重ねて最大 -2（錠前は 2 個） |
+| M066.1 | `great_leader` | `ACTIVATED` | `MODIFIER` | MD-06 | CD-05 | `MOVE_LOCK_REDUCTION(reduction=1)` | — | — | — | FAQ 行 21・22、Q-70。重ねて最大 -2（錠前は 2 個） |
 | M067.1 | `great_minds_inspiration` | `ACTIVATED` | `TRIGGER` | EV-02, EV-03 | CD-01(4) | `OP-03 GAIN_LIGHT(1, origin=EFFECT)` | — | ONCE_PER_TURN | `L+` | FAQ 行 23・25。想起効果の移動も数える |
 | M068.1 | `summer_solstice_afternoon` | `ACTIVATED` | `MODIFIER` | MD-01 | CD-01(4) ∧ CD-12 | `COMPOSE_ENERGY_DELTA(-1)` | — | — | — | FAQ 行 24。最初の自己構成アクションにだけ効く【確定 R8-7（Q-56）】 |
 | M069.1 | `bonfire_of_hope` | `ACTIVATED` | `TRIGGER` | EV-02, EV-03 | CD-01(4) | `OP-02 GAIN_OPEN(1, origin=EFFECT)` | — | ONCE_PER_TURN | `O+ H+` | FAQ 行 24・25 |
 | M070.1 | `structure_of_the_terminus` | `CONSTANT` | `MODIFIER` | MD-04 | — | `LIGHT_SCHEDULE(context=COMPOSE, table=[1,1,2,2,3])` | — | — | — | FAQ 行 15・16・17 |
-| M071.1 | `lullaby` | `ACTIVATED` | `TRIGGER` | EV-05 | — | `OPTIONAL( OP-25 RECALL_ACTIVATE(card=自己構成したカード, who=持ち主, times=1, groups=DRAW,GAIN,EXCHANGE) )` | 可 | PER_EVENT | RC による | FAQ 行 14。`ALT_*` は使えない。`MOVE_NEXT_*` も使えない【確定 R8-5（Q-54）】。016 で変更: 使えない種類なら誘発せず、`CONFIRM_USE` も通知も出さない |
+| M071.1 | `lullaby` | `ACTIVATED` | `TRIGGER` | EV-05 | — | `OPTIONAL( OP-25 RECALL_ACTIVATE(card=自己構成したカード, who=持ち主, times=1, groups=DRAW,GAIN,EXCHANGE) )` | 可 | PER_EVENT | RC による | FAQ 行 14。`ALT_*` は使えない。`MOVE_NEXT_*` も使えない【確定 R8-5（Q-54）】。016 で変更: 使えない種類なら誘発せず、`CONFIRM_USE` も通知も出さない。スキップできる選択を持つ種類（RC-05〜RC-07）でも `CONFIRM_USE` を挟まない |
 | M072.1 | `beyond_the_mirror` | `TURN_START` | `TRIGGER` | EV-01 | — | `OPTIONAL( OP-16 WARP )` | 可 | PER_EVENT | `P w` `RM r` `RF r` | 002 §6.4。入室済みとは数えない【確定 R8-12（Q-61）】。016 で変更: `CONFIRM_USE` を挟まない |
 | M073.1 | `severed_ring_of_thought` | `ACTIVATED` | `TRIGGER` | EV-05 | CD-06(WISDOM) | `OP-01 DRAW_DECK(1, origin=EFFECT)` | — | PER_EVENT | `D+ H+` | FAQ 行 24。自身の自己構成には反応しない【確定 R8-3（Q-52）】 |
 | M074.1 | `mending_the_heart` | `ACTIVATED` | `TRIGGER` | EV-05 | CD-06(EMOTION) | `OP-01 DRAW_DECK(1, origin=EFFECT)` | — | PER_EVENT | `D+ H+` | FAQ 行 24。自身の自己構成には反応しない【確定 R8-3（Q-52）】 |
@@ -959,7 +959,7 @@ PHPUnit。`Effects/` はフレームワーク無しで動くので、`GameView` 
 | UT-22 | M096: 移動で意志鍵を万能鍵として使い、知恵の錠前を払える。精神分析では払えない | FAQ 行 20 |
 | UT-23 | M096 を持ち、自己構成済みに知恵鍵・感情鍵・意志鍵があるとき、O007 は 31 の中で獲得できる。51 や 60 では獲得できない。M094 も同様に 62 の中だけ | FAQ 行 29 |
 | UT-24 | M061: 意志を M003（手札）、知恵・感情を M082（手札）で払えば発動。1 つを心光・万能移動鍵トークン・万能鍵で払えば発動しない。M096 があれば意志鍵のカードで払った分は意志として数える | FAQ 行 19・20 |
-| UT-25 | M064〜M066 の 3 枚があるとき、最初のレベル 2 の入室だけ万能鍵が 3 つ使え（錠前 2 つなので実際は 2 つ）、2 回目のレベル 2 の入室には使えない。万能移動鍵トークンは増えない | FAQ 行 21・22 |
+| UT-25 | M064〜M066 の 3 枚があるとき、最初のレベル 2 の入室だけ移動コスト（錠前）が最大 2 減り（錠前 2 つなので 0 個）、2 回目のレベル 2 の入室では減らない。万能鍵も万能移動鍵トークンも増えない（016 で変更: Q-70 に合わせた） | FAQ 行 21・22、Q-70 |
 | UT-26 | 移動の検証で、周遊ボーナスの心光・万能移動鍵トークンが、その部屋の後の部屋の支払いに使える | T8-5 |
 | UT-27 | `next_compose_discount`: 自己構成アクションの完了で消費。キャンセルでは消費しない。ボーナスと M089 の無料の自己構成では消費しない【確定 R8-6（Q-55）】。ターン終了で消える | FAQ 行 10、R8-6（Q-55） |
 
