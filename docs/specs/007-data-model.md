@@ -553,7 +553,7 @@ D4 の API に保存する。キーは snake_case で 50 文字以内。「書�
 | N20 | `cardsPlacedUnderFloor` | 全員 | `pos`、`room_name`（i18n）、`cards`（`[cardRef]` = 種類つき）、`hand_count` | `${player_name} places ${count} memory card(s) under ${room_name}` | I04（論理学者）。公開（確定。R-2）。取り出しは N13（`UNDER_FLOOR`） |
 | N21 | `scoreUpdated` | 全員 | `scores`（`{player_id: {total, memory, objective}}`。変化した人だけ） | `''` | 自己構成スコアの変化。プレイヤーパネルのカウンター（009 §6） |
 | N22 | `objectiveClaimed` | 全員 | `obj_id`、`objective_name`（i18n）、`points` | `${player_name} claims ${objective_name}` | 目標の獲得（Q-12、Q-48）。共通の場の枠が空き、獲得者の領域へ |
-| N23 | `objectiveStatus` | 本人 | `statuses`（`[{obj_id, x, points, claimable}]`）。ターンプレイヤー以外は `claimable` が常に false | `''` | 未獲得の目標の現在の X・得点（009 §3.6）。**自己構成スコアや条件に関わる状態を変えた `act` の終わりごと**に、全プレイヤーに本人用を 1 通ずつ送る |
+| N23 | `objectiveStatus` | 本人 | `statuses`（`[{obj_id, x, points, claimable}]`）。ターンプレイヤー以外は `claimable` が常に false | `''` | 未獲得の目標の現在の X・得点（009 §3.6）。ターンの開始・終了時は全プレイヤーに本人用を 1 通ずつ送る。ほかは、内容が変わったプレイヤーにだけ、通知を送るたびに続けて送る（§11） |
 | N24 | `spiritAdvanced` | 全員 | `from_spirit`（NULL = 開始位置）、`to_spirit`、`tier`、`via`（`ACTION` / `EFFECT`。M088 は `EFFECT` で `payment` は null、`analysis_count` は増えない）、`light_taken`（到着した精神カード上の心光があったか = 008 の `dest_had_light`）、`payment`（N06 と同形）、`analysis_count` | `${player_name} advances to tier ${tier}` | 62。キューブを動かす。心光の獲得は N16（`reason: ANALYSIS`）。階層 5 なら次に `gameEnded` |
 | N25 | `enhancedEgoObtained` | 全員 | `ego_id`、`ego_name`（i18n）、`deck_count` | `${player_name} obtains the enhanced ego ${ego_name}` | 第三階層到着の選択後。獲得した強化自我は公開（Q-08） |
 | N26 | `cardsExchanged` | 全員 | `kind`（`HAND_OPEN` / `TABLEAU_HAND`）、`pairs`（`[{out: cardRef, in: cardRef, slot?}]` = 種類つき。**向きは両方の `kind` で同じ: `out` は手札から出るカード（場札・自己構成済みへ置かれる）、`in` は手札へ入るカード（場札・自己構成済みから取る）**）、`hand_count` | `${player_name} exchanges ${count} memory card(s)` | 想起の `SWAP_HAND_FIELD`・`SWAP_SAME_COST`。交換後に場札・自己構成済みへ置かれたカードも、受け取った手札のカードも、いずれも公開された種類で渡す（手札に入ったカードは持ち主が知っている）。他人の手札に入るカードは場札・自己構成済みの表向きのものなので公開情報。`SWAP_SAME_COST` では手札から出るカードが相手の並びと向きを引き継ぐ（008 R8-10(b)）。自己構成として扱わない（N18 を出さない） |
@@ -565,7 +565,7 @@ D4 の API に保存する。キーは snake_case で 50 文字以内。「書�
 | N32 | `decksChanged` | 全員 | `decks` | `''` | 山札の中身が変わるが他の通知に載らない場合の予備（008 の効果が山を直接動かすとき） |
 | N33 | `floorAlternativeRecorded` | 全員 | `kind`（`ANALYSIS` / `COMPOSE`）、`discount`、`source`（002 の ID）、`alternatives`（記録後の全件 `[{kind, discount}]`） | `${player_name} may perform a Psychoanalysis instead of the floor action` / `… a Construction …` / `… a Construction or a Psychoanalysis …`（記録後の全件で決める） | 想起効果の床アクションの代替の記録（OP-24。ターンプレイヤーのみ）。同種は割引最大の 1 件にまとまる |
 | N34 | `composeDiscountChanged` | 全員 | `turn_compose_discount`（POSEIDON のこのターンの軽減の現在の合計）、`next_compose_discount`（次の自己構成の軽減の現在の合計）、`amount`（ログを出すときの軽減の量） | このターン: `${player_name} reduces Construction energy by ${amount} for this turn`、次の自己構成: `${player_name} reduces the Construction energy of their next Construction by ${amount}`、消費: `''` | OP-22・OP-23、次の自己構成アクションの完了による消費（合計 0 になる）。クライアントは合計値で表示を置き換える |
-| N35 | `handEnergyUpdated` | 本人 | `energies`（`[{card_id, energy}]`。手札のカードの現在の自己構成エネルギー、M098 込み） | `''` | M098 を手札に持つ本人にだけ、手札または自己構成済みの感情鍵が変わった `act` の終わりに送る（008 MD-02）。持っていなければ送らない |
+| N35 | `handEnergyUpdated` | 本人 | `energies`（`[{card_id, energy}]`。手札のカードの現在の自己構成エネルギー、M098 込み） | `''` | M098 を手札に持つ本人にだけ、手札または自己構成済みの感情鍵が変わったときに、通知を送るたびに続けて送る（§11、008 MD-02）。持っていなければ送らない |
 
 - 通知のうち本人向けは **N23・N35 の 2 種と、N01・N12・N19・N27 の `_private`** だけ。他は全員向け。
 - **進行度**は通知しない（BGA が `getGameProgression` で更新する）。`player_score` も通知しない（終局時のみ書く）。
@@ -597,7 +597,7 @@ D4 の API に保存する。キーは snake_case で 50 文字以内。「書�
 - `ScoreCalculator`（`Flow/`）が自己構成スコアを返す唯一の関数。`WinChecker`（006 §9）は、スコアが変わりうる箇所の直後にこれを呼ぶ。
 - `ObjectiveEvaluator`（`Flow/`）は、目標 1 枚ごとに「条件を満たすか」「X」「得点（002 §10 の得点表）」を返す。入力は `TurnContext`、`memory_card`、`player` の列。**O001 の X は表と裏の万能移動鍵を合わせた数**（Q-13）、O004 は 81 でのみ条件を判定する（006 §6.3）。
 - 目標の得点を `player` や `objective_card` に保存しない。X の変動でスコアが下がりうる（Q-13）ため、毎回計算する。
-- `scoreUpdated`（N21）は、`ScoreCalculator` の結果が前回の通知から変わったプレイヤーについてだけ、1 つの `act` の終わりに送る（前回値は 1 リクエスト内のメモリで比較し、保存しない。リロード後は `getAllDatas` が再計算する）。
+- 差分で送る通知（N21 `scoreUpdated`、N23 `objectiveStatus`、N35 `handEnergyUpdated`）は、1 つの `act` の中で盤面を変える前に基準を取り（`Game::irPrimeReports()`）、通知を送るたび（`Game::irSend()` の最後）に、前回から変わったプレイヤーの分だけを送る（前回値は 1 リクエスト内のメモリで比較し、保存しない。リロード後は `getAllDatas` が再計算する）。
 
 ### 12. 整合性の制約と `Data/` 層
 

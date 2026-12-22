@@ -89,6 +89,9 @@ class Game extends \Bga\GameFramework\Table
 
     private ?HandEnergyReporter $irHandEnergyReporter = null;
 
+    /** このリクエストで、差分で送る通知（N21・N23・N35）の基準を取ったか */
+    private bool $irReportsPrimed = false;
+
     private ?StatsRecorder $irStatsRecorder = null;
 
     public function __construct()
@@ -282,6 +285,7 @@ class Game extends \Bga\GameFramework\Table
             $this->irGlobals(),
             fn(int $playerId, int $cardId): int => $this->irComposeEnergy()->heldEnergy($playerId, $cardId),
             fn(int $playerId): int => $this->irStats()->roomsEntered($playerId),
+            fn(): ObjectiveWindow => $this->irObjectiveWindow(),
         );
     }
 
@@ -335,7 +339,7 @@ class Game extends \Bga\GameFramework\Table
      */
     public function irHandLimit(): HandLimit
     {
-        $this->irHandEnergyReporter();
+        $this->irPrimeReports();
         return new HandLimit($this->irMemoryCards(), $this->irPlayerValues(), $this->irEffectStack());
     }
 
@@ -344,7 +348,7 @@ class Game extends \Bga\GameFramework\Table
      */
     public function irMovePhase(): MovePhase
     {
-        $this->irHandEnergyReporter();
+        $this->irPrimeReports();
         $active = new ActiveSpecs($this->irGameView(), new CatalogSpecSource(), new ConditionEvaluator($this->irGameView()));
         $light = new LightScheduleQuery($active);
         $payments = new MovePaymentQuery($active, new KeyViewQuery($active), $light);
@@ -352,7 +356,21 @@ class Game extends \Bga\GameFramework\Table
         return new MovePhase(
             new MoveBoardReader($this->irMemoryCards(), $this->irRooms(), $this->irPlayerValues(), $this->irGlobals()),
             new MovePlanner($payments, $light),
-            new MoveExecutor($this->irMemoryCards(), $this->irPlayerValues(), $this->irGlobals()),
+            new MoveExecutor(
+                $this->irMemoryCards(),
+                $this->irPlayerValues(),
+                $this->irGlobals(),
+                function (): void {
+                    // 移動で点数が変わるのは獲得済みの目標を通してだけ。誰も持っていなければ計算を省く
+                    foreach ($this->irObjectives()->all() as $objective) {
+                        if ($objective['owner'] !== null) {
+                            $this->irCheckVictory();
+
+                            return;
+                        }
+                    }
+                },
+            ),
             $this->irHandLimit(),
             $payments,
             $light,
@@ -366,6 +384,7 @@ class Game extends \Bga\GameFramework\Table
     public function irTurn(): TurnKit
     {
         if ($this->irTurnKit === null) {
+            $this->irPrimeReports();
             $this->irTurnKit = new TurnKit(
                 $this->irMemoryCards(),
                 $this->irRooms(),
@@ -379,10 +398,6 @@ class Game extends \Bga\GameFramework\Table
                 fn(int $playerId): string => $this->getPlayerNameById($playerId),
                 fn() => $this->irCheckVictory(),
             );
-            // N21・N23 の変化の比較の基準（このリクエストで状態を変える前の値）
-            $this->irScoreReporter()->prime();
-            $this->irObjectiveReporter()->prime();
-            $this->irHandEnergyReporter();
         }
 
         return $this->irTurnKit;
@@ -429,6 +444,8 @@ class Game extends \Bga\GameFramework\Table
      */
     public function irObjectiveService(): ObjectiveService
     {
+        $this->irPrimeReports();
+
         return new ObjectiveService(
             $this->irObjectiveBoard(),
             $this->irObjectives(),
@@ -451,30 +468,29 @@ class Game extends \Bga\GameFramework\Table
     }
 
     /**
-     * いまのフェイズから分かる範囲の、目標を評価する窓（31 = 鍵の読み替え MOVE、81 = ターン終了時）。
-     * 62 の読み替え（M094）は状態クラスが `ObjectiveWindow::analysis()` を渡して獲得を検証する。
+     * いまの状態の、目標を評価する窓。獲得の検証（`actClaimObjective`）・`getAllDatas`・N23 はすべてこれを使う。
+     * 62（精神分析アクションが解決スタックの先頭で待っている。M094）、81（ターン終了時。O004）、31（移動フェイズで保留が無い。M096）。
      */
     public function irObjectiveWindow(): ObjectiveWindow
     {
-        return match ($this->irGlobals()->phase()) {
-            GamePhase::Move => ObjectiveWindow::move(),
-            GamePhase::TurnEnd => ObjectiveWindow::turnEnd(),
-            default => ObjectiveWindow::none(),
-        };
+        $phase = $this->irGlobals()->phase();
+        if ($phase === GamePhase::TurnEnd) {
+            return ObjectiveWindow::turnEnd();
+        }
+        $head = $this->irEffectStack()->peek();
+        if ($head !== null) {
+            return $head->isPendingAnalysis() ? ObjectiveWindow::analysis() : ObjectiveWindow::none();
+        }
+
+        return $phase === GamePhase::Move ? ObjectiveWindow::move() : ObjectiveWindow::none();
     }
 
     /**
-     * 勝利判定（断片の結集・心理の極致。008 §6.8 の T8-11）。スコアが変わりうる操作の直後に呼ばれる。
-     * 変わった人のスコアを N21 として溜め、成立したら end_reason と勝者を書く。
+     * 勝利判定（断片の結集・心理の極致。008 §6.8 の T8-11）。スコアが変わりうる操作の直後に呼ばれ、成立したら end_reason と
+     * 勝者を書く。点数の通知（N21）は {@see self::irSend()} が差分で送る。
      */
     public function irCheckVictory(): void
     {
-        $turn = $this->irTurn();
-        $notice = $this->irScoreReporter()->report();
-        if ($notice !== null) {
-            $turn->mutator->add([$notice]);
-        }
-        $turn->mutator->add($this->irObjectiveReporter()->report());
         (new WinChecker(
             $this->irScoreCalculator(),
             $this->irPlayerValues(),
@@ -523,7 +539,23 @@ class Game extends \Bga\GameFramework\Table
     }
 
     /**
-     * 通知を全員（と観戦者）へ送る。送った通知は統計に加算し（007 §14）、手札のエネルギーが変わった人には N35 を続ける。
+     * 差分で送る通知（N21 `scoreUpdated`、N23 `objectiveStatus`、N35 `handEnergyUpdated`）の基準を取る。
+     * 盤面を変える前に呼ぶ。同じリクエストの 2 回目以降は何もしない。
+     */
+    public function irPrimeReports(): void
+    {
+        if ($this->irReportsPrimed) {
+            return;
+        }
+        $this->irReportsPrimed = true;
+        $this->irScoreReporter()->prime();
+        $this->irObjectiveReporter()->prime();
+        $this->irHandEnergyReporter()->prime();
+    }
+
+    /**
+     * 通知を全員（と観戦者）へ送る。送った通知は統計に加算し（007 §14）、基準を取っていれば（{@see self::irPrimeReports()}。
+     * セットアップ中は取らない）、点数・目標の状況・手札のエネルギーの変化を続けて送る。
      */
     public function irSend(Notice ...$notices): void
     {
@@ -531,8 +563,15 @@ class Game extends \Bga\GameFramework\Table
             $this->irDeliver($notice);
             $this->irStats()->record($notice);
         }
-        foreach ($this->irHandEnergyReporter()->report() as $energy) {
-            $this->irDeliver($energy);
+        if (!$this->irReportsPrimed) {
+            return;
+        }
+        $score = $this->irScoreReporter()->report();
+        if ($score !== null) {
+            $this->irDeliver($score);
+        }
+        foreach ([...$this->irObjectiveReporter()->report(), ...$this->irHandEnergyReporter()->report()] as $change) {
+            $this->irDeliver($change);
         }
     }
 
@@ -555,20 +594,15 @@ class Game extends \Bga\GameFramework\Table
     }
 
     /**
-     * N35 `handEnergyUpdated` の差分（本人宛て）。作った時点の手札の値を基準にするので、状態を変える前に呼んでおく。
+     * N35 `handEnergyUpdated` の差分（本人宛て）。
      */
-    public function irHandEnergyReporter(): HandEnergyReporter
+    private function irHandEnergyReporter(): HandEnergyReporter
     {
-        if ($this->irHandEnergyReporter === null) {
-            $this->irHandEnergyReporter = new HandEnergyReporter(
-                $this->irComposeEnergy(),
-                $this->irGameView(),
-                fn(): array => $this->irSeatOrder(),
-            );
-            $this->irHandEnergyReporter->prime();
-        }
-
-        return $this->irHandEnergyReporter;
+        return $this->irHandEnergyReporter ??= new HandEnergyReporter(
+            $this->irComposeEnergy(),
+            $this->irGameView(),
+            fn(): array => $this->irSeatOrder(),
+        );
     }
 
     private function irDeliver(Notice $notice): void

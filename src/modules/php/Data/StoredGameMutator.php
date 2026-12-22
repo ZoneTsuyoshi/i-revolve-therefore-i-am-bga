@@ -388,6 +388,8 @@ final class StoredGameMutator implements GameMutator
             Notification::tokenName($key),
             1,
         );
+        // 想起の移動の周遊ボーナスでも、目標の得点が上がって勝ちになりうる
+        $this->checkVictory();
     }
 
     public function advanceSpirit(int $player, string $spiritId, string $via): bool

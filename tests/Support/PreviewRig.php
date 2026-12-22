@@ -122,7 +122,8 @@ final class PreviewRig
         $this->move = new MovePhase(
             new MoveBoardReader($this->memory, $this->rooms, $this->players, $this->globals),
             new MovePlanner($payments, $light),
-            new MoveExecutor($this->memory, $this->players, $this->globals),
+            new MoveExecutor($this->memory, $this->players, $this->globals, static function (): void {
+            }),
             new HandLimit($this->memory, $this->players, $stack),
             $payments,
             $light,

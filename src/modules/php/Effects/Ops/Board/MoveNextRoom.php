@@ -20,7 +20,7 @@ use Bga\Games\IRevolveThereforeIAm\Material\FloorCards;
  * OP-15 `MOVE_NEXT_ROOM`: 想起効果による移動。次のレベル `level` の部屋まで時計回りに進む。入室コストは払わない（Q-06）。
  * 通過したレベル 2 の部屋の周遊ボーナスと、到着した部屋がレベル 2 ならその周遊ボーナスを得て（FAQ 行 8）、到着した部屋を
  * 入室に数える（12 部屋で刹那の追憶。Q-09）。EV-03（止まった。`via = RECALL_MOVE`）を起こす。移動先の想い出カードは表向きにしない
- * （FAQ 行 9）。ターンプレイヤーだけが行う（Q-39）。
+ * （FAQ 行 9）。ターンプレイヤーだけが行う（Q-39）。通過したボーナスで勝利が成立したら、そこで打ち切る（Q-09）。
  */
 final class MoveNextRoom extends AbstractOp
 {
@@ -44,6 +44,9 @@ final class MoveNextRoom extends AbstractOp
             if ($roomLevel === 2) {
                 // 通過したレベル 2 の部屋（スキップ）の周遊ボーナス
                 $context->mutator->grantFloorBonus($player, FloorCards::get($context->view->floorIdAt($pos))->bonus);
+                if ($context->mutator->isGameOver()) {
+                    return [];
+                }
             }
         }
         $context->mutator->movePersona($player, $pos, true);

@@ -66,7 +66,7 @@ final class MovePaymentQuery
      * @param list<KeyPayment> $payments
      * @return list<KeyType>
      */
-    public function keyKindsPaid(array $payments): array
+    public static function keyKindsPaid(array $payments): array
     {
         $kinds = [];
         foreach ($payments as $payment) {
