@@ -10,6 +10,7 @@ use Bga\Games\IRevolveThereforeIAm\Effects\EffectViolation;
 use Bga\Games\IRevolveThereforeIAm\Flow\ResolveResult;
 use Bga\Games\IRevolveThereforeIAm\Flow\StateId;
 use Bga\Games\IRevolveThereforeIAm\Flow\Transition;
+use IRevolveTests\Support\AssertsPublicArgs;
 use IRevolveTests\Support\MoveFixture;
 use PHPUnit\Framework\TestCase;
 
@@ -18,6 +19,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class FloorActionPhaseTest extends TestCase
 {
+    use AssertsPublicArgs;
+
     private MoveFixture $fx;
 
     protected function setUp(): void
@@ -206,7 +209,8 @@ final class FloorActionPhaseTest extends TestCase
         self::assertSame(Transition::ANALYSIS, $ask->transition);
         $args = $this->fx->kit->analysis->args(11);
         self::assertSame('FLOOR', $args['public']['context']);
-        self::assertTrue($args['public']['canAnalyze']);
+        self::assertTrue($args['private']['canAnalyze']);
+        self::assertHidesAvailability($args['public']);
         $this->fx->kit->analysis->cancel(11);
 
         $done = $this->resolve();
@@ -340,11 +344,11 @@ final class FloorActionPhaseTest extends TestCase
     {
         // HEPHAESTUS: 自己構成（-1）/ 2 枚引く。手札が無いと自己構成はできない
         $this->enter(12);
-        self::assertSame([false, true], array_column($this->fx->kit->floor->options(), 'possible'));
+        self::assertSame([false, true], array_values($this->possible($this->fx)));
 
         // -1 があるので、エネルギー 2 のカードをレベル 1 の 1 枚を捨てるだけで行える
         $this->fx->giveHand(11, [1, 4]);
-        self::assertSame([true, true], array_column($this->fx->kit->floor->options(), 'possible'));
+        self::assertSame([true, true], array_values($this->possible($this->fx)));
     }
 
     /** 全部の選択肢が行えなくても、選んで進められる。 */
@@ -354,7 +358,7 @@ final class FloorActionPhaseTest extends TestCase
         $this->enter(2); // ARTEMIS: 精神分析
         $fx->globals->setTurnContext($this->withAlternative('COMPOSE', 1));
         self::assertSame(['FLOOR', 'ALT_COMPOSE'], array_column($fx->kit->floor->options(), 'kind'));
-        self::assertSame([false, false], array_column($fx->kit->floor->options(), 'possible'));
+        self::assertSame([false, false], array_values($this->possible($fx)));
 
         $fx->kit->floor->choose('FLOOR');
         self::assertSame(Transition::RESUME_CONSTRUCT, $this->resolve()->transition);
@@ -367,7 +371,27 @@ final class FloorActionPhaseTest extends TestCase
         $this->enter(10);
         $fx->globals->setTurnContext($this->withAlternative('ANALYSIS', 1));
 
-        self::assertSame([true, false], array_column($fx->kit->floor->options(), 'possible'));
+        self::assertSame([true, false], array_values($this->possible($fx)));
+    }
+
+    /** 行えるかは手札から分かるので、51 の args では本人の `_private` にだけ入る（016 §A-5）。 */
+    public function testArgsTellOnlyTheTurnPlayerWhichOptionsArePossible(): void
+    {
+        $this->enter(12);
+
+        $args = $this->fx->kit->floor->args();
+
+        self::assertSame([11], array_keys($args['_private']));
+        self::assertSame(['FLOOR_A' => false, 'FLOOR_B' => true], $args['_private'][11]['possible']);
+        self::assertSame(['FLOOR_A', 'FLOOR_B'], array_column($args['options'], 'kind'));
+        self::assertSame(['turnPlayer', 'floor', 'roomName', 'options', '_private'], array_keys($args));
+        self::assertHidesAvailability(array_diff_key($args, ['_private' => true]));
+    }
+
+    /** @return array<string, bool> */
+    private function possible(MoveFixture $from): array
+    {
+        return $from->kit->floor->args()['_private'][11]['possible'];
     }
 
     private function withAlternative(string $kind, int $discount): TurnContext

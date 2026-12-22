@@ -14,7 +14,6 @@ use Bga\Games\IRevolveThereforeIAm\Effects\Context\GameEvent;
 use Bga\Games\IRevolveThereforeIAm\Flow\StateId;
 use Bga\Games\IRevolveThereforeIAm\Flow\Transition;
 use Bga\Games\IRevolveThereforeIAm\Material\Event;
-use Bga\Games\IRevolveThereforeIAm\Material\FloorCards;
 use IRevolveTests\Support\PreviewRig;
 
 require dirname(__DIR__, 2) . '/tests/bootstrap.php';
@@ -198,13 +197,7 @@ foreach (['c18-floor-branch' => [9, 95], 'c19-floor-alt' => [1, 94], 'c20-hephae
     $rig->kit->recall->start();
     $rig->kit->resolver->resolve();
     $rig->kit->floor->start();
-    $floor = sprintf('F%02d', $rig->kit->floor->floorNumber());
-    writeJson($outDir, $name, scene($rig, 11, 'FloorActionChoose', [
-        'turnPlayer' => 11,
-        'floor' => $floor,
-        'roomName' => FloorCards::get($floor)->roomName,
-        'options' => $rig->kit->floor->options(),
-    ]));
+    writeJson($outDir, $name, scene($rig, 11, 'FloorActionChoose', $rig->kit->floor->args()));
 }
 
 // 自己構成の支払い（建築家・追加の支払い・横向き）。1 枚目の手札を選んだところ

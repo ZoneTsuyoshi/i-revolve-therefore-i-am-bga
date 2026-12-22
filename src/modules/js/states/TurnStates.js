@@ -109,7 +109,9 @@ export class FloorChooseState extends ActionState {
     const texts = this.getDeps().texts;
     const room = typeof a.roomName === 'string' ? a.roomName : '';
     setTitleHtml(this.bga, _('${card}: ${you} must choose a floor action'), { card: cardNameHtml(floorId, texts, room) });
-    for (const option of floorChoices(floorId, list(a.options).map((raw) => /** @type {any} */ (obj(raw))))) {
+    const options = list(a.options).map((raw) => /** @type {any} */ (obj(raw)));
+    // 行えるかは手札から分かるので、本人にだけ届く `_private` にある
+    for (const option of floorChoices(floorId, options, obj(privateOf(a).possible))) {
       const key = floorOptionKey(option);
       let label;
       /** @type {string | undefined} */

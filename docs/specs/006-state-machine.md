@@ -93,13 +93,13 @@
 | 24 | `SetupMeeplePlace` | ACTIVE_PLAYER | まだミープルがいない四隅（レベル 2 の部屋）から 1 つ選ぶ。公開 args: 空いている四隅。act: `actPlaceMeeple` | `placed` → 23 |
 | 25 | `SetupFinish` | GAME | 1 番手をターンプレイヤーにして `changeActivePlayer`。ターン番号、手番内カウンタを初期化 | `start` → 30 |
 | 30 | `TurnStart` | GAME | 手番内カウンタ（入室部屋、獲得した心光、獲得した目標、精神分析の回数、このターンの割引など）を初期化。ターン開始時の効果（002 §6.4 の `TURN_START`、強化自我 E03〜E05、初期自我 I05 など）があればスタックに積む（§7）。ターンプレイヤーを `changeActivePlayer` で確認 | `effects` → 70（resume = 31）、`move` → 31 |
-| 31 | `Move` | ACTIVE_PLAYER | 移動フェイズ。**経路全体と支払いをまとめて確定**（§5.1）。公開 args: ターンプレイヤー、現在位置、各部屋のレベルと錠前。private args: なし（手札はクライアントが持つ）。act: `actMove`、フリーアクション（§6） | `moved` → 70（resume = 40）。勝利が成立したら 95 |
+| 31 | `Move` | ACTIVE_PLAYER | 移動フェイズ。**経路全体と支払いをまとめて確定**（§5.1）。公開 args: ターンプレイヤー、現在位置、各部屋のレベルと錠前、資源と自己構成済みカードの鍵。private args: 手札と、払える移動があるか（`canMove`。手札で決まる）。act: `actMove`、フリーアクション（§6） | `moved` → 70（resume = 40）。勝利が成立したら 95 |
 | 40 | `RecallStart` | GAME | 想起フェイズ。ターンプレイヤーの部屋の想い出カードを表向きにして公開。部屋にいる全員の発動をターンプレイヤーから時計回りにスタックへ積み、続けて「ターンプレイヤーが部屋のカードを獲得」「手札上限の確認」を積む（§5.2） | `resolve` → 70（resume = 50） |
 | 50 | `FloorActionStart` | GAME | 床アクションフェイズ。ターンプレイヤーの現在の部屋の床アクションと、想起で得た代替（`ALT_*`）から選択肢を作る。選ぶ余地がなければ自動で実行する（§5.3） | `choose` → 51、`execute` → 70（resume = 60） |
-| 51 | `FloorActionChoose` | ACTIVE_PLAYER | 床アクションか代替かの選択（「/」の分岐を含む）。公開 args: 選択肢の一覧。act: `actChooseFloorAction`、フリーアクション | `chosen` → 70（resume = 60） |
+| 51 | `FloorActionChoose` | ACTIVE_PLAYER | 床アクションか代替かの選択（「/」の分岐を含む）。公開 args: 床カード、選択肢の一覧（`kind`・分岐・割引）。private args: 選択肢ごとに今行えるか（`possible`: kind → 真偽値。016 A-5）。act: `actChooseFloorAction`、フリーアクション | `chosen` → 70（resume = 60） |
 | 60 | `Construct` | ACTIVE_PLAYER | 自己構成フェイズの窓。ここで自己構成アクション（フェイズの 1 回）、自己構成トークン、精神分析トークン、フリーアクションを任意の順に使い、`actEndConstruct` で終える（§5.5）。公開 args: フェイズの自己構成を使用済みか、トークン数。行えるか（`canPhaseCompose`・`canComposeToken`・`canAnalysisToken`）は手札から分かるので `_private[本人]`（016 B-3） | `act` → 70（resume = 60）、`end` → 70（resume = 80） |
-| 61 | `Compose` | ACTIVE_PLAYER | 自己構成アクションの実行。コンテキスト（フェイズ・床・トークン・ボーナス・代替）は DB の frame に持つ（§5.5）。act: `actCompose`、`actComposeArchitect`（I03）、`actCancel`、フリーアクション | `done` → 70 |
-| 62 | `Analysis` | ACTIVE_PLAYER | 精神分析アクションの実行。act: `actAnalyze`、`actCancel`、フリーアクション | `done` → 70 |
+| 61 | `Compose` | ACTIVE_PLAYER | 自己構成アクションの実行。コンテキスト（フェイズ・床・トークン・ボーナス・代替）は DB の frame に持つ（§5.5）。private args: 手札の必要エネルギーと、自己構成できるカードがあるか（`canCompose`）。act: `actCompose`、`actComposeArchitect`（I03）、`actCancel`、フリーアクション | `done` → 70 |
+| 62 | `Analysis` | ACTIVE_PLAYER | 精神分析アクションの実行。private args: 手札の鍵と、払えるか（`canAnalyze`）。act: `actAnalyze`、`actCancel`、フリーアクション | `done` → 70 |
 | 70 | `EffectResolve` | GAME | 効果解決スタックの処理（§7）。自動で済む効果はループ内で解決し、選択が要るところで `EffectChoice`、特別な状態（自己構成・精神分析・手札上限）が要るところで 61・62・72 へ。スタックが空になったら `resume` へ | `choice` → 71、`compose` → 61、`analysis` → 62、`handLimit` → 72。`resume` は ID を `int` で返す。終局は 95 |
 | 71 | `EffectChoice` | ACTIVE_PLAYER | 汎用の選択（§7.4）。選択者は frame が持つ。公開 args: 選択の種類・選択者・出典カード。private args: 本人にだけ見せる候補。act: `actResolveChoice`、`actSkipChoice`、フリーアクション（選択者がターンプレイヤーのとき） | `answered` → 70 |
 | 72 | `HandLimitDiscard` | ACTIVE_PLAYER | 手札上限（8 枚）を超えたプレイヤーが、超過分を捨てる（§8）。公開 args: 対象者と枚数。act: `actDiscardExcess`、フリーアクション（対象者がターンプレイヤーのとき） | `discarded` → 70 |
@@ -311,7 +311,7 @@ flowchart LR
 - 呼び出し元は、床アクション（HERMES・DIONYSUS・HADES、代替）と精神分析トークン（001 §10-1）。いずれも 70 が `ANALYZE` frame を処理して 62 に入る。コンテキスト（`FLOOR` / `TOKEN`、コスト割引、キャンセル可否）は frame が持つ。
 - 62 の入力: `actAnalyze(destination, payment)`。`destination` は進む先の精神カード（次の階層が 2 枚あるときはどちらか。001 §10-1）。`payment` は移動と同じ形式（`TABLEAU` / `HAND` / `LIGHT`。万能移動鍵トークンは不可）。
 - 支払いはクライアントで計画し、サーバーが全体を検証して 1 回で確定する。自己構成済みカードの複数の鍵は同時に使える。同じ手番に移動で使用済みにしたカードは使えない（001 §10-2）。心光の X 回目はこのアクションの中で数える。
-- `actCancel`: 何も消費せずに戻る。精神分析トークンから入ったときは、トークンはまだ消費されていない（空撃ちの防止。FAQ 行 5。Q-28）。コストを払えない状況ではトークンの「使う」ボタン自体を出さない（`canAnalyze` を args で計算）。
+- `actCancel`: 何も消費せずに戻る。精神分析トークンから入ったときは、トークンはまだ消費されていない（空撃ちの防止。FAQ 行 5。Q-28）。コストを払えない状況ではトークンの「使う」ボタン自体を出さない（`canAnalyze` を args で計算し、`_private[本人]` に入れる）。
 - 確定後、70 に積むもの: 到着した精神カード上の心光の獲得（`origin = ANALYSIS`。FAQ 行 11・27）、ボーナス（第一: 山札 1 枚、第二: レベル 1 の自由自己構成、第三: 強化自我の獲得、第四: 任意レベルの自由自己構成、第五: 心理の極致）、トリガーされた起動効果（M058、M079〜M081 など）と I02。精神分析を実行した回数（O006）を数える。第五階層への到達は 95 へ（§9）。
 - 第三階層の強化自我は、`EffectChoice` の `PICK_ENHANCED_EGO`。**候補（残りの山の全カード）は private args にだけ入れる**（003 §5.3。Q-08）。選んだカードは公開する。
 

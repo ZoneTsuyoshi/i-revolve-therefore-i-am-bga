@@ -18,7 +18,6 @@ use Bga\Games\IRevolveThereforeIAm\Flow\FreeActions;
 use Bga\Games\IRevolveThereforeIAm\Flow\StateId;
 use Bga\Games\IRevolveThereforeIAm\Flow\Transition;
 use Bga\Games\IRevolveThereforeIAm\Game;
-use Bga\Games\IRevolveThereforeIAm\Material\FloorCards;
 
 /**
  * 51: 床アクションか代替かの選択（「/」の分岐を含む。006 §5.3）。50 が選択肢を 2 つ以上作ったときだけ入る。
@@ -52,20 +51,14 @@ class FloorActionChoose extends GameState
 
     /**
      * 選択肢の一覧（`kind`: `FLOOR` / `FLOOR_A` / `FLOOR_B`（「/」の分岐。分岐の順）/ `ALT_ANALYSIS` / `ALT_COMPOSE`（想起効果の代替。
-     * `discount` はコスト・エネルギーの割引。`possible` は今行えるか）と、現在の部屋の床カード。
+     * `discount` はコスト・エネルギーの割引）と、現在の部屋の床カード。今行えるか（`possible`: kind → 真偽値）は
+     * 手札で決まるので、`_private[ターンプレイヤー]` にだけ入れる。
      *
      * @return array<string, mixed>
      */
     public function getArgs(): array
     {
-        $floor = $this->game->irTurn()->floor;
-
-        return [
-            'turnPlayer' => $this->game->irGlobals()->turnPlayer(),
-            'floor' => sprintf('F%02d', $floor->floorNumber()),
-            'roomName' => FloorCards::get(sprintf('F%02d', $floor->floorNumber()))->roomName,
-            'options' => $floor->options(),
-        ];
+        return $this->game->irTurn()->floor->args();
     }
 
     /**

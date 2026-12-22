@@ -11,15 +11,21 @@
                 "options": [
                     {
                         "kind": "FLOOR_A",
-                        "branch": 0,
-                        "possible": true
+                        "branch": 0
                     },
                     {
                         "kind": "FLOOR_B",
-                        "branch": 1,
-                        "possible": true
+                        "branch": 1
                     }
-                ]
+                ],
+                "_private": {
+                    "11": {
+                        "possible": {
+                            "FLOOR_A": true,
+                            "FLOOR_B": true
+                        }
+                    }
+                }
             }
         }
     },

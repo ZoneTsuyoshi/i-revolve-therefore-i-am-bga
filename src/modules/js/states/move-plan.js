@@ -5,6 +5,7 @@
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import { int } from '../ui/dom.js';
+import { privateOf } from './args.js';
 
 /** 回廊の部屋の数 */
 export const ROOM_COUNT = 12;
@@ -97,8 +98,8 @@ function cardMap(list) {
  */
 export function boardFromArgs(args) {
   const a = obj(args);
-  const priv = obj(a._private);
-  const handList = Array.isArray(priv.hand) ? priv.hand : (Object.values(priv).map(obj).find((p) => Array.isArray(p.hand))?.hand ?? []);
+  const priv = privateOf(args);
+  const handList = Array.isArray(priv.hand) ? priv.hand : [];
   /** @type {Map<number, BoardRoom>} */
   const rooms = new Map();
   for (const raw of Array.isArray(a.rooms) ? a.rooms : []) {
@@ -123,7 +124,7 @@ export function boardFromArgs(args) {
     lockReduction: int(res.lockReduction),
     keyServes,
     maxRooms: int(a.maxRooms) || 24,
-    canMove: a.canMove === true || a.canMove === 1 || a.canMove === '1',
+    canMove: priv.canMove === true || priv.canMove === 1 || priv.canMove === '1',
   };
 }
 

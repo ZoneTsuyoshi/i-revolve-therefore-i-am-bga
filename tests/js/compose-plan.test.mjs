@@ -15,8 +15,8 @@ function args({ context = 'PHASE', hand = [], light = 0, lightTotals = [1, 3, 6,
     uses++;
   }
   return {
-    turnPlayer: 99, context, discount: 0, light, lightTotals, maxLightUses: maxLightUses ?? uses, canCompose: true,
-    ...extra, _private: { 99: { hand, ...(extra.architectPairs ? { architectPairs: extra.architectPairs } : {}) } },
+    turnPlayer: 99, context, discount: 0, light, lightTotals, maxLightUses: maxLightUses ?? uses,
+    ...extra, _private: { 99: { hand, canCompose: true, ...(extra.architectPairs ? { architectPairs: extra.architectPairs } : {}) } },
   };
 }
 const pay = (cardId, parts = {}) => ({ ...emptyPayment(), cardId, ...parts });
@@ -159,4 +159,10 @@ test('composeFromArgs: 手札の type は数値でも、サーバーが送る "M
   const board = composeFromArgs(args({ hand: [{ ...row(1, 1, 2), type: 'M056' }, { ...row(2, 1, 2), type: 7 }] }));
   assert.equal(board.hand.get(1)?.type, 56);
   assert.equal(board.hand.get(2)?.type, 7);
+});
+
+test('可否は _private から読む。public にあっても使わず、_private が無くても例外を出さない', () => {
+  assert.equal(composeFromArgs({ canCompose: true }).canCompose, false);
+  assert.equal(composeFromArgs({ _private: { 99: { canCompose: true } } }).canCompose, true);
+  assert.equal(composeFromArgs({ context: 'PHASE' }).canCompose, false);
 });

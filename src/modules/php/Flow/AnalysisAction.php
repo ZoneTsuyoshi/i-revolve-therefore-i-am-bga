@@ -81,9 +81,8 @@ final class AnalysisAction
                 'light' => $this->players->light($player),
                 'lightTotals' => $lightTotals,
                 'maxLightUses' => $this->planner->maxLightUses($player),
-                'canAnalyze' => $this->planner->canAnalyze($player, $pending->discount),
             ],
-            'private' => ['hand' => $hand],
+            'private' => ['hand' => $hand, 'canAnalyze' => $this->planner->canAnalyze($player, $pending->discount)],
         ];
     }
 
