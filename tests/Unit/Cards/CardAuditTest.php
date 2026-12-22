@@ -51,6 +51,8 @@ final class CardAuditTest extends TestCase
         $b = self::bench();
         $b->fx->giveTableau(self::P, [71, 1]);
         self::assertTrue($b->emit(Event::COMPOSED, ['card_type' => 'M001', 'ctx' => 'PHASE', 'composed_count' => 2]));
+        $b->fx->kit->resolver->resolve();
+        self::assertSame('M001', $b->fx->kit->choices->args()['public']['data']['recall'], '画面に、使う想起効果のカードを渡す');
         $b->drive(['use']);
 
         self::assertSame(['CONFIRM_USE'], $b->choices);

@@ -104,8 +104,14 @@ export class ComposeState extends ActionState {
     } else {
       this.drawPay(board);
     }
-    if (!this.architect) {
+    if (this.architect) {
+      return;
+    }
+    // 元に戻る行動は赤の Cancel、行わないと失う行動は白の Skip（016 B-4）
+    if (board.cancelReturns) {
       this.button(_('Cancel'), () => this.send('actCancel'), { color: 'alert' });
+    } else {
+      this.button(_('Skip'), () => this.send('actCancel'), { color: 'secondary', tooltip: _('Do not construct. This action is lost') });
     }
   }
 
@@ -115,7 +121,7 @@ export class ComposeState extends ActionState {
    */
   drawChoose(board) {
     const ids = composableIds(board);
-    this.bga.statusBar.setTitle(ids.length === 0 ? _('${you} have no card you can construct') : _('${you} must choose a card to construct'));
+    this.bga.statusBar.setTitle(ids.length === 0 ? _('${you} have no card you can construct') : _('${you} may choose a card to construct'));
     this.pickHand({
       ids,
       mode: 'single',
@@ -152,13 +158,19 @@ export class ComposeState extends ActionState {
     // 011 §3.4: 足りないぶんは数字で分かる（`energy 1 / 3`）。余りがあるときだけ後ろに足す
     const unused = this.unusedText(solution);
     const rest = unused === '' ? '' : `. ${_('Unused: ${items}').replace('${items}', escapeHtml(unused))}`;
-    const head = board.paysEnergy
-      ? _('Construct ${card}: energy ${paid} / ${need}').replace('${paid}', String(solution.paid)).replace('${need}', String(solution.need))
-      : _('Construct ${card}: no energy needed');
+    // エネルギーの要らない自己構成で選ぶのは追加の支払いだけ（016 B-7）
+    const editing = board.extraMax > 0 && (this.editing === 'extra' || !board.paysEnergy) ? 'extra' : 'discard';
+    let head;
+    if (editing === 'extra') {
+      head = _('Construct ${card}: ${you} may choose extra cards to put under it');
+    } else if (board.paysEnergy) {
+      head = _('Construct ${card}: ${you} must choose what to pay energy with (${paid} / ${need})').replace('${paid}', String(solution.paid)).replace('${need}', String(solution.need));
+    } else {
+      head = _('Construct ${card}: ${you} pay no energy');
+    }
     setTitleHtml(this.bga, head + rest, { card: this.nameHtml(cardId) });
     playerAreas?.markHandSubject(cardId === null ? [] : [cardId]);
 
-    const editing = board.extraMax > 0 && this.editing === 'extra' ? 'extra' : 'discard';
     const ids = editing === 'extra' ? extraOptions(board, { ...this.payment, discard: sel.hand }) : discardOptions(board, { ...this.payment, extra: sel.extra });
     if (ids.length > 0) {
       this.pickHand({
@@ -200,7 +212,7 @@ export class ComposeState extends ActionState {
         }),
       });
     }
-    if (board.extraMax > 0) {
+    if (board.extraMax > 0 && board.paysEnergy) {
       this.button(editing === 'extra' ? _('Choose energy cards') : _('Choose extra cards'), () => {
         this.editing = editing === 'extra' ? 'discard' : 'extra';
         this.render();
@@ -244,7 +256,7 @@ export class ComposeState extends ActionState {
    */
   drawArchitect(board) {
     const { playerAreas, me } = this.getDeps();
-    this.bga.statusBar.setTitle(_('Swap with Architect: choose a constructed card, then a card in your hand'));
+    this.bga.statusBar.setTitle(_('Architect: ${you} may swap a constructed card with a card in your hand'));
     if (me !== null) {
       playerAreas?.selectComposed(me, {
         ids: architectTableau(board),

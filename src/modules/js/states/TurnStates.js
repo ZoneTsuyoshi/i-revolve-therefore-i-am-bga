@@ -6,7 +6,9 @@ import { int } from '../ui/dom.js';
 import { ActionState } from './ActionState.js';
 import { list, obj } from './args.js';
 import { showTokenUseButton } from './action-bar-model.js';
-import { discardExcessReady, floorOptionKey, plainText } from './choice-model.js';
+import { discardExcessReady, floorChoices, floorOptionKey, plainText } from './choice-model.js';
+import { cardNameHtml } from '../ui/log-format.js';
+import { setTitleHtml } from '../ui/status-title.js';
 
 /**
  * 60: 自己構成フェイズの窓。自己構成（フェイズに 1 回）・自己構成トークン・精神分析トークンを任意の順に使い、「End Construction phase」で終える。
@@ -69,7 +71,21 @@ function branchTexts(floorId) {
 }
 
 /**
- * 51: 床アクションか代替かの選択（「/」の分岐を含む）。選択肢を床アクションの英語文つきのボタンで出す。
+ * 床アクションの代替（想起効果）の短いボタンの文。全文はツールチップ（`texts.recall`）。
+ * @param {string} key 想起効果の識別子
+ * @returns {string}
+ */
+function alternativeLabel(key) {
+  switch (key) {
+    case 'ALT_COMPOSE_DISCOUNT_1': return _('Construction instead (energy -1)');
+    case 'ALT_ANALYSIS': return _('Psychoanalysis instead');
+    case 'ALT_ANALYSIS_DISCOUNT_1': return _('Psychoanalysis instead (cost -1)');
+    default: return _('Construction instead');
+  }
+}
+
+/**
+ * 51: 床アクションか代替かの選択（「/」の分岐を含む）。部屋名はタイトルに、選択肢は短いボタンに出す。行えない選択肢は灰（016 B-3）。
  */
 export class FloorChooseState extends ActionState {
   draw() {
@@ -77,21 +93,28 @@ export class FloorChooseState extends ActionState {
     const floorId = typeof a.floor === 'string' ? a.floor : '';
     const texts = this.getDeps().texts;
     const room = typeof a.roomName === 'string' ? a.roomName : '';
-    this.bga.statusBar.setTitle(_('${you} must choose a floor action'));
-    for (const option of list(a.options).map(obj)) {
-      const key = floorOptionKey({ kind: String(option.kind ?? ''), discount: option.discount });
-      let text;
-      if (key.type === 'floor') {
-        text = texts?.cards[floorId]?.action ?? '';
-      } else if (key.type === 'branch') {
-        text = branchTexts(floorId)[key.branch] ?? texts?.cards[floorId]?.action ?? '';
+    setTitleHtml(this.bga, _('${card}: ${you} must choose a floor action'), { card: cardNameHtml(floorId, texts, room) });
+    for (const option of floorChoices(floorId, list(a.options).map((raw) => /** @type {any} */ (obj(raw))))) {
+      const key = floorOptionKey(option);
+      let label;
+      /** @type {string | undefined} */
+      let tooltip;
+      if (key.type === 'recall') {
+        label = alternativeLabel(key.key);
+        tooltip = plainText(texts?.recall[key.key] ?? '') || undefined;
       } else {
-        text = texts?.recall[key.key] ?? '';
+        const branch = key.type === 'branch' ? branchTexts(floorId)[key.branch] : undefined;
+        label = plainText(branch ?? texts?.cards[floorId]?.action ?? '') || option.kind;
       }
-      const label = plainText(text) || String(option.kind);
-      const prefix = key.type === 'recall' || room === '' ? '' : `${room}: `;
-      this.button(prefix + label, () => this.send('actChooseFloorAction', { kind: String(option.kind ?? '') }), {
+      if (option.reason === 'construct') {
+        tooltip = _('You cannot construct now');
+      } else if (option.reason === 'analyze') {
+        tooltip = _('You cannot pay for any psychoanalysis now');
+      }
+      this.button(label, () => this.send('actChooseFloorAction', { kind: option.kind }), {
         color: key.type === 'recall' ? 'secondary' : 'primary',
+        disabled: option.disabled,
+        tooltip,
       });
     }
   }
@@ -113,6 +136,14 @@ export class HandLimitState extends ActionState {
 
   end() {
     this.selected = [];
+  }
+
+  /**
+   * フリーアクションで捨てた手札を、選択から外す（016 B-6）。
+   * @param {number[]} ids
+   */
+  onDiscardedForLight(ids) {
+    this.selected = this.selected.filter((id) => !ids.includes(id));
   }
 
   /** 今の超過枚数。手札の枚数は画面から数え（フリーアクションで減る）、分からなければ args の値 */

@@ -8,6 +8,7 @@ import { memKey } from '../board/view-model.js';
 import { escapeHtml } from '../ui/log-format.js';
 import { textToHtml } from '../ui/status-title.js';
 import { stepTokenCount, tokenQuantityView } from './action-bar-model.js';
+import { spiritParts, spiritSide } from './choice-model.js';
 
 /** 支払いの src（HAND / TABLEAU） */
 const HAND = 'HAND';
@@ -24,6 +25,25 @@ export function keyName(type) {
     case 'WILD': return _('Wild');
     default: return _('Wisdom');
   }
+}
+
+/**
+ * 精神カードの行き先の名前（`Tier 1, left card`。016 B-5）。画面のカードに分岐の文字は無いので、左右で示す。
+ * @param {string} id
+ * @param {string[]} shownIds 画面に並ぶ順の精神カード
+ * @returns {string}
+ */
+export function spiritName(id, shownIds) {
+  const side = spiritSide(id, shownIds);
+  let template;
+  if (side === 'left') {
+    template = _('Tier ${tier}, left card');
+  } else if (side === 'right') {
+    template = _('Tier ${tier}, right card');
+  } else {
+    template = _('Tier ${tier}');
+  }
+  return template.replace('${tier}', String(spiritParts(id).tier));
 }
 
 /**

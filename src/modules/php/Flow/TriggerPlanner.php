@@ -113,9 +113,9 @@ final class TriggerPlanner
 
         $frames = [];
         foreach ($this->resolver->fixedOrder($effects) as $e) {
-            $confirm = $e->spec->optional
-                && (RecallActivate::eventRecall($e->spec, $e->payload)['group'] ?? null) !== RecallGroup::EXCHANGE;
-            $frames[] = EffectFrame::specRun($e->spec->id, $owner, $e->source, $e->payload, $confirm);
+            $recall = RecallActivate::eventRecall($e->spec, $e->payload);
+            $confirm = $e->spec->optional && ($recall['group'] ?? null) !== RecallGroup::EXCHANGE;
+            $frames[] = EffectFrame::specRun($e->spec->id, $owner, $e->source, $e->payload, $confirm, recall: $recall['card'] ?? null);
             if ($e->spec->unit) {
                 // 効果 1 つの解決ごとが手札上限の単位（ターン開始時の効果。008 §6.9）
                 $frames[] = EffectFrame::handLimitCheck($owner);

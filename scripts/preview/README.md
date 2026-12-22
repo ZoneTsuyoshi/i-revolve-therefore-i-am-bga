@@ -15,7 +15,7 @@ BGA Studio に上げなくても、実際のクライアント（`src/modules/js
 npm run preview          # サーバーを起動し、開く URL を表示（ポートは PREVIEW_PORT、既定 8765。127.0.0.1 のみ）
 npm run preview:shots    # 全場面 × 全サイズ × 2 テーマを撮影（数分かかる）
 npm run preview:shots -- --fixture 4p-late --size 1920x1080 --theme dark
-npm run preview:fixtures # 固定データを本物のサーバーのコードから作り直す（Docker）
+npm run preview:fixtures # 固定データを本物のサーバーのコードから作り直す（Docker。dump-fixtures.php と dump-choices.php）
 ```
 
 - URL の引数: `fixture`（固定データの名前）、`theme`（`light` / `dark`）、`spectator=1`（観戦者）、`animations=1`（アニメーションを有効に。既定は無効）、`touch=0/1`（タッチ端末の扱いを固定）、`captions=0/1`（Card captions。既定は On。011 §7.3）。
@@ -62,6 +62,23 @@ npm run preview:faces -- --dpr 1 --part mem --strict
 | `3p-mid` | 3 人、中盤。自分は手番ではない（他の人の自己構成フェイズを待つ） |
 | `4p-end` | 4 人、ゲーム終了（`GameEnd`。断片の結集） |
 | `4p-under` | 4 人、床カードの下のカード（I04。部屋 1・2・5・10。部屋 2 は想起中の表向き、部屋 1 はミープル 4 つ） |
+
+### 効果の選択の場面（`dump-choices.php`。仕様書 016 §B）
+
+効果の選択（71）・床アクションの選択（51）・自己構成（61）の見え方を、選択の種類ごとに確かめる場面。作り方は上の固定データと同じ（共通の部品は `fixture-helpers.php`）。`c14`〜`c16` は「もう一度」と、待つ人・選ぶ人の画面。
+
+| 名前 | 内容 |
+| --- | --- |
+| `c01-confirm-m071` | 効果を使うかの確認（M071） |
+| `c02-swapcards` / `c03-swapfloors` / `c04-warp` | ターン開始時の部屋の想い出カード・床カードの入れ替え、ワープ |
+| `c05-entrepreneur` / `c06-order` | 起業家の入れ替え、同時に誘発した効果の順序 |
+| `c07-ego` / `c08-spirit` | 強化自我の選択、効果で進む精神カード |
+| `c09`〜`c13` | 想起効果（捨てて心光、手札と場札の交換、同じエネルギーの交換、次の部屋へ移動、場札を取る） |
+| `c14-again` | 想起効果をもう一度使うか（M062） |
+| `c15-other-waiting` / `c16-other-chooses` | 他の人の選択を待つ画面、手番でない人が選ぶ画面 |
+| `c17-discard` | 床アクションの捨て札 |
+| `c18`〜`c20` | 床アクションの選択（分岐・代替） |
+| `c21`〜`c24` | 自己構成（建築家、追加の支払い、横向き、エネルギー不要） |
 
 ## 自動検査（`checks.mjs`。仕様書 011 §9.2）
 

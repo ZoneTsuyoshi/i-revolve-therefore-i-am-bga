@@ -854,7 +854,8 @@ export function routeExtras(board, route) {
 }
 
 /**
- * 手札を捨てて心光を得たあとの盤面（フリーアクション。006 §6.2）。捨てたカードを手札から外し、心光を増やす。元の盤面は変えない。
+ * 手札を捨てて心光を得たあとの盤面（フリーアクション。006 §6.2）。捨てたカードを手札から外し、心光を増やし、
+ * 移動できるか（次の部屋が払えるか。`MovePlanner::canMove` と同じ規則）を計算し直す（016 B-6）。元の盤面は変えない。
  * @param {MoveBoard} board
  * @param {number[]} discarded 捨てた手札のカード ID
  * @param {number} gain 得た心光
@@ -862,11 +863,12 @@ export function routeExtras(board, route) {
  */
 export function afterDiscard(board, discarded, gain) {
   const gone = new Set(discarded);
-  return {
+  const next = {
     ...board,
     hand: new Map([...board.hand].filter(([id]) => !gone.has(id))),
     light: board.light + gain,
   };
+  return { ...next, canMove: reachableRooms(next, []).length > 0 };
 }
 
 /**

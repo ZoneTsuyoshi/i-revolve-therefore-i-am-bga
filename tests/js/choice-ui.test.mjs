@@ -1,0 +1,201 @@
+// 仕様書 016 §B: 選択の画面の文（タイトル・ボタン）と、捨てたあとの計算し直し。実行: npm run test:js
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { installFakeDom } from './fake-dom.mjs';
+
+installFakeDom();
+/** @type {any} */ (globalThis.document).documentElement = { dataset: {} };
+
+const states = new URL('../../src/modules/js/states/', import.meta.url);
+const { ChoiceState } = await import(new URL('ChoiceState.js', states));
+const { FloorChooseState, HandLimitState } = await import(new URL('TurnStates.js', states));
+const { ComposeState } = await import(new URL('ComposeState.js', states));
+const { AnalysisState } = await import(new URL('AnalysisState.js', states));
+const { floorChoices, spiritSide } = await import(new URL('choice-model.js', states));
+const { composeAfterDiscard, composeFromArgs } = await import(new URL('compose-plan.js', states));
+const { analysisAfterDiscard, analysisFromArgs } = await import(new URL('analysis-plan.js', states));
+const { afterDiscard, boardFromArgs } = await import(new URL('move-plan.js', states));
+const { chipFormula } = await import('../../src/modules/js/ui/effect-chip.js');
+const { unescapeOwnTags } = await import('../../src/modules/js/ui/status-title.js');
+
+const catalog = { memory: [{ id: 'M005', recall: 'DRAW_1' }, { id: 'M062', recall: 'OPEN_DRAW_1' }] };
+const texts = {
+  cards: { M005: { name: 'Five' }, M071: { name: 'Seventy One' }, M062: { name: 'Sixty Two' }, F03: { name: 'ATHENA' }, F01: { name: 'DEMETER', action: 'Draw' }, I05: { name: 'Entrepreneur' } },
+  recall: { ALT_COMPOSE: 'You may construct instead', ALT_ANALYSIS_DISCOUNT_1: 'You may psychoanalyze instead' },
+};
+
+/**
+ * ステータスバーに出たタイトル（`${card}` などを差し込んだもの）とボタンを記録する bga と、状態を作る。
+ * @param {any} Cls
+ * @param {Partial<{ common: any, catalog: any }>} [deps]
+ */
+function screen(Cls, deps = {}) {
+  const out = { title: '', buttons: /** @type {Array<{ label: string, params: any }>} */ ([]) };
+  const bga = /** @type {any} */ ({
+    statusBar: {
+      setTitle: (/** @type {string} */ template, /** @type {Record<string, unknown>} */ args = {}) => {
+        out.title = template.replace(/\$\{(\w+)\}/g, (all, key) => (key in args ? String(args[key]).replace(/<span class="ir-fx-chip".*<\/span>$/, '[chip]').replace(/<[^>]*>/g, '').replace(/No\.\d+ /g, '') : all));
+      },
+      addActionButton: (/** @type {string} */ label, /** @type {unknown} */ _onClick, /** @type {any} */ params = {}) => out.buttons.push({ label: label.replace(/<[^>]*>/g, ''), params }),
+      removeActionButtons: () => { out.buttons = []; },
+    },
+    actions: { performAction: () => Promise.resolve() },
+    images: { getImgUrl: (/** @type {string} */ file) => file },
+  });
+  const all = { playerAreas: null, common: null, refs: null, me: 1, cards: null, BgaCards: undefined, texts, catalog, ...deps };
+  const state = new Cls(bga, () => all, { freeActions: false });
+  return { state, out, labels: () => out.buttons.map((b) => b.label) };
+}
+
+const choice = (kind, source, data = {}, extra = {}) => ({ turnPlayer: 1, chooser: 1, choiceKind: kind, source, spec: '', data, skippable: false, ...extra });
+
+test('B-1: 選択の種類ごとのタイトルに、出典と個数が 1 つの文で出る（想起は Recall を付ける）', () => {
+  const title = (/** @type {any} */ args) => {
+    const s = screen(ChoiceState);
+    s.state.onEnteringState(args, true);
+    return s.out.title;
+  };
+  assert.equal(title(choice('PICK_DISCARD', 'F03', { count: 2 })), 'ATHENA: ${you} must discard Memory cards (count: 2)');
+  assert.equal(title(choice('PICK_FIELD_CARD', 'M062', { count: 1 }, { spec: 'RC-M062' })), 'Recall Sixty Two: ${you} must take 1 open card');
+  assert.equal(title(choice('WARP_ROOM', 'M071', {})), 'Seventy One: ${you} may warp to any room');
+  assert.equal(title(choice('PICK_ENHANCED_EGO', 'M071')), 'Seventy One: ${you} must choose an Enhanced Ego card');
+  assert.equal(title(choice(null, 'M071', { branches: 2 })), 'Seventy One: ${you} must choose one of the effects');
+  assert.equal(title(choice('ORDER_EFFECTS', '', { candidates: [] })), '${you} must choose which effect to resolve first');
+  assert.equal(title(choice('WARP_ROOM', '')), 'Effect: ${you} may warp to any room');
+});
+
+test('B-2: 式の札は効果の式を 1 行にする。M062 の 2 回目は想起効果の式で「もう一度」の文', () => {
+  assert.equal(chipFormula({ source: 'M071' }), '{activated} : {construct} {mem} => {recall}');
+  assert.equal(chipFormula({ source: 'M005', spec: 'RC-M005', catalog }), chipFormula({ source: 'M005', recall: true, catalog }));
+  assert.ok(chipFormula({ source: 'M005', spec: 'RC-M005', catalog })?.includes('{'));
+  assert.equal(chipFormula({ source: 'M999' }), undefined);
+  assert.equal(chipFormula({ source: '' }), undefined);
+  const s = screen(ChoiceState);
+  s.state.onEnteringState(choice('CONFIRM_USE', 'M062', { source: 7, nth: 2, times: 2 }), true);
+  assert.equal(s.out.title, 'Recall Sixty Two [chip]: ${you} may use the recall effect again');
+  assert.deepEqual(s.labels(), ['Use', 'Do not use']);
+});
+
+test('B-2: M071 の確認は、使う想起効果のカードと式を出す', () => {
+  const s = screen(ChoiceState);
+  s.state.onEnteringState(choice('CONFIRM_USE', 'M071', { source: 'M071', spec: 'M071.1', recall: 'M005' }, { spec: 'M071.1' }), true);
+  assert.equal(s.out.title, 'Seventy One: ${you} may use the recall effect of Five [chip]');
+});
+
+test('B-2: 札の svg の部品と記号の b はタグに戻し、他の b はそのまま', () => {
+  assert.equal(unescapeOwnTags('&lt;svg viewBox=&quot;0 0 1 1&quot;&gt;&lt;/svg&gt;'), '<svg viewBox="0 0 1 1"></svg>');
+  assert.equal(unescapeOwnTags('&lt;b class=&quot;ir-fx-t&quot;&gt;×2&lt;/b&gt; &lt;b&gt;x&lt;/b&gt;'), '<b class="ir-fx-t">×2</b> &lt;b&gt;x&lt;/b&gt;');
+});
+
+test('B-3: 行えない選択肢は無効（理由つき）。possible が無いものは行える。全部 false なら全部有効', () => {
+  const some = floorChoices('F04', [{ kind: 'FLOOR', possible: false }, { kind: 'ALT_ANALYSIS' }]);
+  assert.deepEqual(some.map((o) => [o.disabled, o.reason]), [[true, 'construct'], [false, null]]);
+  const none = floorChoices('F12', [{ kind: 'FLOOR_A', possible: false }, { kind: 'FLOOR_B', possible: false }]);
+  assert.deepEqual(none.map((o) => o.disabled), [false, false]);
+});
+
+test('B-3: 51 は部屋名をタイトルに、ボタンは短い文', () => {
+  const s = screen(FloorChooseState);
+  s.state.onEnteringState({ turnPlayer: 1, floor: 'F01', roomName: 'DEMETER', options: [{ kind: 'FLOOR' }, { kind: 'ALT_ANALYSIS', discount: 1, possible: false }] }, true);
+  assert.equal(s.out.title, 'DEMETER: ${you} must choose a floor action');
+  assert.deepEqual(s.labels(), ['Draw', 'Psychoanalysis instead (cost -1)']);
+  assert.equal(s.out.buttons[1].params.disabled, true);
+  assert.equal(s.out.buttons[1].params.tooltip, 'You cannot pay for any psychoanalysis now');
+});
+
+const composeArgs = (/** @type {Record<string, unknown>} */ extra = {}) => ({
+  turnPlayer: 1, context: 'PHASE', light: 0, lightTotals: [1, 3, 6], maxLightUses: 0, canCompose: true, _private: { hand: [{ id: 5, type: 5, level: 1, need: 1, composable: true }] }, ...extra,
+});
+const analysisArgs = (/** @type {Record<string, unknown>} */ extra = {}) => ({
+  turnPlayer: 1, context: 'FLOOR', destinations: [{ id: 'R1A', tier: 1, cost: { WISDOM: 1 } }, { id: 'R1B', tier: 1, cost: { WILL: 1 } }], tableau: [], light: 0, lightTotals: [1, 3, 6], canAnalyze: false, ...extra,
+});
+
+test('B-4: cancelReturns が false のときだけ Skip（行動を失う）。無ければ Cancel', () => {
+  for (const [Cls, args] of /** @type {any[]} */ ([[ComposeState, composeArgs], [AnalysisState, analysisArgs]])) {
+    for (const [extra, label, color] of /** @type {any[]} */ ([[{}, 'Cancel', 'alert'], [{ cancelReturns: true }, 'Cancel', 'alert'], [{ cancelReturns: false }, 'Skip', 'secondary']])) {
+      const s = screen(Cls);
+      s.state.onEnteringState(args(extra), true);
+      const last = s.out.buttons.at(-1);
+      assert.equal(last?.label, label);
+      assert.equal(last?.params.color, color);
+    }
+  }
+});
+
+test('B-5: 行き先のボタンは左右で示す。割引があれば付ける', () => {
+  assert.equal(spiritSide('R1A', ['R1A', 'R1C', 'R2']), 'left');
+  assert.equal(spiritSide('R1C', ['R1A', 'R1C', 'R2']), 'right');
+  assert.equal(spiritSide('R2', ['R1A', 'R1C', 'R2']), null);
+  const s = screen(AnalysisState);
+  s.state.onEnteringState(analysisArgs({ reduction: 1, canAnalyze: true }), true);
+  assert.deepEqual(s.labels().slice(0, 2).map((l) => l.replace(/: .*\(/, ': (')), ['Tier 1, left card: (cost -1)', 'Tier 1, right card: (cost -1)']);
+  const effect = screen(ChoiceState);
+  effect.state.onEnteringState(choice('PICK_SPIRIT_BRANCH', 'M071', { candidates: ['R1A', 'R1B'] }), true);
+  assert.deepEqual(effect.labels(), ['Tier 1, left card', 'Tier 1, right card']);
+});
+
+test('B-6: 捨てて心光が増えたら、心光の上限と払えるかを計算し直す', () => {
+  const compose = composeAfterDiscard(composeFromArgs(composeArgs({ canCompose: false })), [], 3);
+  assert.equal(compose.maxLightUses, 2);
+  assert.equal(compose.canCompose, true);
+  const analysis = analysisFromArgs(analysisArgs());
+  assert.equal(analysis.canAnalyze, false);
+  const after = analysisAfterDiscard(analysis, [], 1);
+  assert.equal(after.maxLightUses, 1);
+  assert.equal(after.canAnalyze, true);
+  const rooms = Array.from({ length: 12 }, (_v, i) => ({ pos: i + 1, level: 1, lock: 'WISDOM', locks: 1, bonus: 'NONE' }));
+  const move = boardFromArgs({ position: 1, rooms, maxRooms: 24, canMove: false, resources: { light: 0, wildUp: 0, lightCosts: [1, 2], lockReduction: 0 }, keyServes: { WISDOM: ['WISDOM'] }, tableau: [] });
+  assert.equal(afterDiscard(move, [], 0).canMove, false);
+  assert.equal(afterDiscard(move, [], 1).canMove, true);
+});
+
+test('B-6: 捨てたカードは、手札の上限と効果の選択の選びかけから外す', () => {
+  const limit = screen(HandLimitState);
+  limit.state.selected = [1, 2, 3];
+  limit.state.onDiscardedForLight([2], 1);
+  assert.deepEqual(limit.state.selected, [1, 3]);
+  const effect = screen(ChoiceState);
+  effect.state.hand = [4, 5];
+  effect.state.onDiscardedForLight([5], 1);
+  assert.deepEqual(effect.state.hand, [4]);
+});
+
+test('B-6: 同じ状態に入り直すと、新しい args で描き直し、選びかけは残らない', () => {
+  const s = screen(HandLimitState);
+  s.state.onEnteringState({ turnPlayer: 1, excess: 2 }, true);
+  s.state.selected = [1];
+  s.state.onLeavingState({}, true);
+  s.state.onEnteringState({ turnPlayer: 1, excess: 1 }, true);
+  assert.deepEqual(s.state.selected, []);
+  assert.ok(s.out.title.includes('1'));
+});
+
+test('B-7: 支払いのタイトルは選んでいるものに合わせる。エネルギーが要らなければ切り替えのボタンを出さない', () => {
+  const s = screen(ComposeState);
+  s.state.onEnteringState(composeArgs({ extraMax: 2 }), true);
+  s.state.payment = { ...s.state.payment, cardId: 5 };
+  s.state.render();
+  assert.match(s.out.title, /choose what to pay energy with \(0 \/ 1\)/);
+  assert.ok(s.labels().includes('Choose extra cards'));
+  s.state.editing = 'extra';
+  s.state.render();
+  assert.match(s.out.title, /choose extra cards to put under it/);
+  assert.ok(s.labels().includes('Choose energy cards'));
+  const free = screen(ComposeState);
+  free.state.onEnteringState(composeArgs({ context: 'BONUS', extraMax: 0, cancelReturns: false }), true);
+  free.state.payment = { ...free.state.payment, cardId: 5 };
+  free.state.render();
+  assert.match(free.out.title, /pay no energy/);
+  assert.ok(!free.labels().some((l) => l.startsWith('Choose')));
+});
+
+test('B-8: 待つ人と観戦者には、手番の人の名前を主語にした文（公開の args だけ）', () => {
+  const s = screen(ChoiceState);
+  s.state.onEnteringState(choice('SELECT_DISCARD_FOR_LIGHT', 'M062', {}, { spec: 'RC-M062' }), false);
+  assert.equal(s.out.title, '${actplayer} is resolving the recall effect of Sixty Two [chip]');
+  assert.deepEqual(s.labels(), []);
+  s.state.onEnteringState(choice('ENTREPRENEUR_SWAP', 'I05'), false);
+  assert.equal(s.out.title, '${actplayer} is resolving Entrepreneur [chip]');
+  s.state.onEnteringState(choice('ORDER_EFFECTS', ''), false);
+  assert.equal(s.out.title, '${actplayer} is choosing the order of effects');
+});

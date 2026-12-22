@@ -120,7 +120,7 @@ export class FreeActionsUi {
     this.clearDiscardButton();
     const areas = host.getDeps().playerAreas;
     const gain = discardLightGain(this.discardSelected.map((id) => areas?.handLevel(id) ?? 1));
-    host.bga.statusBar.setTitle(_('Discard cards for Psychic Light (gain ${light})'), { light: gain });
+    host.bga.statusBar.setTitle(_('${you} may discard cards for Psychic Light (gain ${light})'), { light: gain });
     areas?.selectHand({
       ids: areas.handData.keys(),
       mode: 'multiple',

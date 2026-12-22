@@ -7,6 +7,7 @@
             "args": {
                 "turnPlayer": 11,
                 "context": "PHASE",
+                "cancelReturns": true,
                 "discount": 0,
                 "turnDiscount": 0,
                 "nextDiscount": 0,

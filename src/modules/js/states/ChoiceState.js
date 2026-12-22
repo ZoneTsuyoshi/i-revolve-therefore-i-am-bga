@@ -6,26 +6,15 @@
  */
 import { ActionState } from './ActionState.js';
 import { list, obj } from './args.js';
-import { cardNameHtml } from '../ui/log-format.js';
+import { runGuarded } from './render-guard.js';
+import { chipFormula, formulaChipHtml } from '../ui/effect-chip.js';
+import { cardNameHtml, escapeHtml } from '../ui/log-format.js';
 import { setTitleHtml } from '../ui/status-title.js';
+import { spiritName } from './payment-ui.js';
 import {
-  KIND, answer, choiceFromArgs, costText, entrepreneurHand, entrepreneurRooms, firstRooms, pairHand, pairTableau, pickCount, pickReady,
-  plainText, secondRooms, spiritParts, swapHandFieldReady, toIds,
+  KIND, answer, choiceFromArgs, entrepreneurHand, entrepreneurRooms, firstRooms, pairHand, pairTableau, pickCount, pickReady,
+  plainText, secondRooms, swapHandFieldReady, toIds,
 } from './choice-model.js';
-
-/**
- * 鍵の名前（翻訳済み）。
- * @param {string} type
- * @returns {string}
- */
-function keyName(type) {
-  switch (type) {
-    case 'WILL': return _('Will');
-    case 'EMOTION': return _('Emotion');
-    case 'WILD': return _('Wild');
-    default: return _('Wisdom');
-  }
-}
 
 export class ChoiceState extends ActionState {
   /**
@@ -75,6 +64,75 @@ export class ChoiceState extends ActionState {
   }
 
   /**
+   * 待っている人（観戦者も）には、誰が何の効果を選んでいるかを出す（016 B-8）。出すのは公開の args だけ。
+   * @param {unknown} args
+   * @param {boolean} isCurrentPlayerActive
+   */
+  onEnteringState(args, isCurrentPlayerActive) {
+    super.onEnteringState(args, isCurrentPlayerActive);
+    if (!isCurrentPlayerActive) {
+      runGuarded(() => this.drawWaiting(choiceFromArgs(args)), () => {});
+    }
+  }
+
+  /** @param {import('./choice-model.js').Choice} choice */
+  drawWaiting(choice) {
+    if (choice.kind === KIND.ORDER_EFFECTS) {
+      this.bga.statusBar.setTitle(_('${actplayer} is choosing the order of effects'));
+      return;
+    }
+    if (choice.source === '') {
+      return;
+    }
+    const again = isRecallAgain(choice);
+    const template = again || choice.spec.startsWith('RC-')
+      ? _('${actplayer} is resolving the recall effect of ${card}')
+      : _('${actplayer} is resolving ${card}');
+    setTitleHtml(this.bga, template, { card: this.cardWithFormula(choice, again) });
+  }
+
+  /**
+   * ステータスバーに出す出典のカード名（`span.ir-log-card`。U-18 のツールチップが出る）。出典が無ければ一般の語。
+   * @param {string} source
+   * @returns {string}
+   */
+  cardHtml(source) {
+    return source === '' ? escapeHtml(_('Effect')) : cardNameHtml(source, this.getDeps().texts, source);
+  }
+
+  /**
+   * 出典のカード名の後ろに、効果の式の札を付ける（016 B-2）。
+   * @param {import('./choice-model.js').Choice} choice
+   * @param {boolean} recall 想起効果の 2 回目の確認（`spec` が無い）
+   * @returns {string}
+   */
+  cardWithFormula(choice, recall) {
+    const chip = this.formulaChip(choice.source, choice.spec, recall);
+    return chip === '' ? this.cardHtml(choice.source) : `${this.cardHtml(choice.source)} ${chip}`;
+  }
+
+  /**
+   * @param {string} source
+   * @param {string} spec
+   * @param {boolean} [recall]
+   * @returns {string} 式の札の HTML（式が無ければ空）
+   */
+  formulaChip(source, spec, recall = false) {
+    return formulaChipHtml(chipFormula({ source, spec, recall, catalog: this.getDeps().catalog }), (file) => this.bga.images.getImgUrl(file));
+  }
+
+  /**
+   * フリーアクションで捨てた手札を、選択の途中のものから外す（016 B-6）。
+   * @param {number[]} ids
+   */
+  onDiscardedForLight(ids) {
+    this.hand = this.hand.filter((id) => !ids.includes(id));
+    if (this.choice !== null) {
+      this.choice = { ...this.choice, pairs: this.choice.pairs.filter(([, hand]) => !ids.includes(hand)) };
+    }
+  }
+
+  /**
    * 回答を送る。
    * @param {Record<string, unknown>} payload
    */
@@ -101,19 +159,25 @@ export class ChoiceState extends ActionState {
   }
 
   /**
-   * 想起効果の選択なら、文の先頭に「Recall カード名:」を付けた文で出す（011 §3.2）。カード名は `span.ir-log-card`（U-18 のツールチップが出る）。
-   * 想起効果かどうかは `spec` が `RC-` で始まるか。翻訳のため、2 つの文は呼び出し側が `_()` のリテラルで渡す。
-   * @param {string} recallTemplate 想起のときの文（`${card}` を含む）
+   * 出典のカード名を付けたタイトルを出す（016 B-1）。想起効果かどうかは `spec` が `RC-` で始まるか。
+   * 翻訳のため、2 つの文は呼び出し側が `_()` のリテラルで渡す（どちらも `${card}` を含む）。
+   * @param {string} recallTemplate 想起のときの文
    * @param {string} template 想起でないときの文
    * @param {Record<string, unknown>} [args]
    */
   title(recallTemplate, template, args = {}) {
     const choice = this.choice;
-    if (choice !== null && choice.spec.startsWith('RC-')) {
-      setTitleHtml(this.bga, recallTemplate, { ...args, card: cardNameHtml(choice.source, this.getDeps().texts, choice.source) });
-    } else {
-      this.bga.statusBar.setTitle(template, args);
+    if (choice !== null) {
+      setTitleHtml(this.bga, choice.spec.startsWith('RC-') ? recallTemplate : template, { ...args, card: this.cardHtml(choice.source) });
     }
+  }
+
+  /**
+   * 想起効果では起きない選択の、出典のカード名を付けたタイトル（016 B-1）。
+   * @param {string} template `${card}` を含む文（`_()` 済み）
+   */
+  sourceTitle(template) {
+    this.title(template, template);
   }
 
   /**
@@ -160,25 +224,33 @@ export class ChoiceState extends ActionState {
     switch (choice.kind) {
       case KIND.PICK_FIELD_CARD: {
         const count = pickCount(choice).exact ?? 1;
-        this.title(_('Recall ${card}: open cards to take: ${count}'), _('Open cards to take: ${count}'), { count });
+        if (count === 1) {
+          this.title(_('Recall ${card}: ${you} must take 1 open card'), _('${card}: ${you} must take 1 open card'));
+        } else {
+          this.title(_('Recall ${card}: ${you} must take open cards (count: ${count})'), _('${card}: ${you} must take open cards (count: ${count})'), { count });
+        }
         this.chooseField(toIds(list(data.candidates)));
         this.confirmButton(pickReady(choice, this.field), () => answer.cards(this.field));
         break;
       }
       case KIND.PICK_DISCARD: {
         const count = pickCount(choice).exact ?? 1;
-        this.title(_('Recall ${card}: cards to discard: ${count}'), _('Cards to discard: ${count}'), { count });
+        if (count === 1) {
+          this.title(_('Recall ${card}: ${you} must discard 1 Memory card'), _('${card}: ${you} must discard 1 Memory card'));
+        } else {
+          this.title(_('Recall ${card}: ${you} must discard Memory cards (count: ${count})'), _('${card}: ${you} must discard Memory cards (count: ${count})'), { count });
+        }
         this.chooseHand(handIds(), 'multiple');
         this.confirmButton(pickReady(choice, this.hand), () => answer.cards(this.hand));
         break;
       }
       case KIND.SELECT_DISCARD_FOR_LIGHT:
-        this.title(_('Recall ${card}: ${you} may discard cards for Psychic Light (gain ${light})'), _('${you} may discard Memory cards to gain Psychic Light (gain ${light})'), { light: this.hand.length });
+        this.title(_('Recall ${card}: ${you} may discard cards for Psychic Light (gain ${light})'), _('${card}: ${you} may discard Memory cards to gain Psychic Light (gain ${light})'), { light: this.hand.length });
         this.chooseHand(handIds(), 'multiple');
         this.confirmButton(this.hand.length > 0, () => answer.cards(this.hand));
         break;
       case KIND.SELECT_SWAP_HAND_FIELD:
-        this.title(_('Recall ${card}: ${you} may swap level 1 cards in your hand with open cards'), _('${you} may swap level 1 cards in your hand with open cards (choose the same number of each)'));
+        this.title(_('Recall ${card}: ${you} may swap level 1 cards in your hand with open cards'), _('${card}: ${you} may swap level 1 cards in your hand with open cards (choose the same number of each)'));
         this.chooseHand(handIds().filter((id) => playerAreas?.handLevel(id) === 1), 'multiple');
         this.chooseField(toIds(list(data.field)));
         this.confirmButton(this.hand.length > 0 && swapHandFieldReady(this.hand, this.field), () => answer.swapHandField(this.hand, this.field));
@@ -187,12 +259,19 @@ export class ChoiceState extends ActionState {
         this.drawSwapSameCost(choice);
         break;
       case KIND.CONFIRM_USE:
-        setTitleHtml(this.bga, _('${you} may use the effect of ${card}'), { card: cardNameHtml(choice.source, this.getDeps().texts, choice.source) });
+        if (isRecallAgain(choice)) {
+          setTitleHtml(this.bga, _('Recall ${card}: ${you} may use the recall effect again'), { card: this.cardWithFormula(choice, true) });
+        } else if (typeof data.recall === 'string') {
+          // M071: 自己構成したカードの想起効果。何が起きるかを式で見せる
+          this.title('', _('${card}: ${you} may use the recall effect of ${recall}'), { recall: `${this.cardHtml(data.recall)} ${this.formulaChip(data.recall, '', true)}` });
+        } else {
+          setTitleHtml(this.bga, _('${you} may use the effect of ${card}'), { card: this.cardWithFormula(choice, false) });
+        }
         this.button(_('Use'), () => this.reply(answer.use(true)));
         this.button(_('Do not use'), () => this.reply(answer.use(false)), { color: 'secondary' });
         break;
       case KIND.CONFIRM_MOVE:
-        this.title(_('Recall ${card}: ${you} may move to the next room'), _('${you} may move to the next room'));
+        this.title(_('Recall ${card}: ${you} may move to the next room'), _('${card}: ${you} may move to the next room'));
         this.button(_('Move'), () => this.reply(answer.use(true)));
         this.button(_('Stay'), () => this.reply(answer.use(false)), { color: 'secondary' });
         break;
@@ -201,7 +280,7 @@ export class ChoiceState extends ActionState {
         this.drawSwapRooms(choice);
         break;
       case KIND.WARP_ROOM:
-        bar.setTitle(_('${you} may warp to any room'));
+        this.sourceTitle(_('${card}: ${you} may warp to any room'));
         this.pickRooms(toIds(list(data.rooms)), (pos) => {
           this.rooms = this.rooms[0] === pos ? [] : [pos];
           this.render();
@@ -212,7 +291,7 @@ export class ChoiceState extends ActionState {
         this.drawEntrepreneur(choice);
         break;
       case KIND.PICK_ENHANCED_EGO:
-        bar.setTitle(_('${you} must choose an Enhanced Ego card'));
+        this.sourceTitle(_('${card}: ${you} must choose an Enhanced Ego card'));
         this.button(_('Confirm'), () => {
           if (this.ego !== null) {
             this.reply(answer.ego(this.ego));
@@ -226,8 +305,11 @@ export class ChoiceState extends ActionState {
         bar.setTitle(_('${you} must choose which effect to resolve first'));
         list(data.candidates).map(obj).forEach((candidate, index) => {
           const source = String(candidate.source ?? '');
-          const effect = this.getDeps().texts?.cards[source]?.effect;
-          this.button(this.sourceName(source), () => this.reply(answer.index(index)), {
+          const card = this.getDeps().texts?.cards[source];
+          const effect = card?.effect ?? card?.action ?? card?.bonus;
+          const chip = this.formulaChip(source, String(candidate.spec ?? ''));
+          const name = escapeHtml(this.sourceName(source));
+          this.button(chip === '' ? name : `${name} ${chip}`, () => this.reply(answer.index(index)), {
             tooltip: effect === undefined ? undefined : plainText(effect),
           });
         });
@@ -250,7 +332,7 @@ export class ChoiceState extends ActionState {
    */
   drawSwapSameCost(choice) {
     const { playerAreas, me } = this.getDeps();
-    this.title(_('Recall ${card}: ${you} may swap a constructed card with a hand card of the same energy'), _('${you} may swap a constructed card with a Memory card of the same energy in your hand'));
+    this.title(_('Recall ${card}: ${you} may swap a constructed card with a hand card of the same energy'), _('${card}: ${you} may swap a constructed card with a Memory card of the same energy in your hand'));
     if (me !== null) {
       playerAreas?.selectComposed(me, {
         ids: pairTableau(choice.pairs),
@@ -275,9 +357,9 @@ export class ChoiceState extends ActionState {
   drawSwapRooms(choice) {
     const kind = choice.kind ?? '';
     const rooms = toIds(list(choice.data.rooms));
-    this.bga.statusBar.setTitle(kind === KIND.SWAP_ROOM_CARDS
-      ? _('${you} may swap the Memory cards of 2 rooms of the same level')
-      : _('${you} may swap the floor cards of 2 level 1 rooms'));
+    this.sourceTitle(kind === KIND.SWAP_ROOM_CARDS
+      ? _('${card}: ${you} may swap the Memory cards of 2 rooms of the same level')
+      : _('${card}: ${you} may swap the floor cards of 2 level 1 rooms'));
     const first = this.rooms.length > 0 ? this.rooms[0] : null;
     const selectable = this.rooms.length >= 2 ? [] : (first === null ? firstRooms(kind, rooms) : secondRooms(kind, rooms, first));
     this.pickRooms([...this.rooms, ...selectable], (pos) => {
@@ -295,7 +377,7 @@ export class ChoiceState extends ActionState {
     const playerAreas = this.getDeps().playerAreas;
     const rooms = toIds(list(choice.data.rooms));
     const levelOf = (/** @type {number} */ id) => playerAreas?.handLevel(id) ?? 1;
-    this.bga.statusBar.setTitle(_('${you} may swap a card in your hand with the Memory card of a room without a personality (same level)'));
+    this.sourceTitle(_('${card}: ${you} may swap a card in your hand with the Memory card of a room without a personality (same level)'));
     const room = this.rooms.length > 0 ? this.rooms[0] : null;
     const handChosen = this.hand.length > 0 ? this.hand[0] : null;
     this.chooseHand(entrepreneurHand([...(playerAreas?.handData.keys() ?? [])], levelOf, room), 'single');
@@ -311,20 +393,18 @@ export class ChoiceState extends ActionState {
    * @param {import('./choice-model.js').Choice} choice
    */
   drawSpiritBranch(choice) {
-    this.bga.statusBar.setTitle(_('${you} must choose a Mind Track card to advance to'));
-    const catalog = list(this.getDeps().catalog?.spirit).map(obj);
+    this.sourceTitle(_('${card}: ${you} must choose a Mind Track card to advance to'));
     const candidates = list(choice.data.candidates).map(String);
+    const shown = [...(this.getDeps().common?.spiritStocks.keys() ?? [])];
     // 精神トラックの候補のカードを押しても選べる（ボタンも残す。010 §2.4）
     this.pickSpirits(candidates, null, (id) => {
       if (id !== null) {
         this.reply(answer.spirit(id));
       }
     });
+    // 効果で進むのは支払いが無いので、コストは出さない（016 B-5）
     for (const id of candidates) {
-      const { tier, branch } = spiritParts(id);
-      const cost = costText(obj(catalog.find((row) => row.id === id)?.cost), keyName);
-      const label = _('Tier ${tier} ${branch}: ${cost}').replace('${tier}', String(tier)).replace('${branch}', branch).replace('${cost}', cost);
-      this.button(label.replace(/\s+/g, ' ').trim(), () => this.reply(answer.spirit(id)));
+      this.button(spiritName(id, shown.length > 0 ? shown : candidates), () => this.reply(answer.spirit(id)));
     }
   }
 
@@ -335,11 +415,20 @@ export class ChoiceState extends ActionState {
   drawBranch(choice) {
     const branches = Math.max(0, Number(choice.data.branches) || 0);
     const effect = this.getDeps().texts?.cards[choice.source]?.effect;
-    this.bga.statusBar.setTitle(_('${you} must choose one of the effects'));
+    this.sourceTitle(_('${card}: ${you} must choose one of the effects'));
     for (let branch = 0; branch < branches; branch++) {
       this.button(_('Option ${number}').replace('${number}', String(branch + 1)), () => this.reply(answer.branch(branch)), {
         tooltip: effect === undefined ? undefined : plainText(effect),
       });
     }
   }
+}
+
+/**
+ * 想起効果の 2 回目の確認（M062）。`CONFIRM_USE` の data に回数（`nth`）がある。
+ * @param {import('./choice-model.js').Choice} choice
+ * @returns {boolean}
+ */
+function isRecallAgain(choice) {
+  return choice.kind === KIND.CONFIRM_USE && Number(choice.data.nth) >= 2;
 }

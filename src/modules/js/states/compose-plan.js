@@ -13,6 +13,7 @@
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import { int } from '../ui/dom.js';
+import { lightLimit } from './action-bar-model.js';
 import { intList, list, obj, privateOf } from './args.js';
 
 /** エネルギーを払う文脈（`ComposeContext::paysEnergy`） */
@@ -44,6 +45,7 @@ export const REASON = {
  * @typedef {object} ComposeBoard
  * @property {string} context PHASE / TOKEN / FLOOR / BONUS_LV1 / BONUS_ANY / EFFECT_FREE_LV1
  * @property {boolean} paysEnergy
+ * @property {boolean} cancelReturns やめると元に戻る行動か。false ならその行動を失う（016 B-4。サーバーの args）
  * @property {number} light 持っている心光
  * @property {number[]} lightTotals X 回行使するときの心光の総数（添字 X-1）
  * @property {number} maxLightUses
@@ -90,6 +92,7 @@ export function composeFromArgs(args) {
   return {
     context,
     paysEnergy: PAYING_CONTEXTS.includes(context),
+    cancelReturns: a.cancelReturns !== false,
     light: Math.max(0, int(a.light)),
     lightTotals: intList(a.lightTotals),
     maxLightUses: Math.max(0, int(a.maxLightUses)),
@@ -386,7 +389,8 @@ export function solveComposePayment(board, cardId, selection) {
 }
 
 /**
- * 手札を捨てて心光を得たあとの盤面（フリーアクション。006 §6.2）。捨てたカードを手札から外し、心光を増やす。元の盤面は変えない。
+ * 手札を捨てて心光を得たあとの盤面（フリーアクション。006 §6.2）。捨てたカードを手札（と建築家の組）から外し、心光を増やし、
+ * 心光で払える上限（`ComposePlanner::maxLightUses` と同じ規則）と、自己構成できるカードがあるかを計算し直す（016 B-6）。元の盤面は変えない。
  * @param {ComposeBoard} board
  * @param {number[]} discarded
  * @param {number} gain
@@ -394,7 +398,16 @@ export function solveComposePayment(board, cardId, selection) {
  */
 export function composeAfterDiscard(board, discarded, gain) {
   const gone = new Set(discarded);
-  return { ...board, hand: new Map([...board.hand].filter(([id]) => !gone.has(id))), light: board.light + gain };
+  const hand = new Map([...board.hand].filter(([id]) => !gone.has(id)));
+  const light = board.light + gain;
+  return {
+    ...board,
+    hand,
+    light,
+    maxLightUses: lightLimit((uses) => lightCost(board, uses), light, board.lightTotals.length),
+    canCompose: [...hand.values()].some((entry) => entry.composable),
+    architectPairs: board.architectPairs.filter(([, handId]) => !gone.has(handId)),
+  };
 }
 
 /**

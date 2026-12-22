@@ -13,6 +13,7 @@
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import { int } from '../ui/dom.js';
+import { lightLimit } from './action-bar-model.js';
 import { list, obj, privateOf } from './args.js';
 
 /** 支払いの src */
@@ -52,6 +53,7 @@ export const REASON = {
 /**
  * @typedef {object} AnalysisBoard
  * @property {string} context FLOOR / TOKEN
+ * @property {boolean} cancelReturns やめると元に戻る行動か。false ならその行動を失う（016 B-4。サーバーの args）
  * @property {number} reduction 軽減できる鍵の個数
  * @property {Destination[]} destinations
  * @property {Map<number, AnalysisCard>} tableau
@@ -129,6 +131,7 @@ export function analysisFromArgs(args) {
   }
   return {
     context: typeof a.context === 'string' ? a.context : 'FLOOR',
+    cancelReturns: a.cancelReturns !== false,
     reduction: Math.max(0, int(a.reduction)),
     destinations,
     tableau,
@@ -734,7 +737,8 @@ export function solveAnalysisPayment(board, destinationId, selection, { feasible
 }
 
 /**
- * 手札を捨てて心光を得たあとの盤面（フリーアクション。006 §6.2）。捨てたカードを手札から外し、心光を増やす。元の盤面は変えない。
+ * 手札を捨てて心光を得たあとの盤面（フリーアクション。006 §6.2）。捨てたカードを手札から外し、心光を増やし、
+ * 心光で払える上限と払えるかどうかを計算し直す（`AnalysisPlanner::maxLightUses`・`canAnalyze` と同じ規則。016 B-6）。元の盤面は変えない。
  * @param {AnalysisBoard} board
  * @param {number[]} discarded
  * @param {number} gain
@@ -742,5 +746,12 @@ export function solveAnalysisPayment(board, destinationId, selection, { feasible
  */
 export function analysisAfterDiscard(board, discarded, gain) {
   const gone = new Set(discarded);
-  return { ...board, hand: new Map([...board.hand].filter(([id]) => !gone.has(id))), light: board.light + gain };
+  const light = board.light + gain;
+  const next = {
+    ...board,
+    hand: new Map([...board.hand].filter(([id]) => !gone.has(id))),
+    light,
+    maxLightUses: lightLimit((uses) => lightCost(board, uses), light, board.lightTotals.length),
+  };
+  return { ...next, canAnalyze: next.destinations.some((destination) => canPay(next, destination)) };
 }
