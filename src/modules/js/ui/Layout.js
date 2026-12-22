@@ -49,7 +49,10 @@ export class Layout {
         this.lastWidth = width;
         // Hv: ページの先頭から #ir-root の上端まで（トップバー・ステータスバー）を、見える高さから引く
         const top = rect.top + window.scrollY;
-        const height = Math.max(0, window.innerHeight - top);
+        // 終局の理由の帯（016 B-13）が出ている間は、回廊がその下にずれるので、帯と間隔の分も引く。帯が出ると root の高さが変わり、もう一度ここに来る
+        const banner = /** @type {HTMLElement | null} */ (this.root.querySelector('.ir-game-end'));
+        const bannerHeight = banner !== null && banner.textContent !== '' ? banner.offsetHeight + (parseFloat(cs.rowGap) || 0) : 0;
+        const height = Math.max(0, window.innerHeight - top - bannerHeight);
         const sizes = resolveSizes(width, height > 0 ? height : Infinity, this.layout);
         const style = document.documentElement.style;
         style.setProperty('--ir-root-w', `${sizes.rootW}px`);

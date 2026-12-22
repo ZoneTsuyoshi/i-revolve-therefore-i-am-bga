@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   REASON, SRC, addPay, analysisAfterDiscard, analysisFromArgs, canPay, checkAnalysis, emptyState, isComplete, lightChoices, lightCost, maxMatching, payChoices,
-  removableKeys, removals, removeKey, toPayment, undo, unpaid,
+  payableCards, removableKeys, removals, removeKey, toPayment, undo, unpaid,
 } from '../../src/modules/js/states/analysis-plan.js';
 
 const W = 'WISDOM';
@@ -171,4 +171,24 @@ test('可否は _private から読む。public にあっても使わず、_priva
   assert.equal(analysisFromArgs({ canAnalyze: true }).canAnalyze, false);
   assert.equal(analysisFromArgs({ _private: { 99: { canAnalyze: true } } }).canAnalyze, true);
   assert.equal(analysisFromArgs({ context: 'FLOOR' }).canAnalyze, false);
+});
+
+test('016 B-10: 支払いに選べるのは、選んだ進み先のコストを払える鍵を持つカードだけ', () => {
+  const b = board({
+    destinations: [{ id: 'R1A', tier: 1, cost: { [E]: 2 } }, { id: 'R1B', tier: 1, cost: { [W]: 1 } }],
+    tableau: [card(10, W), card(11, E), tapped(12, E)],
+    hand: [card(1, F), card(2, E), card(3, F, E), card(4, WILD), card(5)],
+  });
+  assert.deepEqual(payableCards(b, 'R1A'), { tableau: [11], hand: [2, 3, 4] });
+  assert.deepEqual(payableCards(b, 'R1B'), { tableau: [10], hand: [4] });
+  assert.deepEqual(payableCards(b, null), { tableau: [], hand: [] });
+  // 選んであるカードは外せるように残す
+  assert.deepEqual(payableCards(b, 'R1A', { hand: [1], tableau: [10] }), { tableau: [10, 11], hand: [1, 2, 3, 4] });
+});
+
+test('016 B-10: keyServes の読み替えを通す。軽減でコストが残らなければ新しくは選べない', () => {
+  const served = board({ destinations: [{ id: 'R1A', tier: 1, cost: { [E]: 1 } }], hand: [card(1, W)], keyServes: { [W]: [W, E] } });
+  assert.deepEqual(payableCards(served, 'R1A').hand, [1]);
+  const free = board({ destinations: [{ id: 'R1A', tier: 1, cost: { [W]: 1 } }], hand: [card(1, W)], reduction: 1 });
+  assert.deepEqual(payableCards(free, 'R1A').hand, []);
 });

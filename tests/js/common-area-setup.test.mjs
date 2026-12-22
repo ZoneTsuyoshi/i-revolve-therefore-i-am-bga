@@ -8,6 +8,7 @@ const { buildBoard } = await import('../../src/modules/js/board/Board.js');
 const { PlayerAreas } = await import('../../src/modules/js/board/PlayerAreas.js');
 const { CommonArea } = await import('../../src/modules/js/board/CommonArea.js');
 const { createCardManagers } = await import('../../src/modules/js/cards/managers.js');
+const { gameEndText } = await import('../../src/modules/js/ui/game-end.js');
 const { CommonNotifications } = await import('../../src/modules/js/notifications.js');
 
 const P1 = 2310001;
@@ -170,4 +171,37 @@ test('通知: args が欠けていても例外を出さない', async () => {
     await assert.doesNotReject(() => /** @type {any} */ (notif)[name]({}), name);
     await assert.doesNotReject(() => /** @type {any} */ (notif)[name](undefined), name);
   }
+});
+
+const gameEndOf = (/** @type {any} */ board) => board.root.querySelector('.ir-game-end');
+
+test('016 B-13: 終局の理由は、通知 gameEnded と、終局後の読み込み直し（gamedatas.gameEnd）の両方で盤面の上に出る', async () => {
+  const { board, common } = build({});
+  common.setup(gamedatas());
+  assert.equal(gameEndOf(board).textContent, '');
+  assert.equal(gameEndOf(board).attrs.role, 'status');
+  // 盤面の一番上
+  assert.equal(gameEndOf(board).parentElement?.children[0], gameEndOf(board));
+  const notif = new CommonNotifications(common);
+  await notif.notif_gameEnded({ reason: 'DECK_OUT', winner_id: null, results: [] });
+  assert.equal(gameEndOf(board).textContent, 'The Memory deck ran out. Everyone loses');
+
+  const reload = build({});
+  reload.common.setup({ ...gamedatas(), gameEnd: { reason: 'FRAGMENTS', winnerId: P2, results: [] } });
+  assert.equal(gameEndOf(reload.board).textContent, 'Bob wins by gathering fragments');
+});
+
+test('016 B-13: 理由ごとの文はサーバーの通知と同じ英語', () => {
+  const cases = /** @type {const} */ ([
+    ['DECK_OUT', null, 'The Memory deck ran out. Everyone loses'],
+    ['OTHER', null, 'The game ends. Everyone loses'],
+    ['FRAGMENTS', 'Alice', 'Alice wins by gathering fragments'],
+    ['INSTANT_MEMORY', 'Alice', 'Alice wins by a fleeting recollection'],
+    ['APEX_OF_PSYCHE', 'Alice', 'Alice wins by reaching the apex of the psyche'],
+    ['OTHER', 'A$&b', 'A$&b wins'],
+  ]);
+  for (const [reason, name, text] of cases) {
+    assert.equal(gameEndText(reason, name === null ? null : P1, name), text);
+  }
+  assert.equal(gameEndText(null, null, null), '');
 });

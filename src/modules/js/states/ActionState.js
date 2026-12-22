@@ -161,7 +161,7 @@ export class ActionState {
    * ステータスバーのボタンを足す。`render` の間は一度ためて、青 → 白 → 赤の順に並べ直して出す（取り消し系は右端。010 §2.2）。
    * @param {string} label
    * @param {() => void} onClick
-   * @param {{ color?: 'primary' | 'secondary' | 'alert', disabled?: boolean, tooltip?: string, title?: string }} [params]
+   * @param {{ color?: 'primary' | 'secondary' | 'alert', disabled?: boolean, tooltip?: string, title?: string, ariaLabel?: string }} [params]
    */
   button(label, onClick, params = {}) {
     if (this.queue === null) {

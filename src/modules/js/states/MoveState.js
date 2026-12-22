@@ -12,7 +12,7 @@
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import {
-  after, afterDiscard, boardFromArgs, keepReachableRoute, lightCostOf, lockTotal, pruneSelection, reachableRooms, routeExtras, solveMovePayment, toInput, withoutDiscarded,
+  after, afterDiscard, boardFromArgs, keepReachableRoute, lightCostOf, lockTotal, payableCards, pruneSelection, reachableRooms, routeExtras, solveMovePayment, toInput, withoutDiscarded,
 } from './move-plan.js';
 import { cumulativeOf, lightLimit, sortButtons } from './action-bar-model.js';
 import { FreeActionsUi } from './FreeActionsUi.js';
@@ -21,7 +21,7 @@ import { int } from '../ui/dom.js';
 import { iconHtmlOf, setTitleHtml } from '../ui/status-title.js';
 import { addButton } from '../ui/buttons.js';
 import { Tips } from '../ui/Tips.js';
-import { cardLabel, neededText, quantityTokenPick, statusText } from './payment-ui.js';
+import { cardLabel, neededText, cannotPayText, quantityTokenPick, statusText } from './payment-ui.js';
 import { runGuarded, showRenderError } from './render-guard.js';
 
 /**
@@ -85,7 +85,7 @@ export class MoveState {
    * ステータスバーのボタンを足す。`render` の間は一度ためて、青 → 白 → 赤に並べ直して出す（010 §2.2）。
    * @param {string} label
    * @param {() => void} onClick
-   * @param {{ color?: 'primary' | 'secondary' | 'alert', disabled?: boolean, tooltip?: string }} [params]
+   * @param {{ color?: 'primary' | 'secondary' | 'alert', disabled?: boolean, tooltip?: string, ariaLabel?: string }} [params]
    */
   button(label, onClick, params = {}) {
     if (this.queue === null) {
@@ -346,12 +346,12 @@ export class MoveState {
    * @param {number | null} me
    */
   drawResources(board, playerAreas, me) {
-    const free = (/** @type {Map<number, import('./move-plan.js').BoardCard>} */ cards) => [...cards.values()].filter((c) => !c.tapped && c.keys.length > 0).map((c) => c.id);
-    const tableau = free(board.tableau);
-    const hand = free(board.hand);
-    if (tableau.length > 0 && me !== null) {
+    // 経路の錠前を払えないカードは、選べるものに入れない（ir-off と理由。016 B-10）
+    const { tableau, hand } = payableCards(board, this.route, this.selection);
+    if (board.tableau.size > 0 && me !== null) {
       playerAreas?.selectComposed(me, {
         ids: tableau,
+        why: cannotPayText(),
         mode: 'multiple',
         selected: this.selection.tableau,
         onChange: (ids) => {
@@ -360,9 +360,10 @@ export class MoveState {
         },
       });
     }
-    if (hand.length > 0) {
+    if (board.hand.size > 0) {
       playerAreas?.selectHand({
         ids: hand,
+        why: cannotPayText(),
         mode: 'multiple',
         selected: this.selection.hand,
         onChange: (ids) => {

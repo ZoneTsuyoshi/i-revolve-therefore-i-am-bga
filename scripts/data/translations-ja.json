@@ -58,6 +58,7 @@
   "${destination}: ${cost}": "${destination}: ${cost}",
   "${destination}: ${cost} (cost -${discount})": "${destination}: ${cost}（コスト -${discount}）",
   "You cannot pay for this": "これは支払えません",
+  "You cannot use this card to pay": "このカードは、この支払いには使えません",
   "Removed by the reduction: ${keys}": "軽減で除く鍵: ${keys}",
   "Psychoanalyze to ${destination}: ${status}": "${destination}へ精神分析: ${status}",
   "Change destination": "行き先を変更",

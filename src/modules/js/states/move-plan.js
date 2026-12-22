@@ -611,6 +611,29 @@ export function lockTotal(board, route) {
 }
 
 /**
+ * 支払いに選べるカード（016 B-10）: 使用済みでなく、経路の錠前のどれかを払える鍵を持つもの（`keyServes` を通す）。
+ * すでに選んであるカードは、経路を戻して使えなくなっても外せるように含める。
+ * @param {MoveBoard} board
+ * @param {number[]} route
+ * @param {MoveSelection} [selection]
+ * @returns {{ tableau: number[], hand: number[] }}
+ */
+export function payableCards(board, route, selection = {}) {
+  const locks = [...new Set(lockSlots(board, route)?.slots.map((s) => s.lock) ?? [])];
+  /**
+   * @param {Map<number, BoardCard>} cards
+   * @param {Iterable<number> | undefined} selected
+   */
+  const usable = (cards, selected) => {
+    const picked = new Set(selected ?? []);
+    return [...cards.values()]
+      .filter((c) => !c.tapped && (picked.has(c.id) || c.keys.some((held) => locks.some((lock) => canServe(board, lock, held)))))
+      .map((c) => c.id);
+  };
+  return { tableau: usable(board.tableau, selection.tableau), hand: usable(board.hand, selection.hand) };
+}
+
+/**
  * まとめて選んだ資源を、経路の各錠前に規則を守って自動で割り当てる（全探索のバックトラック）。
  * 優先順位: 払えない錠前が少ない → 選んだのに使わない資源が少ない → 高価な資源を使わない。
  * 規則: 鍵の種類（`keyServes`）、複数鍵カードの分割禁止（連続する入室なら可）、心光の逓増（`lightCosts`）、

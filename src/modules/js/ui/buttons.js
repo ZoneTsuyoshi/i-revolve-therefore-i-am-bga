@@ -16,6 +16,7 @@ export function definedParams(params) {
 
 /**
  * ステータスバーにボタンを足す（params の undefined を落とす）。BGA の戻り値（ボタンの要素）をそのまま返す。
+ * `ariaLabel` は BGA の params ではないので渡さず、返ったボタンの `aria-label` にする（ラベルがアイコン入りのとき。016 B-12）。
  * @param {Bga} bga
  * @param {string} label
  * @param {() => void} onClick
@@ -23,5 +24,10 @@ export function definedParams(params) {
  * @returns {unknown}
  */
 export function addButton(bga, label, onClick, params = {}) {
-  return bga.statusBar.addActionButton(label, onClick, definedParams(params));
+  const { ariaLabel, ...rest } = params;
+  const button = bga.statusBar.addActionButton(label, onClick, definedParams(rest));
+  if (ariaLabel !== undefined) {
+    /** @type {Partial<Element> | undefined} */ (button)?.setAttribute?.('aria-label', ariaLabel);
+  }
+  return button;
 }

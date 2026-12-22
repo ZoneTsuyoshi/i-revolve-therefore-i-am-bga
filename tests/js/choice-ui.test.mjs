@@ -15,6 +15,9 @@ const { floorChoices, spiritSide } = await import(new URL('choice-model.js', sta
 const { composeAfterDiscard, composeFromArgs } = await import(new URL('compose-plan.js', states));
 const { analysisAfterDiscard, analysisFromArgs } = await import(new URL('analysis-plan.js', states));
 const { afterDiscard, boardFromArgs } = await import(new URL('move-plan.js', states));
+const { MoveState } = await import(new URL('MoveState.js', states));
+const { destinationLabel } = await import(new URL('payment-ui.js', states));
+const { addButton } = await import('../../src/modules/js/ui/buttons.js');
 const { chipFormula } = await import('../../src/modules/js/ui/effect-chip.js');
 const { unescapeOwnTags } = await import('../../src/modules/js/ui/status-title.js');
 
@@ -221,4 +224,68 @@ test('51: 可否は _private から読む。_private が無い他人・観戦者
   const s = screen(FloorChooseState);
   s.state.onEnteringState(args, true);
   assert.deepEqual(floorChoices('F01', args.options).map((o) => o.disabled), [false, false]);
+});
+
+/** 選べるカードを記録する偽の PlayerAreas */
+function areasSpy() {
+  const seen = { hand: /** @type {any} */ (null), composed: /** @type {any} */ (null) };
+  return {
+    seen,
+    areas: {
+      stocks: new Map(), handData: new Map(), clearSelection: () => {}, pickTokens: () => {},
+      handActionsElement: () => null, markHandSubject: () => {}, selectHand: (/** @type {any} */ o) => { seen.hand = o; }, selectComposed: (/** @type {number} */ _p, /** @type {any} */ o) => { seen.composed = o; },
+    },
+  };
+}
+
+test('016 B-10: 精神分析と移動で、払えない鍵のカードは選べるものに入れない（理由つき）', () => {
+  const spy = areasSpy();
+  const analysis = screen(AnalysisState, { playerAreas: spy.areas });
+  const cards = [{ id: 5, keys: ['WILL'] }, { id: 6, keys: ['EMOTION'] }];
+  analysis.state.onEnteringState(analysisArgs({
+    destinations: [{ id: 'R1A', tier: 1, cost: { EMOTION: 2 } }], tableau: [{ id: 8, keys: ['WISDOM'], tapped: false }, { id: 9, keys: ['EMOTION'], tapped: false }],
+    _private: { canAnalyze: true, hand: cards },
+  }), true);
+  assert.deepEqual(spy.seen.hand.ids, [6]);
+  assert.deepEqual(spy.seen.composed.ids, [9]);
+  assert.equal(spy.seen.hand.why, 'You cannot use this card to pay');
+
+  const moveSpy = areasSpy();
+  const move = screen(MoveState, {});
+  const state = new MoveState(move.state.bga, () => /** @type {any} */ ({ playerAreas: moveSpy.areas, common: null, refs: null, me: 1, texts }));
+  const rooms = Array.from({ length: 12 }, (_v, i) => ({ pos: i + 1, level: 1, lock: 'EMOTION', bonus: 'NONE' }));
+  state.onEnteringState({ turnPlayer: 1, position: 1, rooms, maxRooms: 24, resources: { light: 0, wildUp: 0, lightCosts: [1], lockReduction: 0 }, keyServes: { WILL: ['WILL'], EMOTION: ['EMOTION'] }, tableau: [], _private: { canMove: true, hand: cards } }, true);
+  state.route = [2];
+  state.render();
+  assert.deepEqual(moveSpy.seen.hand.ids, [6]);
+  assert.equal(moveSpy.seen.hand.why, 'You cannot use this card to pay');
+});
+
+test('016 B-12: 進み先のボタンは鍵をアイコンで出し、名前は aria-label とツールチップに残す', () => {
+  const iconHtml = (/** @type {string} */ name) => `<i ${name}></i>`;
+  assert.deepEqual(destinationLabel({ name: 'Tier 1, left card', cost: { WILL: 2 }, reduction: 0, iconHtml }), {
+    label: 'Tier 1, left card: <span class="ir-key-chip"><span class="ir-nowrap">2 <i will></i></span></span>',
+    plain: 'Tier 1, left card: 2 × Will',
+  });
+  assert.deepEqual(destinationLabel({ name: 'Tier 2', cost: { WISDOM: 1, EMOTION: 1 }, reduction: 1, iconHtml }), {
+    label: 'Tier 2: <span class="ir-key-chip"><span class="ir-nowrap">1 <i wisdom></i></span> + <span class="ir-nowrap">1 <i emotion></i></span></span> (cost -1)',
+    plain: 'Tier 2: 1 × Wisdom, 1 × Emotion (cost -1)',
+  });
+  const s = screen(AnalysisState);
+  s.state.onEnteringState(analysisArgs({ _private: { canAnalyze: true, hand: [{ id: 5, keys: ['WISDOM'] }] } }), true);
+  const [left, right] = s.out.buttons;
+  assert.equal(left.params.tooltip, 'Tier 1, left card: 1 × Wisdom');
+  assert.equal(right.params.tooltip, 'Tier 1, right card: 1 × Will. You cannot pay for this');
+  assert.equal('ariaLabel' in left.params, false);
+});
+
+test('016 B-12: addButton の ariaLabel は BGA に渡さず、返ったボタンの aria-label にする', () => {
+  /** @type {Record<string, string>} */
+  const attrs = {};
+  /** @type {any} */
+  let passed;
+  const bga = /** @type {any} */ ({ statusBar: { addActionButton: (/** @type {any} */ _l, /** @type {any} */ _f, /** @type {any} */ params) => { passed = params; return { setAttribute: (/** @type {string} */ k, /** @type {string} */ v) => { attrs[k] = v; } }; } } });
+  addButton(bga, 'x', () => {}, { ariaLabel: 'Tier 1', color: 'primary' });
+  assert.deepEqual(passed, { color: 'primary' });
+  assert.equal(attrs['aria-label'], 'Tier 1');
 });

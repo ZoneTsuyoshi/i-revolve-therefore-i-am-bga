@@ -61,6 +61,8 @@ npm run preview:faces -- --dpr 1 --part mem --strict
 | `4p-late-hand9` | `4p-late` で手札 9 枚（`HandLimitDiscard`） |
 | `3p-mid` | 3 人、中盤。自分は手番ではない（他の人の自己構成フェイズを待つ） |
 | `4p-end` | 4 人、ゲーム終了（`GameEnd`。断片の結集） |
+| `4p-end-deckout` | 4 人、ゲーム終了（山札切れで全員敗北。016 B-13） |
+| `4p-move-token` | 4 人、移動の計画で心光と万能移動鍵を選んだ状態（個数の札。016 B-9） |
 | `4p-under` | 4 人、床カードの下のカード（I04。部屋 1・2・5・10。部屋 2 は想起中の表向き、部屋 1 はミープル 4 つ） |
 
 ### 効果の選択の場面（`dump-choices.php`。仕様書 016 §B）

@@ -4,7 +4,7 @@
  * 戻り値の Promise が終わるまで次の通知は処理されない。引数の形が欠けていても例外を出さない。
  * プレイヤーの領域（手札・自己構成済み・トークンなど。U-5）にも関わる通知は、同名のメソッドを 2 つのクラスに分けられないので、
  * こちらから `PlayerNotifications` のフック（`on…`）を呼ぶ。
- * 扱う通知: N02 N03 N05（想起中の対象の印を外す） N06 N08 N09 N12 N13 N14 N15 N20 N22 N23 N24 N25 N26 N27 N28 N29 N32（画面を更新するもの）。
+ * 扱う通知: N02 N03 N05（想起中の対象の印を外す） N06 N08 N09 N12 N13 N14 N15 N20 N22 N23 N24 N25 N26 N27 N28 N29 N31 N32（画面を更新するもの）。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import { cleanupRefills, faceDownMemory, faceUpMemory, faceUpRefs, levelOfPosition, objectiveKey, objectiveStatusMap, roomsSwappedAfter, toInt } from './board/view-model.js';
@@ -20,6 +20,11 @@ export class CommonNotifications {
         this.common = common;
         /** @type {import('./player-notifications.js').PlayerNotifications | null} */
         this.players = players;
+    }
+
+    /** N31: 終局。理由を盤面の一番上に出す（016 B-13） */
+    async notif_gameEnded(/** @type {Args} */ args) {
+        this.common.showGameEnd(args?.reason, args?.winner_id, args?.player_name);
     }
 
     /** N02: 初期自我の一斉公開 */

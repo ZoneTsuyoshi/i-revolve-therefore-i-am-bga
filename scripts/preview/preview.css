@@ -20,6 +20,16 @@
   src: url("/src/fonts/eb-garamond-heavy.woff2") format("woff2");
 }
 
+/*
+ * 本物の BGA の共通 CSS は `button` を親の幅いっぱいに伸ばす（width: 100%、余白なし）。プレビューに無いと、ゲームの CSS が幅を指定し忘れた
+ * 自作の button の崩れ（選んだ個数の札がトークンの絵を隠した。016 B-9）に気づけないので、同じ決まりを再現する。
+ */
+button {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
 /* BGA の画面の枠を大まかに模す。ゲームの見た目は src/irevolvethereforeiam.css が決める（ここでは body の背景を指定しない） */
 html {
     background: #8a6a43 repeating-linear-gradient(90deg, #8a6a43 0 38px, #7f6039 38px 40px);
@@ -107,6 +117,8 @@ html[data-theme="dark"] .pv-statusbar {
 
 .pv-button {
     box-sizing: border-box;
+    /* 上の BGA をまねた `button { width: 100% }` を打ち消す（プレビューのボタンは内容の幅） */
+    width: auto;
     min-height: 32px;
     padding: 4px 14px;
     border: 1px solid transparent;

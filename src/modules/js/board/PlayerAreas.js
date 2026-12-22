@@ -835,7 +835,7 @@ export class PlayerAreas {
         }
         if (pick.count > 0 && pick.onRemove !== undefined) {
             const onRemove = pick.onRemove;
-            const badge = el('button', { class: 'ir-token-badge', attrs: { type: 'button', ...tipAttrs(pick.removeTooltip ?? ''), 'aria-label': pick.removeTooltip ?? '' } }, [String(pick.count)]);
+            const badge = el('button', { class: 'ir-token-badge', attrs: { type: 'button', ...tipAttrs(pick.removeTooltip ?? ''), 'aria-label': pick.removeTooltip ?? '' } }, [el('span', { class: 'ir-token-badge-n' }, [String(pick.count)])]);
             listen(badge, 'click', (event) => {
                 event.stopPropagation();
                 onRemove();

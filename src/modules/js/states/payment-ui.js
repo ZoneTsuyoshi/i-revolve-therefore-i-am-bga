@@ -8,7 +8,7 @@ import { memKey } from '../board/view-model.js';
 import { escapeHtml } from '../ui/log-format.js';
 import { textToHtml } from '../ui/status-title.js';
 import { stepTokenCount, tokenQuantityView } from './action-bar-model.js';
-import { spiritParts, spiritSide } from './choice-model.js';
+import { costText, spiritParts, spiritSide } from './choice-model.js';
 
 /** 支払いの src（HAND / TABLEAU） */
 const HAND = 'HAND';
@@ -82,6 +82,39 @@ export function neededText(needed) {
 }
 
 /**
+ * `neededText` の記法を、ステータスバー用の HTML にする。「2 {wisdom}」の数と鍵は改行で離さない（390px で最後の鍵だけ次の行に落ちた。V-3）。
+ * 組と組の間（「 + 」）では折り返してよい。
+ * @param {string} needed
+ * @param {(name: string) => string} iconHtml
+ * @returns {string}
+ */
+export function keysHtml(needed, iconHtml) {
+  return needed === '' ? '' : needed.split(' + ').map((pair) => `<span class="ir-nowrap">${textToHtml(pair, iconHtml)}</span>`).join(' + ');
+}
+
+/**
+ * 支払いに使えないカード（合う鍵が無い・使用済み）を押したときの理由（016 B-10）。
+ * @returns {string}
+ */
+export function cannotPayText() {
+  return _('You cannot use this card to pay');
+}
+
+/**
+ * 精神分析の進み先のボタン（016 B-12）。`label` は鍵をアイコンにした HTML、`plain` は鍵の名前で書いた平文（読み上げとツールチップ）。
+ * @param {{ name: string, cost: Record<string, number>, reduction: number, iconHtml: (name: string) => string }} options name: 行き先の名前（翻訳済み）
+ * @returns {{ label: string, plain: string }}
+ */
+export function destinationLabel({ name, cost, reduction, iconHtml }) {
+  const template = reduction > 0 ? _('${destination}: ${cost} (cost -${discount})') : _('${destination}: ${cost}');
+  const fill = (/** @type {string} */ destination, /** @type {string} */ keys) => template
+    .replace('${destination}', () => destination)
+    .replace('${cost}', () => keys)
+    .replace('${discount}', String(reduction));
+  return { label: fill(escapeHtml(name), `<span class="ir-key-chip">${keysHtml(neededText(cost), iconHtml)}</span>`), plain: fill(name, costText(cost, keyName)) };
+}
+
+/**
  * ステータスの文言を、状態ごとの 1 文にする（013 §3.6）。ステータスバーの HTML として渡す（鍵はアイコン、文字は特殊文字を避ける）。
  * 移動: `Pay the locks: 1 of 3 paid. Still needed: 2 {wisdom}`、払い終えたら `All locks are paid (3)`。
  * 精神分析（keys）: `Pay the keys: 2 {wisdom}`、払い終えたら `All keys are paid`。余りがあるときだけ `Unused: …` を足す。経路は盤面の順番の札で見えるので出さない。
@@ -90,14 +123,13 @@ export function neededText(needed) {
  */
 export function statusText({ paid, total, needed, unused, keys = false, iconHtml }) {
   const out = [];
-  // 「2 {wisdom}」の数と鍵を改行で離さない（390px で最後の鍵だけ次の行に落ちた。V-3）。組と組の間（「 + 」）では折り返してよい
-  const keysHtml = needed === '' ? '' : needed.split(' + ').map((pair) => `<span class="ir-nowrap">${textToHtml(pair, iconHtml)}</span>`).join(' + ');
+  const html = keysHtml(needed, iconHtml);
   if (keys) {
-    out.push(needed === '' ? _('All keys are paid') : _('Pay the keys: ${keys}').replace('${keys}', keysHtml));
+    out.push(needed === '' ? _('All keys are paid') : _('Pay the keys: ${keys}').replace('${keys}', html));
   } else if (needed === '') {
     out.push(_('All locks are paid (${total})').replace('${total}', String(total)));
   } else {
-    out.push(_('Pay the locks: ${paid} of ${total} paid. Still needed: ${keys}').replace('${paid}', String(paid)).replace('${total}', String(total)).replace('${keys}', keysHtml));
+    out.push(_('Pay the locks: ${paid} of ${total} paid. Still needed: ${keys}').replace('${paid}', String(paid)).replace('${total}', String(total)).replace('${keys}', html));
   }
   if (unused !== '') {
     out.push(_('Unused: ${items}').replace('${items}', escapeHtml(unused)));
