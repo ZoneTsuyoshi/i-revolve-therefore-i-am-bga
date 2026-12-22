@@ -10,9 +10,9 @@
  */
 import { ActionState } from './ActionState.js';
 import { analysisAfterDiscard, analysisFromArgs, canPay, destinationOf, lightCost, solveAnalysisPayment, toPayment } from './analysis-plan.js';
-import { costText, spiritParts } from './choice-model.js';
+import { costText } from './choice-model.js';
 import { lightLimit } from './action-bar-model.js';
-import { cardLabel, keyName, neededText, quantityTokenPick, statusText } from './payment-ui.js';
+import { cardLabel, keyName, neededText, quantityTokenPick, spiritName, statusText } from './payment-ui.js';
 import { iconHtmlOf, setTitleHtml, textToHtml } from '../ui/status-title.js';
 
 /** @returns {{ tableau: number[], hand: number[], light: number }} */
@@ -53,6 +53,16 @@ export class AnalysisState extends ActionState {
     this.selection = { ...this.selection, hand: this.selection.hand.filter((id) => !ids.includes(id)) };
   }
 
+  /**
+   * 行き先の名前（画面の左右）。
+   * @param {string} id
+   * @returns {string}
+   */
+  destinationName(id) {
+    const shown = [...(this.getDeps().common?.spiritStocks.keys() ?? [])];
+    return spiritName(id, shown.length > 0 ? shown : (this.board?.destinations.map((d) => d.id) ?? []));
+  }
+
   end() {
     this.board = null;
     this.destination = null;
@@ -71,12 +81,17 @@ export class AnalysisState extends ActionState {
     if (!board.canAnalyze || board.destinations.length === 0) {
       bar.setTitle(_('${you} cannot pay for any psychoanalysis now'));
     } else if (destinationOf(board, this.destination) === undefined) {
-      bar.setTitle(_('${you} must choose a Mind Track card to advance to'));
+      bar.setTitle(_('${you} may choose a Mind Track card to advance to'));
       this.drawDestinations(board);
     } else {
       this.drawPayment(board);
     }
-    this.button(_('Cancel'), () => this.send('actCancel'), { color: 'alert' });
+    // 元に戻る行動は赤の Cancel、行わないと失う行動は白の Skip（016 B-4）
+    if (board.cancelReturns) {
+      this.button(_('Cancel'), () => this.send('actCancel'), { color: 'alert' });
+    } else {
+      this.button(_('Skip'), () => this.send('actCancel'), { color: 'secondary', tooltip: _('Do not psychoanalyze. This action is lost') });
+    }
   }
 
   /**
@@ -96,12 +111,11 @@ export class AnalysisState extends ActionState {
       }
     });
     for (const destination of board.destinations) {
-      const { tier, branch } = spiritParts(destination.id);
-      const label = _('Tier ${tier} ${branch}: ${cost}')
-        .replace('${tier}', String(tier))
-        .replace('${branch}', branch)
+      const template = board.reduction > 0 ? _('${destination}: ${cost} (cost -${discount})') : _('${destination}: ${cost}');
+      const label = template
+        .replace('${destination}', this.destinationName(destination.id))
         .replace('${cost}', costText(destination.cost, keyName))
-        .replace(/\s+/g, ' ');
+        .replace('${discount}', String(board.reduction));
       const payable = canPay(board, destination);
       this.button(label, () => choose(destination.id), { disabled: !payable, tooltip: payable ? undefined : _('You cannot pay for this') });
     }
@@ -115,7 +129,6 @@ export class AnalysisState extends ActionState {
     const { playerAreas, me } = this.getDeps();
     const sel = this.selection;
     const solution = solveAnalysisPayment(board, this.destination, sel);
-    const parts = spiritParts(this.destination ?? '');
     /** @type {string[]} */
     const unused = [
       ...solution.unused.tableau.map((id) => cardLabel(this.getDeps(), 'TABLEAU', id)),
@@ -130,7 +143,7 @@ export class AnalysisState extends ActionState {
     if (removed !== '') {
       status = `${_('Removed by the reduction: ${keys}').replace('${keys}', textToHtml(removed, iconHtml))}. ${status}`;
     }
-    setTitleHtml(this.bga, _('Psychoanalyze to Tier ${tier}${branch}: ${status}'), { tier: parts.tier, branch: parts.branch, status });
+    setTitleHtml(this.bga, _('Psychoanalyze to ${destination}: ${status}'), { destination: this.destinationName(this.destination ?? ''), status });
 
     const free = (/** @type {Map<number, import('./analysis-plan.js').AnalysisCard>} */ cards) => [...cards.values()].filter((c) => !c.tapped && c.keys.length > 0).map((c) => c.id);
     const tableau = free(board.tableau);

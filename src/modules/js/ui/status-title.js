@@ -29,12 +29,15 @@ export function textToHtml(str, iconHtml) {
 }
 
 /**
- * エスケープされてしまった `span` / `img` のタグを HTML に戻す（純粋関数）。タグの外の文字・他のタグには触らない。
+ * エスケープされてしまった `span` / `img`（と、効果の式の札の `svg` の部品・記号の `b`）のタグを HTML に戻す（純粋関数）。タグの外の文字・他のタグには触らない。
  * @param {string} html
  * @returns {string}
  */
 export function unescapeOwnTags(html) {
-  return html.replace(/&lt;(\/?(?:span|img)\b.*?)&gt;/g, (_match, inner) => `<${String(inner).replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&amp;', '&')}>`);
+  const attrs = (/** @type {string} */ inner) => inner.replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&amp;', '&');
+  return html
+    .replace(/&lt;(b class=(?:&quot;|")ir-fx-t.*?)&gt;(.*?)&lt;\/b&gt;/g, (_match, open, text) => `<${attrs(open)}>${text}</b>`)
+    .replace(/&lt;(\/?(?:span|img|svg|path|rect|circle|g|text)\b.*?)&gt;/g, (_match, inner) => `<${attrs(String(inner))}>`);
 }
 
 /**

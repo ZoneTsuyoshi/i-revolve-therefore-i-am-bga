@@ -2161,6 +2161,26 @@ body::before {
     pointer-events: auto;
 }
 
+/*
+ * ステータスバーの効果の式の札（016 B-2。ui/effect-chip.js）。カードの面と同じベージュの地に、式を 1 行で置く。
+ * 暗い / 明るいステータスバーのどちらでも、札の中の色は同じ。大きさ（font-size = 式の 1 行の高さ）は部品が style で入れる。
+ */
+.ir-fx-chip {
+    display: inline-block;
+    max-width: 100%;
+    margin: 0 2px;
+    padding: 2px 5px;
+    border: 1px solid var(--ir-recall-line);
+    border-radius: 3px;
+    background: var(--ir-recall-bg);
+    line-height: 1;
+    vertical-align: middle;
+}
+
+.ir-fx-chip .ir-fx {
+    vertical-align: top;
+}
+
 /* ---- 10. narrow の並び（010 §3.7。他の規則より後ろに置く） ---- */
 
 .ir-root[data-layout="narrow"] {

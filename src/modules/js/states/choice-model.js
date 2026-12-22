@@ -233,6 +233,54 @@ export function spiritParts(id) {
   return { tier: m === null ? 0 : int(m[1]), branch: m === null ? '' : m[2] };
 }
 
+/**
+ * 精神カードの行き先が、同じ階層の 2 枚の左右どちらか（画面のカードに A・B・C の文字は無い。016 B-5）。
+ * @param {string} id 精神カード
+ * @param {string[]} shownIds 画面に並ぶ順（階層ごとに左から）の精神カード
+ * @returns {'left' | 'right' | null} その階層が 1 枚なら null
+ */
+export function spiritSide(id, shownIds) {
+  const tier = spiritParts(id).tier;
+  const same = shownIds.filter((other) => spiritParts(other).tier === tier);
+  const index = same.indexOf(id);
+  if (same.length < 2 || index < 0) {
+    return null;
+  }
+  return index === 0 ? 'left' : 'right';
+}
+
+// ---- 床アクションの選択（51）の可否（016 B-3） ----
+
+/** 自己構成・精神分析を行う床アクション。分岐は `床の ID:kind`、分岐の無い床は `床の ID:FLOOR` */
+const FLOOR_ACTION_NEEDS = /** @type {Record<string, 'construct' | 'analyze'>} */ ({
+  'F02:FLOOR': 'analyze',
+  'F04:FLOOR': 'construct',
+  'F06:FLOOR': 'analyze',
+  'F10:FLOOR': 'analyze',
+  'F12:FLOOR_A': 'construct',
+});
+
+/**
+ * 床アクションの選択肢に、ボタンを無効にするかと理由を付ける。`possible` が無い選択肢は行えるものとする。全部行えないときは全部有効（進めるように）。
+ * @param {string} floorId
+ * @param {{ kind: string, discount?: number, possible?: boolean }[]} options
+ * @returns {{ kind: string, discount: number, disabled: boolean, reason: 'construct' | 'analyze' | null }[]}
+ */
+export function floorChoices(floorId, options) {
+  const any = options.some((option) => option.possible !== false);
+  return options.map((option) => {
+    const kind = String(option.kind);
+    const disabled = any && option.possible === false;
+    let need = FLOOR_ACTION_NEEDS[`${floorId}:${kind}`] ?? null;
+    if (kind === 'ALT_COMPOSE') {
+      need = 'construct';
+    } else if (kind === 'ALT_ANALYSIS') {
+      need = 'analyze';
+    }
+    return { kind, discount: int(option.discount), disabled, reason: disabled ? need : null };
+  });
+}
+
 // ---- フリーアクション ----
 
 /**
