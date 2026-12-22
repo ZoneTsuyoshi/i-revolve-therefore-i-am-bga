@@ -172,7 +172,7 @@ export function buildCardTexts() {
             },
             M071: {
                 name: _('Lullaby'),
-                effect: _('When you construct, you may use the recall effect of the card you constructed'),
+                effect: _('When you construct, you may use the recall effect of the card you constructed (alternative actions and moves cannot be used)'),
             },
             M072: {
                 name: _('Beyond the Mirror'),
@@ -378,14 +378,14 @@ export function buildCardTexts() {
             LIGHT_1: _('Gain 1 Psychic Light {light}'),
             NEXT_COMPOSE_DISCOUNT_1: _('Your next Construction action this turn costs 1 less energy {energy}'),
             DISCARD_FOR_LIGHT: _('Discard any number of Memory cards from your hand. Gain that much Psychic Light {light}'),
-            SWAP_HAND_FIELD: _('Swap any number of Memory cards in your hand with open cards'),
+            SWAP_HAND_FIELD: _('Swap any number of Memory cards in your hand with open cards (only level 1 cards can be placed in the open row)'),
             SWAP_SAME_COST: _('You may swap a constructed card with a Memory card of the same energy cost {energy} in your hand'),
             ALT_ANALYSIS: _('Instead of your floor action {floor}, you may take a Psychoanalysis action (turn player only)'),
             ALT_COMPOSE: _('Instead of your floor action {floor}, you may take a Construction action (turn player only)'),
             ALT_ANALYSIS_DISCOUNT_1: _('Instead of your floor action {floor}, you may take a Psychoanalysis action with cost -1 (turn player only)'),
             ALT_COMPOSE_DISCOUNT_1: _('Instead of your floor action {floor}, you may take a Construction action with energy {energy} -1 (turn player only)'),
-            MOVE_NEXT_LV1: _('You may move to the next level 1 room. If you do, take 1 open card {open} and perform that room\'s floor action'),
-            MOVE_NEXT_LV2: _('You may move to the next level 2 room. If you do, take 1 open card {open} and perform that room\'s floor action'),
+            MOVE_NEXT_LV1: _('You may move to the next level 1 room. If you do, take 1 open card {open} and perform that room\'s floor action (turn player only)'),
+            MOVE_NEXT_LV2: _('You may move to the next level 2 room. If you do, take 1 open card {open} and perform that room\'s floor action (turn player only)'),
         },
 
         // ---- 効果の種類（002 §3.3。009 §8.4） ----

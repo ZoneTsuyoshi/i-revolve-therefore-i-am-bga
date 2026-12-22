@@ -47,18 +47,31 @@ export const MEMORY_EFFECT_FORMULAS = {
     M094: '{constant} : {analyze} / {wisdom} = {wild}',
     M095: '{constant} : {construct} {emotion}{tap} / ×X => {energy} -X',
     M096: '{constant} : {move} / {will} = {wild}',
-    M097: '{instant} : {light} +1 {per} {wisdom}',
-    M098: '{held} : {energy} -1 {per} {emotion}',
-    M099: '{instant} : {open} +1 {per} {will}',
+    M097: '{instant} : {light} +1 / {per} {built} {wisdom}',
+    M098: '{held} : {energy} -1 / {per} {built} {emotion}',
+    M099: '{instant} : {open} +1 / {per} {built} {will}',
 };
 
-/** 想起効果（13 種。014 §4）。種類の印は付けない。 */
+/** 想起効果（13 種。014 §4、016 C-1）の大きな欄（効果の無いカード）の式。2 行（移動は 3 行）に分けてアイコンを大きくする。種類の印は付けない。 */
 export const RECALL_FORMULAS = {
     DRAW_1: '{draw} +1',
     OPEN_DRAW_1: '{open} +1',
     LIGHT_1: '{light} +1',
     // 印刷は `{energy} -1` だけ。床アクションなどと同じく「自己構成の」を補う
     NEXT_COMPOSE_DISCOUNT_1: '{construct} {energy} -1',
+    DISCARD_FOR_LIGHT: '{mem} -X / => {light} +X',
+    SWAP_HAND_FIELD: '{hand} {swap} / {open_row} ×X',
+    SWAP_SAME_COST: '{built} {swap} / {mem} ={energy}',
+    ALT_ANALYSIS: '{floor} {alt} / {analyze}',
+    ALT_COMPOSE: '{floor} {alt} / {construct}',
+    ALT_ANALYSIS_DISCOUNT_1: '{floor} {alt} / {analyze} -1',
+    ALT_COMPOSE_DISCOUNT_1: '{floor} {alt} / {construct} -1',
+    MOVE_NEXT_LV1: '{meeple_go} {room1} / => {open} +1 / => {floor}',
+    MOVE_NEXT_LV2: '{meeple_go} {room2} / => {open} +1 / => {floor}',
+};
+
+/** 効果のあるカードの想起効果の欄（1 行の細い欄。アイコン 0.14 W 以上）の式。移動は ⇒ と床アクションを省く（ツールチップの全文が補う）。 */
+export const RECALL_COMPACT_FORMULAS = {
     DISCARD_FOR_LIGHT: '{mem} -X => {light} +X',
     SWAP_HAND_FIELD: '{hand} {swap} {open_row} ×X',
     SWAP_SAME_COST: '{built} {swap} {mem} ={energy}',
@@ -66,13 +79,6 @@ export const RECALL_FORMULAS = {
     ALT_COMPOSE: '{floor} {alt} {construct}',
     ALT_ANALYSIS_DISCOUNT_1: '{floor} {alt} {analyze} -1',
     ALT_COMPOSE_DISCOUNT_1: '{floor} {alt} {construct} -1',
-    // 大きな欄（効果の無いカード）では 2 行で全部。効果のあるカードの 1 行の欄は下の `RECALL_COMPACT_FORMULAS`
-    MOVE_NEXT_LV1: '{meeple_go} {room1} / => {open} +1 {floor}',
-    MOVE_NEXT_LV2: '{meeple_go} {room2} / => {open} +1 {floor}',
-};
-
-/** 効果のあるカードの想起効果の欄（1 行・アイコン 0.14 W 以上）に入らない式の短縮版。⇒ と床アクションを省く（ツールチップの全文が補う）。 */
-export const RECALL_COMPACT_FORMULAS = {
     MOVE_NEXT_LV1: '{meeple_go}{room1} {open} +1',
     MOVE_NEXT_LV2: '{meeple_go}{room2} {open} +1',
 };

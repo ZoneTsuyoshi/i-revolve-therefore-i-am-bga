@@ -34,6 +34,8 @@ export const GOAL_W_XL_LARGE = 176;
 export const GOAL_W_WIDE = 160;
 export const GOAL_W_MEDIUM = 150;
 export const GOAL_W_NARROW_MAX = 160;
+/** narrow の自我・獲得した目標の幅の上限（px。016 C-3）。1 段 2 枚まで（narrow の幅 600px 未満で、これより 3 枚は入らない） */
+export const EGO_W_NARROW_MAX = 200;
 /** 精神トラック 1 枚の幅 cs の上限（px。medium・narrow） */
 export const SPIRIT_W_MAX = 190;
 /** この Wc 以上の xl は大きい c・cs を使う */
@@ -156,7 +158,7 @@ export function layoutOf(rootW, _viewHeight = Infinity) {
  * @property {number} playerCardW プレイヤーの領域のカード幅 wp（手札・自己構成済み）
  * @property {number} landW 横長カード幅 c（共通の列の目標と強化自我の山）
  * @property {number} spiritW 精神トラック 1 枚の幅 cs
- * @property {number} myLandW 自分の自我・獲得した目標の幅 cm（手札の幅 wh と同じ）
+ * @property {number} myLandW 自分の自我・獲得した目標の幅 cm（narrow は 1 段 2 枚の幅。それ以外は手札の幅 wh と同じ）
  * @property {number} otherLandW 他プレイヤーの自我・獲得した目標の幅 cp
  * @property {number} handCardW 手札のカード幅 wh
  * @property {number} mineW 自分の領域の幅（xl は P_x、wide は min(Wc, 1240)、それ以外は Wc）
@@ -213,8 +215,10 @@ export function computeSizes(rootWidth, viewHeight = Infinity, forceLayout) {
     landW = Math.min(GOAL_W_NARROW_MAX, Math.floor((rootW - gap) / 2));
     spiritW = Math.min(SPIRIT_W_MAX, Math.floor(rootW / 2));
   }
-  const myLandW = handCardW;
-  const otherLandW = layout === 'narrow' ? handCardW : Math.min(landW, Math.floor((playerColumnWidth(playerCardW, gap) - 2 * gap) / 3));
+  // narrow の自我・獲得した目標は 1 段 2 枚（幅 390px で約 180px。016 C-3）。自分・他プレイヤーとも
+  const narrowEgoW = Math.min(EGO_W_NARROW_MAX, Math.floor((rootW - gap) / 2));
+  const myLandW = layout === 'narrow' ? narrowEgoW : handCardW;
+  const otherLandW = layout === 'narrow' ? narrowEgoW : Math.min(landW, Math.floor((playerColumnWidth(playerCardW, gap) - 2 * gap) / 3));
   return {
     layout, rootW, viewHeight: hv, gap, roomW, cardW, playerCardW, landW, spiritW, myLandW, otherLandW, handCardW, mineW,
     roomCardW: Math.round(roomW * ROOM_CARD_RATIO * 10) / 10,

@@ -1,8 +1,8 @@
 /**
  * プレイヤーの領域に関わる通知の受け取り（仕様書 007 §10.2、009 §3.7〜§3.11）。
  * `notif_<通知名>` を BGA が購読する。共通の領域の通知（`notifications.js`）と同名のメソッドは持てないので、
- * 手札・自己構成済み・トークン・自我・目標が変わる通知のうち共通側と重なるもの（N12 N13 N14 N15 N22 N26 N27 N29）は
- * `on…` のフックを CommonNotifications から呼ぶ。ここの `notif_…` は重ならないもの（N04 N16 N17 N18 N19 N20 N21 N35）。
+ * 手札・自己構成済み・トークン・自我・目標が変わる通知のうち共通側と重なるもの（N12 N13 N14 N15 N20 N22 N26 N27 N29）は
+ * `on…` のフックを CommonNotifications から呼ぶ。ここの `notif_…` は重ならないもの（N04 N16 N17 N18 N19 N21 N35）。
  * プレイヤーパネル（U-6、`PlayerPanels`）も、手札の枚数・トークン・自己構成済み・スコアの変化をここのハンドラとフックから反映する。
  * 本人向けの値（`_private`）は `privateArg` で、合成済みの args でも `_private` の下でも読む。args が欠けていても例外を出さない。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
@@ -172,6 +172,20 @@ export class PlayerNotifications {
     }
 
     /**
+     * N20: I04。手札から床の下へ（公開）。手札の枚数だけ変わる。部屋の札は共通側が描く。
+     * @param {Args} args
+     */
+    async onCardsPlacedUnderFloor(args) {
+        const playerId = toInt(args?.player_id);
+        this.syncPanelHand(args);
+        if (this.areas.isMine(playerId)) {
+            await this.areas.removeFromHand(faceUpRefs(args?.cards).map((c) => c.id), this.areas.refs.rooms.get(toInt(args?.pos)));
+        } else {
+            this.syncHandCount(args);
+        }
+    }
+
+    /**
      * N29: クリーンアップ。自己構成済みを縦に戻し、万能移動鍵を表に戻す。
      * @param {Args} args
      */
@@ -233,17 +247,6 @@ export class PlayerNotifications {
         this.syncPanelHand(args);
         await this.areas.attachUnder(playerId, toInt(args?.host_id), toInt(args?.count), this.privateCards(args));
         if (!this.areas.isMine(playerId)) {
-            this.syncHandCount(args);
-        }
-    }
-
-    /** N20: I04。手札から床の下へ（公開）。手札の枚数だけ変わる */
-    async notif_cardsPlacedUnderFloor(/** @type {Args} */ args) {
-        const playerId = toInt(args?.player_id);
-        this.syncPanelHand(args);
-        if (this.areas.isMine(playerId)) {
-            await this.areas.removeFromHand(faceUpRefs(args?.cards).map((c) => c.id), this.areas.refs.rooms.get(toInt(args?.pos)));
-        } else {
             this.syncHandCount(args);
         }
     }

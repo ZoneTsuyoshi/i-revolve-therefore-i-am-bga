@@ -68,7 +68,7 @@
 | M068 夏至の午後 | 1ターンに4部屋以上移動していれば、そのターン内で最初の自己構成時の[エネルギー]-1 | If you have moved 4 or more rooms in a turn, reduce energy {energy} by 1 the first time you construct that turn |
 | M069 希望の篝火 | 1ターンに4歩以上移動したら[場札]+1 | When you have moved 4 or more rooms in a turn, take 1 open card {open} |
 | M070 終端の構造 | 自己構成時、1/2/3/4/5回目の心光の行使は[心光]を1/1/2/2/3支払えばよい | When you construct, the 1st/2nd/3rd/4th/5th use of Psychic Light {light} costs only 1/1/2/2/3 {light} |
-| M071 子守唄 | 自己構成時、自己構成したカードの想起効果を使用してもよい | When you construct, you may use the recall effect of the card you constructed |
+| M071 子守唄 | 自己構成時、自己構成したカードの想起効果を使用してもよい | When you construct, you may use the recall effect of the card you constructed (alternative actions and moves cannot be used) |
 | M072 鏡の向こう | ターン開始時、好きな部屋にワープして入室する。ワープではその部屋に「入室済み」とはみなされない | At the start of your turn, warp into any room. A room you warp into is not counted as entered |
 | M073 断絶した思考の輪 | [知恵鍵]を持つ想い出カードを自己構成するたび、[山札]+1 | Each time you construct a Memory card with a Wisdom key {wisdom}, draw 1 Memory card {draw} |
 | M074 心の修復 | [感情鍵]を持つ想い出カードを自己構成するたび、[山札]+1 | Each time you construct a Memory card with an Emotion key {emotion}, draw 1 Memory card {draw} |
@@ -175,14 +175,14 @@
 | LIGHT_1 | 心光を 1 つ得る | Gain 1 Psychic Light {light} |
 | NEXT_COMPOSE_DISCOUNT_1 | （想起効果）このターンで次の自己構成アクションにおけるエネルギー -1 | Your next Construction action this turn costs 1 less energy {energy} |
 | DISCARD_FOR_LIGHT | 手札から想い出カードを好きな枚数捨て、その枚数だけ心光を得る | Discard any number of Memory cards from your hand. Gain that much Psychic Light {light} |
-| SWAP_HAND_FIELD | 手札の想い出カードと想い出の場札を好きな枚数入れ替える | Swap any number of Memory cards in your hand with open cards |
+| SWAP_HAND_FIELD | 手札の想い出カードと想い出の場札を好きな枚数入れ替える | Swap any number of Memory cards in your hand with open cards (only level 1 cards can be placed in the open row) |
 | SWAP_SAME_COST | 自己構成済みの想い出カード 1 枚と同じコストの手札の想い出カードを交換してもよい | You may swap a constructed card with a Memory card of the same energy cost {energy} in your hand |
 | ALT_ANALYSIS | 床アクションの代わりに精神分析アクションを行ってもよい | Instead of your floor action {floor}, you may take a Psychoanalysis action (turn player only) |
 | ALT_COMPOSE | 床アクションの代わりに自己構成アクションを行ってもよい | Instead of your floor action {floor}, you may take a Construction action (turn player only) |
 | ALT_ANALYSIS_DISCOUNT_1 | 床アクションの代わりに、コスト -1 で精神分析アクションを行ってもよい | Instead of your floor action {floor}, you may take a Psychoanalysis action with cost -1 (turn player only) |
 | ALT_COMPOSE_DISCOUNT_1 | 床アクションの代わりに、エネルギー -1 で自己構成アクションを行ってもよい | Instead of your floor action {floor}, you may take a Construction action with energy {energy} -1 (turn player only) |
-| MOVE_NEXT_LV1 | 次のレベル 1 の部屋に移動してもよい。そうした場合、場札を 1 枚獲得し、移動した部屋で床アクションを行う | You may move to the next level 1 room. If you do, take 1 open card {open} and perform that room's floor action |
-| MOVE_NEXT_LV2 | 次のレベル 2 の部屋に移動してもよい。そうした場合、場札を 1 枚獲得し、移動した部屋で床アクションを行う | You may move to the next level 2 room. If you do, take 1 open card {open} and perform that room's floor action |
+| MOVE_NEXT_LV1 | 次のレベル 1 の部屋に移動してもよい。そうした場合、場札を 1 枚獲得し、移動した部屋で床アクションを行う | You may move to the next level 1 room. If you do, take 1 open card {open} and perform that room's floor action (turn player only) |
+| MOVE_NEXT_LV2 | 次のレベル 2 の部屋に移動してもよい。そうした場合、場札を 1 枚獲得し、移動した部屋で床アクションを行う | You may move to the next level 2 room. If you do, take 1 open card {open} and perform that room's floor action (turn player only) |
 
 ## 効果の種類（5 種）
 

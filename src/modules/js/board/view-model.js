@@ -187,6 +187,7 @@ export function faceDownMemory(id, back) {
  * @property {number} level
  * @property {CardView} floor 床カード（横長）
  * @property {CardView | null} card 部屋の想い出カード（裏向きなら裏面、想起中は表）。無ければ null
+ * @property {{ id: number, type: number }[]} under 床カードの下のカード（I04。公開。016 C-5）
  */
 
 /**
@@ -206,7 +207,7 @@ export function roomsModel(rooms) {
     if (raw !== null && raw !== undefined && typeof raw === 'object') {
       card = raw.faceUp === true && raw.type !== undefined ? faceUpMemory(raw) : faceDownMemory(raw.id, raw.back);
     }
-    out.push({ pos, level: levelOfPosition(pos), floor: { id: floorKey(row.floor), key: floorKey(row.floor) }, card });
+    out.push({ pos, level: levelOfPosition(pos), floor: { id: floorKey(row.floor), key: floorKey(row.floor) }, card, under: faceUpRefs(row.under) });
   }
   return out.sort((a, b) => a.pos - b.pos);
 }

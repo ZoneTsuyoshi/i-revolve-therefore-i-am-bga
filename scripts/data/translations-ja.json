@@ -1,4 +1,5 @@
 {
+  "Under this floor card, for ${player_name}: ${cards}": "この床カードの下（${player_name} が取る）: ${cards}",
   "You cannot choose this now": "今は選べません",
   "Open cards": "場札",
   "Mind Track": "精神トラック",

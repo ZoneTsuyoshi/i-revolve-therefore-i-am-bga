@@ -13,6 +13,7 @@
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import { paintUiSprite } from '../cards/card-face.js';
+import { stripDecorations } from '../cards/decorations.js';
 import { SelectionController, markElement, setSubject, unmarkElement } from '../cards/selection.js';
 import { el, setTip, tipAttrs } from '../ui/dom.js';
 import {
@@ -106,6 +107,8 @@ export class PlayerAreas {
         /** @type {Map<string, number>} 獲得した目標カードのキー → 現在の得点 */
         this.goalPoints = new Map();
         this.selection = new SelectionController();
+        /** @type {() => any[]} 共通の領域の Stock（場札・部屋・目標）。`CommonArea` が入れる。移ってくるカードの元になる */
+        this.commonStocks = () => [];
         /** @type {HTMLElement[]} 「自己構成するカード」の印（`ir-subject`）を付けた手札の要素 */
         this.marked = [];
         /** @type {Array<() => void>} トークンを押せるようにした設定を元に戻す関数（`clearTokenPicks` で全部呼ぶ） */
@@ -340,6 +343,23 @@ export class PlayerAreas {
         }
     }
 
+    // ---- 置き場の移り変わり ----
+
+    /**
+     * これから別の置き場へ移すカードの、今の置き場の飾りを外す（016 C-6）。どの Stock にあるかを問わない。カードを加える（`addCard`）前に呼ぶ。
+     * @param {number | string} id
+     */
+    leaveStocks(id) {
+        for (const stocks of this.stocks.values()) {
+            for (const stock of [stocks.composed, stocks.hand, stocks.under, stocks.owned]) {
+                stripDecorations(stock, id);
+            }
+        }
+        for (const stock of this.commonStocks()) {
+            stripDecorations(stock, id);
+        }
+    }
+
     // ---- 手札 ----
 
     /** 自分の手札が上限を超えたときだけ、手札のレールのラベルの横に SVG の印と「N / 8」の警告を出す（色だけにしない。010 §4、011 §4.1） */
@@ -384,6 +404,7 @@ export class PlayerAreas {
             const card = handCard(ref, this.info);
             this.handData.set(card.id, card);
             this.tapped.delete(card.id);
+            this.leaveStocks(card.id);
             moves.push(hand.addCard(card, from === undefined ? undefined : { fromElement: from }));
         }
         await Promise.all(moves);
@@ -406,6 +427,7 @@ export class PlayerAreas {
         for (const id of ids) {
             const card = hand.getCards().find((/** @type {{ id: number }} */ c) => c.id === id);
             if (card !== undefined) {
+                stripDecorations(hand, id);
                 moves.push(hand.removeCard(card, to === undefined ? { fadeOut: true } : { slideTo: to }));
             }
             this.handData.delete(id);
@@ -476,6 +498,7 @@ export class PlayerAreas {
         }
         this.underCounts.set(id, opts.underCount ?? this.underCounts.get(id) ?? 0);
         this.handData.delete(id);
+        this.leaveStocks(id);
         await stock.addCard(card, opts.from === undefined ? undefined : { fromElement: opts.from });
         this.decorateComposed(playerId, id);
         this.refreshHandCount();
@@ -494,6 +517,7 @@ export class PlayerAreas {
         this.tapped.delete(id);
         this.underCounts.delete(id);
         if (stock !== undefined && card !== undefined) {
+            stripDecorations(stock, id);
             await stock.removeCard(card, to === undefined ? { fadeOut: true } : { slideTo: to });
         }
     }
@@ -576,6 +600,7 @@ export class PlayerAreas {
                 const card = faceUpMemory(ref);
                 this.underHost.set(toInt(card.id), hostId);
                 this.handData.delete(toInt(card.id));
+                this.leaveStocks(card.id);
                 moves.push(under.addCard(card));
             }
             await Promise.all(moves);
@@ -645,6 +670,7 @@ export class PlayerAreas {
             this.goalPoints.set(key, toInt(points));
         }
         this.reveal(playerId, 'owned');
+        this.leaveStocks(key);
         await owned.addCard({ id: key, key });
         this.refreshGoalBadges();
     }

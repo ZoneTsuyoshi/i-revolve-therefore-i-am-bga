@@ -61,6 +61,7 @@ npm run preview:faces -- --dpr 1 --part mem --strict
 | `4p-late-hand9` | `4p-late` で手札 9 枚（`HandLimitDiscard`） |
 | `3p-mid` | 3 人、中盤。自分は手番ではない（他の人の自己構成フェイズを待つ） |
 | `4p-end` | 4 人、ゲーム終了（`GameEnd`。断片の結集） |
+| `4p-under` | 4 人、床カードの下のカード（I04。部屋 1・2・5・10。部屋 2 は想起中の表向き、部屋 1 はミープル 4 つ） |
 
 ## 自動検査（`checks.mjs`。仕様書 011 §9.2）
 
