@@ -60,6 +60,7 @@ BGA Studio はゲームのソースを SFTP で受け取ります。`main` へ�
 - 同期対象は **`src/` のみ**。`docs/`、CI 設定などは転送しない（`data/` はそもそも Git 管理外）。
 - 認証情報（秘密鍵・ユーザー名）は GitHub Secrets、ホスト・ポート・パス・known_hosts は Variables で管理し、リポジトリには置かない。
 - 手動実行（`workflow_dispatch`）もできるようにする。
+- **Studio のセキュリティ検査**: 転送したファイルを Studio が検査し、引っかかったファイルだけ前の版のまま動かす（同期のジョブは成功のまま）。結果は Studio の卓の下の赤い欄に `1 file was refused by the security scan` と出る。PHP を変えた同期の後は、卓を 1 つ開いてこの欄を見る。2026-12-22 に `FloorActionPhase.php` の `(A ?? throw …)->ops` という書き方が `php-callback-exec` として断られた（動的な呼び出しではない。変数に受けてから使う形に直した）。規則は公式ドキュメントに見つからなかった。
 
 仕様書で確定させる事項:
 

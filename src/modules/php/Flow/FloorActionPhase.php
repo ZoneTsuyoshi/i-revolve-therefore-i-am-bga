@@ -66,7 +66,8 @@ final class FloorActionPhase
     {
         $floorId = sprintf('F%02d', $this->floorNumber());
         $branches = $this->engine->branchCount($floorId);
-        $nodes = ($this->specs->find($floorId) ?? throw new \LogicException("unknown floor $floorId"))->ops;
+        $spec = $this->specs->find($floorId) ?? throw new \LogicException("unknown floor $floorId");
+        $nodes = $spec->ops;
         $options = [];
         if ($branches > 0) {
             for ($branch = 0; $branch < $branches; $branch++) {
