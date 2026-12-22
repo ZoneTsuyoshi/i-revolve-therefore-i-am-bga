@@ -254,6 +254,27 @@ export function serves(board, held, needed) {
 }
 
 /**
+ * 支払いに選べるカード（016 B-10）: 使用済みでなく、進み先のコストのどれかを払える鍵を持つもの（`keyServes` を通す）。
+ * 軽減でコストが残らないときは、払う鍵が無い。すでに選んであるカードは外せるように含める。
+ * @param {AnalysisBoard} board
+ * @param {string | null} destinationId
+ * @param {{ tableau?: number[], hand?: number[] }} [selection]
+ * @returns {{ tableau: number[], hand: number[] }}
+ */
+export function payableCards(board, destinationId, selection = {}) {
+  const destination = destinationOf(board, destinationId);
+  const needed = destination === undefined || total(destination.cost) <= removalCount(board, destination) ? [] : Object.keys(destination.cost);
+  /**
+   * @param {Map<number, AnalysisCard>} cards
+   * @param {number[] | undefined} selected
+   */
+  const usable = (cards, selected) => [...cards.values()]
+    .filter((c) => !c.tapped && (selected?.includes(c.id) === true || c.keys.some((held) => needed.some((key) => serves(board, held, key)))))
+    .map((c) => c.id);
+  return { tableau: usable(board.tableau, selection.tableau), hand: usable(board.hand, selection.hand) };
+}
+
+/**
  * 心光の行使の回数。
  * @param {AnalysisState} state
  * @returns {number}

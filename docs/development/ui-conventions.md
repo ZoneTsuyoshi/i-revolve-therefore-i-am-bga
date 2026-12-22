@@ -18,6 +18,7 @@ BGA の Public Alpha の審査（姉妹 PROJECT EDGEWORTH が 2026-11-27 に受�
 
 - 白い角丸の箱、影の浮き、丸い札。`border-radius` は 3 px まで（部品〔カード・コマ・トークン・BGA 標準のボタン・ツールチップ〕だけが超えてよい。検査 8）。
 - `#ir-root` とパネルの中の `position: fixed` / `sticky`、浮いたボタン（bga-jump-to は廃止済み。検査 2）。
+- **幅を指定しない自作の `button`。** BGA の共通の CSS は `button` を親の幅いっぱい（`width: 100%`）にするので、`width` と `height` を必ず書く（016 B-9。プレビューの `preview.css` が同じ決まりをまねている）。
 - 独自の見た目のボタン。ボタンは BGA 標準（`addActionButton`）だけで、`ui/buttons.js` の `addButton` を通す。
 - **BGA の `addActionButton` の params に値が `undefined` のキーを入れること**（`classes: cond ? 'x' : undefined` など）。本物の BGA は `classes` を `split` して TypeError になり、描画が止まる。条件で付けるキーは `...(cond ? { classes: 'x' } : {})` にするか、`ui/buttons.js` の `definedParams()` を通す。プレビューの代用品も `undefined` のキーで例外にする。
 - **状態クラス（`ActionState`・`MoveState` の派生）で `render()` を上書きすること。** `render()` は描画の例外の保護（`states/render-guard.js` の `runGuarded`）の入口で、上書きすると例外で画面が止まり、理由も `Reload the screen` も出ない。描き直しの本体は `renderAll()` に書く。`tests/js/render-guard.test.mjs` が検出する。

@@ -134,7 +134,7 @@
 
 - 入れ物（`.ir-token` の枠・背景・`999px`）をやめ、**トークンの画像（幅 40px）+ 個数の数字**を並べる（画像は `token_light`・`token_wildkey`・`token_compose`・`token_analysis` のスプライトのまま。`board/player-view-model.js:12-17`）。数字は 14px の太字・`--ir-ink`。押せる要素は 32×32px 以上（画像 40px で満たす）。（U-17 の実装: トークンの種類は `light`・`wildUp`（表）・`wildUsed`（使用済み）・`compose`・`analysis` の 5 つで、`wildUsed` は押せず `title` も付けない（`aria-label` のみ）。`tokenChip` の `usedCount` は廃止。）
 - **万能移動鍵**: 現状は「1 + 0 used」の文字 1 つ（`board/PlayerAreas.js:322`）。**表（`token_wildkey`）と使用済み（`token_wildkey_used`。`ui/sprites.js:319` に既にある）の 2 つの画像を、それぞれ個数つきで並べる**形にする（紙と同じ見え方）。0 個の側は薄く（`opacity: 0.45`）出して位置を固定する（009 §3.8 の方針を維持）。
-- 押せるトークン（支払いの数量。010 §2.4）の見た目は §5.4。選択数のバッジ（`.ir-token-badge`）は金の小さな長方形（32×32px、角丸 2px）。
+- 押せるトークン（支払いの数量。010 §2.4）の見た目は §5.4。選択数のバッジ（`.ir-token-badge`）は金の小さな長方形（32×32px、角丸 2px）。（016 B-9 で変更: 32×32px は押せる範囲で、見える四角は 22px。）
 
 #### 1.4 色の変数
 

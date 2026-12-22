@@ -11,6 +11,7 @@ import { getFaceContext } from '../cards/face-context.js';
 import { roomLockIcons } from '../ui/card-info-model.js';
 import { setSubject } from '../cards/selection.js';
 import { el, setTip, tipAttrs } from '../ui/dom.js';
+import { gameEndText } from '../ui/game-end.js';
 import {
     colorName, cubeSprite, decksModel, discardModel, faceUpMemory, faceUpRefs,
     levelTable, meepleSlot, memKey, meepleSprite, objectivesModel, objectiveStatusMap, openModel, personaPositions, roomsModel,
@@ -129,6 +130,24 @@ export class CommonArea {
         this.setupObjectives(objectivesModel(gamedatas?.objectives));
         this.setupPersonas(personaPositions(gamedatas?.playerData));
         this.setObjectiveStatus(objectiveStatusMap(gamedatas?.myObjectiveStatus));
+        // 終局後に読み込み直したとき（016 B-13）
+        const end = /** @type {any} */ (gamedatas)?.gameEnd;
+        this.showGameEnd(end?.reason, end?.winnerId);
+    }
+
+    /**
+     * 盤面の一番上に終局の理由を出す（016 B-13）。理由が無ければ何もしない。
+     * @param {unknown} reason
+     * @param {unknown} winnerId 勝者の ID（全員敗北なら null）
+     * @param {unknown} [winnerName] 無ければ `gamedatas.players` の名前
+     */
+    showGameEnd(reason, winnerId, winnerName) {
+        const winner = winnerId === null || winnerId === undefined ? null : toInt(winnerId);
+        const name = winner === null ? null : String(winnerName ?? this.players?.[winner]?.name ?? winner);
+        const text = gameEndText(reason, winner, name);
+        if (text !== '') {
+            this.refs.gameEnd.textContent = text;
+        }
     }
 
     // ---- 作る ----

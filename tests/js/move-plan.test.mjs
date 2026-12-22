@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   REASON, SRC, addPayment, afterDiscard, keepReachableRoute, withoutDiscarded, boardFromArgs, canComplete, cardChoices, checkPlan, describePlan, isComplete, lightCostOf, nextRooms, payOptions,
-  pendingRoom, toInput, undoRoom,
+  pendingRoom, toInput, undoRoom, payableCards,
 } from '../../src/modules/js/states/move-plan.js';
 
 const W = 'WISDOM';
@@ -254,4 +254,22 @@ test('可否は _private から読む。public にあっても使わず、_priva
   assert.equal(boardFromArgs({ canMove: true }).canMove, false);
   assert.equal(boardFromArgs({ _private: { 99: { canMove: true } } }).canMove, true);
   assert.equal(boardFromArgs({ _private: { canMove: true } }).canMove, true);
+});
+
+test('016 B-10: 支払いに選べるのは、経路の錠前を払える鍵を持つカードだけ（万能・keyServes を通す。使用済みは出さない）', () => {
+  const b = board({
+    locks: { 2: E, 3: E },
+    hand: [card(1, F), card(2, E), card(3, W, E), card(4, WILD), card(5)],
+    tableau: [card(10, W), card(11, E), tapped(12, E)],
+  });
+  assert.deepEqual(payableCards(b, [2, 3]), { tableau: [11], hand: [2, 3, 4] });
+  const served = board({ locks: { 2: E }, hand: [card(1, W)], keyServes: { ...SERVES, [W]: [W, E] } });
+  assert.deepEqual(payableCards(served, [2]).hand, [1]);
+});
+
+test('016 B-10: すでに選んであるカードは、今の経路で使えなくても外せるように残す。錠前が 0 個なら新しくは選べない', () => {
+  const b = board({ locks: { 2: E }, hand: [card(1, F), card(2, E)], tableau: [card(10, W)] });
+  assert.deepEqual(payableCards(b, [2], { hand: [1], tableau: [10] }), { tableau: [10], hand: [1, 2] });
+  const reduced = board({ locks: { 4: E }, hand: [card(2, E)], lockReduction: 2, position: 3 });
+  assert.deepEqual(payableCards(reduced, [4]), { tableau: [], hand: [] });
 });

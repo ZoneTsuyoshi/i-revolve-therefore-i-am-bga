@@ -9,10 +9,9 @@
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import { ActionState } from './ActionState.js';
-import { analysisAfterDiscard, analysisFromArgs, canPay, destinationOf, lightCost, solveAnalysisPayment, toPayment } from './analysis-plan.js';
-import { costText } from './choice-model.js';
+import { analysisAfterDiscard, analysisFromArgs, canPay, destinationOf, lightCost, payableCards, solveAnalysisPayment, toPayment } from './analysis-plan.js';
 import { lightLimit } from './action-bar-model.js';
-import { cardLabel, keyName, neededText, quantityTokenPick, spiritName, statusText } from './payment-ui.js';
+import { cardLabel, destinationLabel, neededText, cannotPayText, quantityTokenPick, spiritName, statusText } from './payment-ui.js';
 import { iconHtmlOf, setTitleHtml, textToHtml } from '../ui/status-title.js';
 
 /** @returns {{ tableau: number[], hand: number[], light: number }} */
@@ -110,14 +109,14 @@ export class AnalysisState extends ActionState {
         choose(id);
       }
     });
+    const iconHtml = iconHtmlOf(this.bga);
     for (const destination of board.destinations) {
-      const template = board.reduction > 0 ? _('${destination}: ${cost} (cost -${discount})') : _('${destination}: ${cost}');
-      const label = template
-        .replace('${destination}', this.destinationName(destination.id))
-        .replace('${cost}', costText(destination.cost, keyName))
-        .replace('${discount}', String(board.reduction));
+      const { label, plain } = destinationLabel({ name: this.destinationName(destination.id), cost: destination.cost, reduction: board.reduction, iconHtml });
       const payable = canPay(board, destination);
-      this.button(label, () => choose(destination.id), { disabled: !payable, tooltip: payable ? undefined : _('You cannot pay for this') });
+      // 鍵はアイコンで出す。名前は読み上げとツールチップに残す（016 B-12）
+      this.button(label, () => choose(destination.id), {
+        disabled: !payable, ariaLabel: plain, tooltip: payable ? plain : `${plain}. ${_('You cannot pay for this')}`,
+      });
     }
   }
 
@@ -145,11 +144,12 @@ export class AnalysisState extends ActionState {
     }
     setTitleHtml(this.bga, _('Psychoanalyze to ${destination}: ${status}'), { destination: this.destinationName(this.destination ?? ''), status });
 
-    const free = (/** @type {Map<number, import('./analysis-plan.js').AnalysisCard>} */ cards) => [...cards.values()].filter((c) => !c.tapped && c.keys.length > 0).map((c) => c.id);
-    const tableau = free(board.tableau);
-    if (me !== null && tableau.length > 0) {
+    // 進み先のコストを払えないカードは、選べるものに入れない（ir-off と理由。016 B-10）
+    const { tableau, hand } = payableCards(board, this.destination, sel);
+    if (me !== null && board.tableau.size > 0) {
       playerAreas?.selectComposed(me, {
         ids: tableau,
+        why: cannotPayText(),
         mode: 'multiple',
         selected: sel.tableau,
         onChange: (ids) => {
@@ -158,10 +158,10 @@ export class AnalysisState extends ActionState {
         },
       });
     }
-    const hand = free(board.hand);
-    if (hand.length > 0) {
+    if (board.hand.size > 0) {
       playerAreas?.selectHand({
         ids: hand,
+        why: cannotPayText(),
         mode: 'multiple',
         selected: sel.hand,
         onChange: (ids) => {

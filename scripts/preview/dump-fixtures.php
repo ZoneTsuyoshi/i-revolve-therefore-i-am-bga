@@ -94,6 +94,16 @@ writeJson($outDir, '4p-move-plan', scene($rig, 11, 'Move', $moveArgs($rig, 11), 
     ['click' => '.ir-room[data-pos="4"]'],
 ]));
 
+// 3b. 4p-move-token: 移動の計画で心光と万能移動鍵を選び、個数の札が出た状態（016 B-9）
+writeJson($outDir, '4p-move-token', scene($rig, 11, 'Move', $moveArgs($rig, 11), true, null, [
+    ['click' => '.ir-room[data-pos="2"]'],
+    ['click' => '.ir-room[data-pos="3"]'],
+    ['click' => '.ir-room[data-pos="4"]'],
+    ['click' => '.ir-token-pick[data-kind="light"]'],
+    ['click' => '.ir-token-pick[data-kind="light"]'],
+    ['click' => '.ir-token-pick[data-kind="wildUp"]'],
+]));
+
 // 4. 4p-recall: 想起中（OPEN_DRAW_1 の場札の選択 = EffectChoice）
 $rig = new PreviewRig(4, 7);
 seat($rig, [11 => 2, 22 => 2, 33 => 7, 44 => 10]);
@@ -251,5 +261,11 @@ foreach ([1 => 3, 2 => 2, 5 => 1, 10 => 12] as $pos => $count) {
 $revealed = $rig->roomCard(2, 15);
 $rig->memory->setFaceUp($revealed, true);
 writeJson($outDir, '4p-under', scene($rig, 11, 'Construct', $rig->kit->construct->args(22), false, 22));
+
+// 12. 4p-end-deckout: ゲーム終了（想い出の山札切れで全員敗北。016 B-13）
+$rig = $late(5);
+$rig->globals->setPhase(GamePhase::End);
+$rig->globals->setEndReason('DECK_OUT');
+writeJson($outDir, '4p-end-deckout', scene($rig, 11, 'GameEnd', []));
 
 echo "fixtures written to $outDir\n";

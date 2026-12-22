@@ -741,21 +741,39 @@ body::before {
     pointer-events: none;
 }
 
-/* 選んだ個数の札: 金の小さな長方形（32 × 32px、角丸 2px） */
-.ir-token-badge {
+/*
+ * 選んだ個数の札。押せる範囲は 32 × 32px の button、見える札はその左下の 22px の金の四角（.ir-token-badge-n）。絵と残りの数を隠さないように、
+ * トークンの左下の外へ出す。BGA の共通の CSS は button を親の幅いっぱい（width: 100%）にするので、幅と高さを必ず指定する（016 B-9）。
+ */
+.ir-token .ir-token-badge {
     position: absolute;
-    bottom: -6px;
-    left: -6px;
+    bottom: -10px;
+    left: -12px;
     z-index: 2;
-    min-width: 32px;
-    min-height: 32px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    padding: 0;
     border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.ir-token-badge-n {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
     border-radius: var(--ir-r);
     background: var(--ir-pick);
     color: var(--ir-on-pick);
     font-size: 14px;
     font-weight: bold;
-    cursor: pointer;
+    line-height: 1;
 }
 
 .ir-token.ir-zero {
@@ -967,6 +985,31 @@ body::before {
     z-index: 2;
     outline: 2px dashed var(--ir-subject);
     outline-offset: 2px;
+}
+
+/*
+ * 終局の理由の帯（016 B-13）: 盤面の一番上（#ir-main の先頭）の 1 行。見出しと同じく、箱ではなく上下の 1px の線。
+ * 幅は回廊に合わせて折り返す（contain で、長い文が列の幅を広げない）。空の間は読み上げの木に残したまま、場所を取らせない。
+ */
+.ir-game-end {
+    align-self: stretch;
+    contain: inline-size;
+    padding: 6px 0;
+    border-top: 1px solid var(--ir-line);
+    border-bottom: 1px solid var(--ir-line);
+    color: var(--ir-ink);
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.ir-game-end:empty {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
 }
 
 /* 一時的な候補のカード置き場（初期自我のドラフト、強化自我の選択。011 §3.3）: 箱ではなくレール（上端の線とラベル）。環の上（#ir-main の先頭） */
@@ -2179,6 +2222,19 @@ body::before {
 
 .ir-fx-chip .ir-fx {
     vertical-align: top;
+}
+
+/* 精神分析の進み先のボタンの中の鍵（016 B-12）: 知恵鍵（青）が青いボタンに沈むので、式の札と同じベージュの地に置く */
+.ir-key-chip {
+    display: inline-block;
+    max-width: 100%;
+    margin: 0 2px;
+    padding: 2px 5px;
+    border: 1px solid var(--ir-recall-line);
+    border-radius: 3px;
+    background: var(--ir-recall-bg);
+    color: #222;
+    vertical-align: middle;
 }
 
 /* ---- 10. narrow の並び（010 §3.7。他の規則より後ろに置く） ---- */

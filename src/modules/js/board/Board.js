@@ -29,6 +29,7 @@ const OPEN_SLOTS = 6;
 
 /**
  * @typedef {object} BoardRefs
+ * @property {HTMLElement} gameEnd 終局の理由の帯
  * @property {HTMLElement} root
  * @property {HTMLElement} cloister
  * @property {HTMLElement} center ir-cloister-center
@@ -143,7 +144,9 @@ export function buildBoard(host, { players = {}, playerOrder = [], me = null } =
 
     const slotPilesTop = el('div', { id: 'ir-slot-piles-top', class: 'ir-slot-host' });
     const slotOpenBelow = el('div', { id: 'ir-slot-open-below', class: 'ir-slot-host' });
-    const main = el('div', { id: 'ir-main', class: 'ir-main' }, [slotPilesTop, cloister, slotOpenBelow]);
+    // 終局の理由の帯（016 B-13）。読み上げに届くよう、空のまま置いておく（CSS が空の間は場所を取らせない）
+    const gameEnd = el('div', { class: 'ir-game-end', attrs: { role: 'status' } });
+    const main = el('div', { id: 'ir-main', class: 'ir-main' }, [gameEnd, slotPilesTop, cloister, slotOpenBelow]);
 
     const order = orderPlayers(playerOrder, players, me);
     const playersEl = el('div', { id: 'ir-players', class: 'ir-players' });
@@ -169,7 +172,7 @@ export function buildBoard(host, { players = {}, playerOrder = [], me = null } =
 
     /** @type {BoardRefs} */
     const refs = {
-        root, cloister, center, slotPilesTop, slotOpenBelow, rooms, roomFloors, roomCards, piles, pileSlots, open, openSlots,
+        root, gameEnd, cloister, center, slotPilesTop, slotOpenBelow, rooms, roomFloors, roomCards, piles, pileSlots, open, openSlots,
         spiritTrack, enhPile, goals, players: playersEl, others, mineBuilt, playerAreas, playerOrder: order,
     };
     // bga-cards の Stock は置き場が document に付いていないと例外を出す。Layout が付け替えるより前に Stock を作るので、先に既定の置き場所へ付ける。

@@ -102,7 +102,7 @@ test('pickTokens: 押すと +1、バッジを押すと -1、掃除で枠・バ�
   assert.equal(light.hasClass('ir-picked'), true);
   assert.equal(light.hasClass('ir-token-pick'), true);
   assert.equal(light.querySelector('.ir-token-plus')?.textContent, '+2');
-  assert.equal(light.querySelector('.ir-token-badge')?.textContent, '1');
+  assert.equal(light.querySelector('.ir-token-badge-n')?.textContent, '1');
   light.fire('click');
   assert.equal(count, 2);
   // 上限に達したら押せない（枠は選択中の印だけ。「+」なし。押しても変わらない）
