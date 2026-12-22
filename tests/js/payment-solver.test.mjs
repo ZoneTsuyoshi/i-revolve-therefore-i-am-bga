@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { analysisFromArgs, checkAnalysis, solveAnalysisPayment, toPayment as analysisPayment } from '../../src/modules/js/states/analysis-plan.js';
 import { checkPayment, composeFromArgs, solveComposePayment, toPayment as composePayment } from '../../src/modules/js/states/compose-plan.js';
 import {
-  REASON, boardFromArgs, checkPlan, lockTotal, payOptions, pendingRoom, reachableRooms, routeExtras, solveMovePayment, toInput,
+  REASON, boardFromArgs, checkPlan, lockTotal, payOptions, pruneSelection, pendingRoom, reachableRooms, routeExtras, solveMovePayment, toInput,
 } from '../../src/modules/js/states/move-plan.js';
 import { stepTokenCount as stepQuantity } from '../../src/modules/js/states/action-bar-model.js';
 
@@ -471,4 +471,21 @@ test('自己構成: I08 の追加支払いは別に選び、エネルギーに�
   // 追加支払いに選んだカードは、エネルギーの支払いにも選ばれていたら追加支払いを優先する
   const both = solveComposePayment(b, 1, { hand: [3], extra: [3] });
   assert.equal(both.complete, false);
+});
+
+test('移動: 部屋を戻したら、使われなくなった選択（万能移動鍵・カード）を外す（015 §8.2）', () => {
+  // 位置 5 → 6（知恵）→ 7（レベル 2: 意志・意志）。知恵 1 枚・意志 2 枚と、万能移動鍵 1 つを選ぶ
+  const b = board({ position: 5, locks: { 6: W, 7: F }, wildUp: 1, tableau: [card(1, W), card(2, F), card(3, F)] });
+  const sel = { tableau: [1, 2, 3], hand: [], light: 0, token: 1 };
+  // 6 だけ: 知恵 1 つ。意志のカードと万能移動鍵は使われないので外す
+  assert.deepEqual(pruneSelection(b, [6], sel), { tableau: [1], hand: [], light: 0, token: 0 });
+  // 経路が空なら、選択は全部空
+  assert.deepEqual(pruneSelection(b, [], sel), { tableau: [], hand: [], light: 0, token: 0 });
+});
+
+test('移動: 部屋を戻しても、短くなった経路で使う選択は残す', () => {
+  const b = board({ position: 5, locks: { 6: E, 7: W }, wildUp: 1, tableau: [card(1, W)] });
+  // 6（感情）は万能移動鍵でしか払えない。知恵のカードは使われないので外れる
+  const sel = { tableau: [1], hand: [], light: 0, token: 1 };
+  assert.deepEqual(pruneSelection(b, [6], sel), { tableau: [], hand: [], light: 0, token: 1 });
 });

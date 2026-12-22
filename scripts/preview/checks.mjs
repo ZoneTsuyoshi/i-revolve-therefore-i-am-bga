@@ -13,9 +13,10 @@
  * - 11: アイコン（鍵・錠前・床アクション・エネルギー・スコア・トークン・パネルの手札）の見かけの高さが 18px 以上（013 §3.1。スプライトの絵の外接矩形で測る）
  * - 12: `.ir-pp-item` の中で、アイコンと値の矩形が交わらない（013 §3.1）
  * - 13: 部屋の扉（裏向きの想い出カード）が床カードの下半分（上端から 50% より下）を覆わない（013 §3.3）
+ * - 15: ミープル（`.ir-meeple`。4 人が 1 部屋に集まったときの 4 つのスロットを仮に置いて測る）が、見える部屋の想い出カード（`.ir-room-card-box`）・床の名前と数字（`.ir-fl-name`・`.ir-fl-room`・`.ir-fl-n`）・ほかのミープルと重ならない（015 §8.1）
  * （検査 9 は `runBlockedClickCheck`。検査 7 は `locateTipTarget` / `measureTip`）
  * - 14: （名前が 1 行に収まることも見る。015 §5.4）表のカード（`[data-ir-key]` が `M001`・`F01`・`R1A`・`I01`・`E01`・`O001`・`Erev`）に面の層（`.ir-face-layer`。`data-ir-layer-key` がキーと同じ）が 1 つあり、裏向き（`Rev1B`・`Frev1`・不明）のカードには層も `data-ir-layer-key` も無い（012 §10.2）
- * @returns {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[], 14: string[] }}
+ * @returns {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[], 14: string[], 15: string[] }}
  */
 export function runChecks() {
   /** 検査 8 で角丸を許す部品（物理的に丸い部品の画像の要素。仕様書 011 §1.1） */
@@ -32,8 +33,8 @@ export function runChecks() {
     return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden';
   };
   const uniq = (/** @type {string[]} */ list) => [...new Set(list)];
-  /** @type {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[], 14: string[] }} */
-  const out = { 2: [], 3: [], 4: [], 5: [], 6: [], 8: [], 10: [], 11: [], 12: [], 13: [], 14: [] };
+  /** @type {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[], 14: string[], 15: string[] }} */
+  const out = { 2: [], 3: [], 4: [], 5: [], 6: [], 8: [], 10: [], 11: [], 12: [], 13: [], 14: [], 15: [] };
 
   // 2: 浮いた要素
   for (const e of document.querySelectorAll(scope)) {
@@ -201,7 +202,43 @@ export function runChecks() {
     }
   }
 
-  for (const key of /** @type {const} */ ([2, 3, 4, 5, 6, 8, 10, 11, 12, 13, 14])) {
+  // 15: ミープルが見える部屋のカード・床の名前と数字・ほかのミープルに重ならない（4 つのスロットを仮に置いて測る。015 §8.1）
+  for (const room of document.querySelectorAll('#ir-root .ir-room')) {
+    const holder = room.querySelector('.ir-room-meeples');
+    const door = room.querySelector('.ir-room-card-box');
+    if (holder === null || door === null || !visible(door)) {
+      continue;
+    }
+    const probes = [0, 1, 2, 3].map((slot) => {
+      const m = document.createElement('div');
+      m.className = 'ir-meeple';
+      m.dataset.slot = String(slot);
+      m.style.visibility = 'hidden';
+      m.style.aspectRatio = '62 / 84';
+      holder.append(m);
+      return m;
+    });
+    const hit = (/** @type {DOMRect} */ a, /** @type {DOMRect} */ b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+    const doorRect = door.getBoundingClientRect();
+    const others = [...room.querySelectorAll('.ir-room-floor-box .ir-fl-name, .ir-room-floor-box .ir-fl-room, .ir-room-floor-box .ir-fl-n')].filter(visible).map((e) => e.getBoundingClientRect());
+    const rects = probes.map((m) => m.getBoundingClientRect());
+    rects.forEach((r, i) => {
+      if (hit(r, doorRect)) {
+        out[15].push(`部屋 ${room.getAttribute('data-pos') ?? ''}: スロット ${i} のミープルが想い出カードに重なる`);
+      }
+      if (others.some((o) => hit(r, o))) {
+        out[15].push(`部屋 ${room.getAttribute('data-pos') ?? ''}: スロット ${i} のミープルが床の名前・数字に重なる`);
+      }
+      for (let j = i + 1; j < rects.length; j++) {
+        if (hit(r, rects[j])) {
+          out[15].push(`部屋 ${room.getAttribute('data-pos') ?? ''}: スロット ${i} と ${j} のミープルが重なる`);
+        }
+      }
+    });
+    probes.forEach((m) => m.remove());
+  }
+
+  for (const key of /** @type {const} */ ([2, 3, 4, 5, 6, 8, 10, 11, 12, 13, 14, 15])) {
     out[key] = uniq(out[key]);
   }
   return out;

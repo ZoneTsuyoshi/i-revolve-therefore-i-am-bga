@@ -12,7 +12,7 @@
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import {
-  after, afterDiscard, boardFromArgs, keepReachableRoute, lightCostOf, lockTotal, reachableRooms, routeExtras, solveMovePayment, toInput, withoutDiscarded,
+  after, afterDiscard, boardFromArgs, keepReachableRoute, lightCostOf, lockTotal, pruneSelection, reachableRooms, routeExtras, solveMovePayment, toInput, withoutDiscarded,
 } from './move-plan.js';
 import { cumulativeOf, lightLimit, sortButtons } from './action-bar-model.js';
 import { FreeActionsUi } from './FreeActionsUi.js';
@@ -309,9 +309,12 @@ export class MoveState {
       : _('You can only enter the next room (or the one after a level 2 room)');
   }
 
-  /** 経路の最後の部屋を 1 つ戻す */
+  /** 経路の最後の部屋を 1 つ戻す。短くなった経路で使われなくなった選択（万能移動鍵・心光・カード）は外す（015 §8.2） */
   undoRoom() {
     this.route = this.route.slice(0, -1);
+    if (this.board !== null) {
+      this.selection = pruneSelection(this.board, this.route, this.selection);
+    }
     this.render();
   }
 
