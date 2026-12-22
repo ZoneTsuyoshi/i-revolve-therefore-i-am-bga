@@ -1185,38 +1185,49 @@ body::before {
 }
 
 /*
- * 部屋の裏向きカードの錠前のアイコン（011 §7.2 (a)。013 §3.3 で全配置に常時表示）。印刷の錠前は扉の幅の 17.7%（W = 160 で 11.8px）で「アイコンは見かけ 18px 以上」を満たせないので、
- * 印刷の錠前（カードの縦 58〜70%・レベル 2 は 2 つで 58〜84%）をちょうど覆う位置に、高さ 19px（切り詰めたスプライトの絵は枠の 96%。見かけ 18px 以上）のアイコンを重ねる。表向き（想起中）は空。
- * レベル 1 は印刷の中心（カードの上から 64%）、レベル 2 は 2 つを縦に並べて下端を揃える（カードの下端から 6%）。カードは箱の下端に合わせて置く（015 §1）ので、位置はカードの高さ `--ir-room-card-h` から求める。
+ * 部屋の裏向きカードの錠前のアイコン（011 §7.2 (a)。013 §3.3 で全配置に常時表示。015 §8.4）。印刷の錠前は扉の幅の 17.7%（W = 160 で 11.8px）で「アイコンは見かけ 18px 以上」を満たせないので、
+ * 印刷の錠前をちょうど覆う位置に、アイコンを重ねる。表向き（想起中）は空。
+ * - 印刷の錠前の高さはカードの高さ `--ir-room-card-h` の 11%（レベル 2 は 2 つで上から 58.8〜69.7% と 72.2〜83.2%）。アイコンの絵は枠の約 96% なので、枠をカードの 12.5% にして縁を隠し、
+ *   小さい画面では 19px（見かけ 18px 以上）を下限にする（`--ir-room-lock-h`）。
+ * - 中心はレベル 1 が下端から 35.8%、レベル 2 の 2 つ（中心の間隔は印刷と同じ 13.45%。大きい画面では間に 1% 前後の隙間、19px の下限が効く狭い画面では隙間なし）の中心が下端から 29.0%。カードは箱の下端に下端を合わせて置く（015 §1）ので、カードの下端は `.ir-room` の上端から `--ir-room-card-vis`。
+ * - 箱（.ir-room-card-box）の mask-image（上端のぼかし）と overflow: hidden を受けないよう、箱の外（同じ .ir-room の中）に置く。箱の中だと、狭い画面で上の錠前が薄くなる。
  */
 .ir-room-lock {
+    --ir-room-lock-h: max(19px, calc(var(--ir-room-card-h) * 0.125));
+
     position: absolute;
-    right: 0;
-    left: 0;
+    top: calc(var(--ir-room-card-vis) - var(--ir-room-card-h) * 0.358);
+    left: var(--ir-room-card-left);
     z-index: 2;
     display: flex;
     flex-direction: column;
     align-items: center;
+    width: var(--ir-room-card-w);
     pointer-events: none;
-
-    /* 印刷の錠前の中心は、カードの上から 64%（= 下から 36%）。カードの下端は箱の下端と同じ */
-    bottom: calc(var(--ir-room-card-h) * 0.36);
-    transform: translateY(50%);
+    transform: translateY(-50%);
 }
 
 .ir-room-lock[data-count="2"] {
-    bottom: calc(var(--ir-room-card-h) * 0.06);
-    transform: none;
+    top: calc(var(--ir-room-card-vis) - var(--ir-room-card-h) * 0.29);
 }
 
 .ir-room-lock[data-count="0"] {
     display: none;
 }
 
+.ir-room.ir-off .ir-room-lock {
+    filter: brightness(0.75) saturate(0.8);
+}
+
 .ir-room-lock-icon {
     display: block;
     flex: none;
-    height: 19px;
+    height: var(--ir-room-lock-h);
+}
+
+/* 2 つ目は、印刷の 2 つの錠前の中心の間隔（カードの高さの 13.45%）に合わせて寄せる。アイコンが下限の 19px で印刷より大きいとき（狭い画面）は、間隔なしで縦に並べる（2 つが分かれて見え、印刷の錠前の上下 4px 弱ずつはみ出すだけで、どちらも印刷を覆う） */
+.ir-room-lock-icon + .ir-room-lock-icon {
+    margin-top: max(0px, calc(var(--ir-room-card-h) * 0.1345 - var(--ir-room-lock-h)));
 }
 
 /* ---- 8. 共通の領域の部品（U-4）: ミープル・キューブ・心光・山札の枚数・目標のバッジ ---- */

@@ -14,9 +14,10 @@
  * - 12: `.ir-pp-item` の中で、アイコンと値の矩形が交わらない（013 §3.1）
  * - 13: 部屋の扉（裏向きの想い出カード）が床カードの下半分（上端から 50% より下）を覆わない（013 §3.3）
  * - 15: ミープル（`.ir-meeple`。4 人が 1 部屋に集まったときの 4 つのスロットを仮に置いて測る）が、見える部屋の想い出カード（`.ir-room-card-box`）・床の名前と数字（`.ir-fl-name`・`.ir-fl-room`・`.ir-fl-n`）・ほかのミープルと重ならない（015 §8.1）
+ * - 16: 部屋の裏向きカードの錠前のアイコン（`.ir-room-lock-icon`。`data-count` が 1 以上のもの）が、印刷の錠前（カードの上から 58.7〜69.7%、レベル 2 はさらに 72.2〜83.2%。横は幅の 40.9〜58.7%）を 0.5px 以上の余裕で覆う。数がレベルと等しい。アイコンが想い出カードの箱の上下に収まり、祖先（`.ir-room` まで）に mask-image を持つ要素がない（015 §8.4）
  * （検査 9 は `runBlockedClickCheck`。検査 7 は `locateTipTarget` / `measureTip`）
  * - 14: （名前が 1 行に収まることも見る。015 §5.4）表のカード（`[data-ir-key]` が `M001`・`F01`・`R1A`・`I01`・`E01`・`O001`・`Erev`）に面の層（`.ir-face-layer`。`data-ir-layer-key` がキーと同じ）が 1 つあり、裏向き（`Rev1B`・`Frev1`・不明）のカードには層も `data-ir-layer-key` も無い（012 §10.2）
- * @returns {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[], 14: string[], 15: string[] }}
+ * @returns {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[], 14: string[], 15: string[], 16: string[] }}
  */
 export function runChecks() {
   /** 検査 8 で角丸を許す部品（物理的に丸い部品の画像の要素。仕様書 011 §1.1） */
@@ -33,8 +34,8 @@ export function runChecks() {
     return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden';
   };
   const uniq = (/** @type {string[]} */ list) => [...new Set(list)];
-  /** @type {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[], 14: string[], 15: string[] }} */
-  const out = { 2: [], 3: [], 4: [], 5: [], 6: [], 8: [], 10: [], 11: [], 12: [], 13: [], 14: [], 15: [] };
+  /** @type {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[], 14: string[], 15: string[], 16: string[] }} */
+  const out = { 2: [], 3: [], 4: [], 5: [], 6: [], 8: [], 10: [], 11: [], 12: [], 13: [], 14: [], 15: [], 16: [] };
 
   // 2: 浮いた要素
   for (const e of document.querySelectorAll(scope)) {
@@ -238,7 +239,51 @@ export function runChecks() {
     probes.forEach((m) => m.remove());
   }
 
-  for (const key of /** @type {const} */ ([2, 3, 4, 5, 6, 8, 10, 11, 12, 13, 14, 15])) {
+  // 16: 部屋の裏向きカードの錠前のアイコンが、印刷の錠前を覆う（015 §8.4）
+  for (const room of document.querySelectorAll('#ir-root .ir-room')) {
+    const holder = room.querySelector('.ir-room-lock');
+    const card = room.querySelector('.ir-slot-room-card');
+    const box = room.querySelector('.ir-room-card-box');
+    if (holder === null || card === null || box === null || Number(/** @type {HTMLElement} */ (holder).dataset.count ?? '0') < 1) {
+      continue;
+    }
+    const pos = room.getAttribute('data-pos') ?? '';
+    const level = Number(/** @type {HTMLElement} */ (room).dataset.level ?? '1');
+    const icons = [...holder.querySelectorAll('.ir-room-lock-icon')];
+    if (icons.length !== level) {
+      out[16].push(`部屋 ${pos}: 錠前のアイコンが ${icons.length} 個（レベル ${level}）`);
+    }
+    const c = card.getBoundingClientRect();
+    const boxRect = box.getBoundingClientRect();
+    // 印刷の錠前の上下（カードの高さに対する、上端からの割合）と横（幅に対する割合）
+    const bands = level === 2 ? [[0.588, 0.697], [0.722, 0.832]] : [[0.587, 0.697]];
+    const left = c.left + c.width * 0.409;
+    const right = c.left + c.width * 0.587;
+    icons.forEach((icon, i) => {
+      const r = icon.getBoundingClientRect();
+      const band = bands[i];
+      if (band === undefined) {
+        return;
+      }
+      const top = c.top + c.height * band[0];
+      const bottom = c.top + c.height * band[1];
+      const margin = 0.5;
+      if (r.top > top - margin || r.bottom < bottom + margin || r.left > left - margin || r.right < right + margin) {
+        out[16].push(`部屋 ${pos}: ${i + 1} つ目のアイコン（上 ${(r.top - c.top).toFixed(1)} 下 ${(r.bottom - c.top).toFixed(1)}）が印刷の錠前（上 ${(top - c.top).toFixed(1)} 下 ${(bottom - c.top).toFixed(1)}）を覆わない`);
+      }
+      if (r.top < boxRect.top - 0.5 || r.bottom > boxRect.bottom + 0.5) {
+        out[16].push(`部屋 ${pos}: ${i + 1} つ目のアイコンが想い出カードの箱の外にはみ出す`);
+      }
+    });
+    for (let e = holder; e !== null && e !== room; e = e.parentElement) {
+      const mask = getComputedStyle(e).maskImage;
+      if (mask !== '' && mask !== 'none') {
+        out[16].push(`部屋 ${pos}: 錠前の祖先 ${label(e)} に mask-image がある`);
+      }
+    }
+  }
+
+  for (const key of /** @type {const} */ ([2, 3, 4, 5, 6, 8, 10, 11, 12, 13, 14, 15, 16])) {
     out[key] = uniq(out[key]);
   }
   return out;
