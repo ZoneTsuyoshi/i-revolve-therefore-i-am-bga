@@ -44,6 +44,7 @@ final class PublicView
         private readonly GlobalValues $globals,
         private readonly ?\Closure $heldEnergy = null,
         private readonly ?\Closure $roomsEntered = null,
+        private readonly ?\Closure $objectiveWindow = null,
     ) {
     }
 
@@ -213,17 +214,13 @@ final class PublicView
     }
 
     /**
-     * 本人から見た、場に残っている目標の現在の X・得点・獲得できるか。窓はフェイズから分かる範囲（31 と 81。62 は状態が決める）。
+     * 本人から見た、場に残っている目標の現在の X・得点・獲得できるか。窓は `Game::irObjectiveWindow()`（渡されなければ無し）。
      *
      * @return list<array{id: int, x: int, points: int, claimable: bool}>
      */
     private function myObjectiveStatus(int $viewerId): array
     {
-        $window = match ($this->globals->phase()) {
-            GamePhase::Move => ObjectiveWindow::move(),
-            GamePhase::TurnEnd => ObjectiveWindow::turnEnd(),
-            default => ObjectiveWindow::none(),
-        };
+        $window = $this->objectiveWindow === null ? ObjectiveWindow::none() : ($this->objectiveWindow)();
         $board = new ObjectiveBoard($this->objectives, $this->evaluator(), $this->globals);
 
         return array_map(

@@ -15,7 +15,6 @@ use Bga\GameFramework\States\GameState;
 use Bga\GameFramework\States\PossibleAction;
 use Bga\GameFramework\UserException;
 use Bga\Games\IRevolveThereforeIAm\Data\GamePhase;
-use Bga\Games\IRevolveThereforeIAm\Effects\Objective\ObjectiveWindow;
 use Bga\Games\IRevolveThereforeIAm\Flow\FreeActions;
 use Bga\Games\IRevolveThereforeIAm\Flow\MoveViolation;
 use Bga\Games\IRevolveThereforeIAm\Flow\StateId;
@@ -29,11 +28,6 @@ use Bga\Games\IRevolveThereforeIAm\Game;
 class Move extends GameState
 {
     use FreeActions;
-
-    protected function irObjectiveWindow(): ObjectiveWindow
-    {
-        return ObjectiveWindow::move();
-    }
 
     public function __construct(
         protected Game $game,
@@ -110,7 +104,9 @@ class Move extends GameState
             throw new UserException($this->irMessage($e->reason));
         }
         $this->game->irSend(...$result->notices);
-        if ($result->ended) {
+        // 周遊ボーナスのトークンで目標の得点が上がり、20 点に届くことがある（001 §14、006 §9.1）
+        $this->game->irCheckVictory();
+        if ($result->ended || $this->game->irGlobals()->endReason() !== null) {
             return Transition::GAME_END;
         }
 

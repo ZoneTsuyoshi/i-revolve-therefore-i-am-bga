@@ -11,6 +11,9 @@ use Bga\GameFramework\StateType;
  */
 abstract class GameState
 {
+    /** 本物と同じく、状態クラスから `$this->bga` が使える（Game に無ければ null） */
+    public ?object $bga = null;
+
     /**
      * @param array<string, int>|null $transitions
      */
@@ -25,5 +28,6 @@ abstract class GameState
         public readonly bool $updateGameProgression = false,
         public readonly ?int $initialPrivate = null,
     ) {
+        $this->bga = $game->bga ?? null;
     }
 }

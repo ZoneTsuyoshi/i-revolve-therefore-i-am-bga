@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace Bga\Games\IRevolveThereforeIAm\Data;
 
+use Bga\Games\IRevolveThereforeIAm\Material\Op;
+
 /**
  * 効果解決スタックの frame 1 つ（effect_frame の 1 行。仕様書 007 §6）。params / payload / choice は JSON（配列）。
  * 公開してはならない値を入れない。
@@ -136,6 +138,15 @@ final class EffectFrame
     public static function handLimitCheck(int $turnPlayer): self
     {
         return new self(self::KIND_HAND_LIMIT_CHECK, $turnPlayer, unit: true);
+    }
+
+    /**
+     * 精神分析アクション（状態 62）を待つ frame か（`ANALYZE` の frame か、効果の操作列の途中の `OP-11`）。
+     */
+    public function isPendingAnalysis(): bool
+    {
+        return $this->kind === self::KIND_ANALYZE
+            || ($this->status === self::WAITING && ($this->choice['data']['action'] ?? null) === Op::ANALYZE->value);
     }
 
     /**
