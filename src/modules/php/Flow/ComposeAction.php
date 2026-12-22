@@ -80,6 +80,7 @@ final class ComposeAction
         return [
             'public' => [
                 'context' => $pending->context,
+                'cancelReturns' => !$pending->viaSpec,
                 'discount' => $context->paysEnergy() ? $pending->discount : 0,
                 'turnDiscount' => $turn->turnComposeDiscount,
                 'nextDiscount' => $context->consumesNextDiscount() ? $turn->nextComposeDiscount : 0,

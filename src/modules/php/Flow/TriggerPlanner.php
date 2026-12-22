@@ -16,9 +16,9 @@ use Bga\Games\IRevolveThereforeIAm\Effects\Context\GameView;
 use Bga\Games\IRevolveThereforeIAm\Effects\Ops\Board\RecallActivate;
 use Bga\Games\IRevolveThereforeIAm\Effects\Trigger\ConflictResolver;
 use Bga\Games\IRevolveThereforeIAm\Effects\Trigger\TriggeredEffect;
-use Bga\Games\IRevolveThereforeIAm\Material\RecallGroup;
 use Bga\Games\IRevolveThereforeIAm\Effects\Trigger\TriggerCollector;
 use Bga\Games\IRevolveThereforeIAm\Material\EffectLimit;
+use Bga\Games\IRevolveThereforeIAm\Material\RecallGroup;
 
 /**
  * 誘発した効果を解決スタックの frame にする（008 §4.2、§6.3、006 §7.5）。

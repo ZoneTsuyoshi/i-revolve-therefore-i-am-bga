@@ -154,6 +154,28 @@ final class CardAuditTest extends TestCase
         }
     }
 
+    // ---- B-4: やめると元に戻るか ----
+
+    public function testCancelReturnsOnlyWhenTheActionIsNotLost(): void
+    {
+        // 床アクション自体（POSEIDON）: やめるとその行動を失う
+        $b = self::architect();
+        $b->fx->place(self::P, 4);
+        $b->fx->kit->floor->start();
+        $b->fx->kit->resolver->resolve();
+        self::assertFalse($b->fx->kit->compose->args(self::P)['public']['cancelReturns']);
+
+        // 自己構成トークン: やめると自己構成フェイズの選択に戻り、トークンは減らない
+        $b = self::architect();
+        $b->fx->players->setToken(self::P, PlayerValues::COLUMN_COMPOSE, 1);
+        $b->fx->kit->construct->useComposeToken(self::P);
+        $b->fx->kit->resolver->resolve();
+        self::assertTrue($b->fx->kit->compose->args(self::P)['public']['cancelReturns']);
+        $b->fx->kit->compose->cancel(self::P);
+        self::assertSame(Transition::RESUME_CONSTRUCT, $b->drive());
+        self::assertSame(1, $b->fx->players->composeTokens(self::P));
+    }
+
     // ---- A-7 ----
 
     public function testPsychoanalysisTierGoalName(): void

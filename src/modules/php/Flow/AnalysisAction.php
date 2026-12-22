@@ -72,6 +72,7 @@ final class AnalysisAction
         return [
             'public' => [
                 'context' => $pending->context,
+                'cancelReturns' => !$pending->viaSpec,
                 'discount' => $pending->discount,
                 'reduction' => $this->planner->reduction($player, $pending->discount),
                 'destinations' => $destinations,
