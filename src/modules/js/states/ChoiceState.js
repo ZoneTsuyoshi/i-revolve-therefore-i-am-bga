@@ -13,7 +13,7 @@ import { setTitleHtml } from '../ui/status-title.js';
 import { spiritName } from './payment-ui.js';
 import {
   KIND, answer, choiceFromArgs, entrepreneurHand, entrepreneurRooms, firstRooms, pairHand, pairTableau, pickCount, pickReady,
-  plainText, secondRooms, swapHandFieldReady, toIds,
+  secondRooms, swapHandFieldReady, toIds,
 } from './choice-model.js';
 
 export class ChoiceState extends ActionState {
@@ -310,7 +310,7 @@ export class ChoiceState extends ActionState {
           const chip = this.formulaChip(source, String(candidate.spec ?? ''));
           const name = escapeHtml(this.sourceName(source));
           this.button(chip === '' ? name : `${name} ${chip}`, () => this.reply(answer.index(index)), {
-            tooltip: effect === undefined ? undefined : plainText(effect),
+            tooltip: effect === undefined ? undefined : this.textHtml(effect),
           });
         });
         break;
@@ -418,7 +418,7 @@ export class ChoiceState extends ActionState {
     this.sourceTitle(_('${card}: ${you} must choose one of the effects'));
     for (let branch = 0; branch < branches; branch++) {
       this.button(_('Option ${number}').replace('${number}', String(branch + 1)), () => this.reply(answer.branch(branch)), {
-        tooltip: effect === undefined ? undefined : plainText(effect),
+        tooltip: effect === undefined ? undefined : this.textHtml(effect),
       });
     }
   }

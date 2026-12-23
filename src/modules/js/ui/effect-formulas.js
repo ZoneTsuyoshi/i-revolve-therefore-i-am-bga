@@ -95,11 +95,11 @@ export function recallFormula(id, oneLine) {
 
 /** 自我（初期自我 8・強化自我 5。014 §5）。 */
 export const EGO_FORMULAS = {
-    I01: '{built} 1/3/5/7/9 / => {draw} +1',
+    I01: '{built} / 1/3/5/7/9 / => {draw} +1',
     I02: '{spirit} {light} / => {light} +1',
     I03: '{construct} {alt} / {built} {discard} / {mem} {energy} ≤ +2 / => {construct} {energy_free}',
-    I04: '{analyze} {mem} => {floor} / {meeple_go} {floor} => {mem}',
-    I05: '{turn_start} : {no_meeple}{mem_back} {swap} {mem}',
+    I04: '{analyze} {mem} / => {floor} / {meeple_go} {floor} / => {mem}',
+    I05: '{turn_start} : {no_meeple}{mem_back} / {swap} {mem}',
     I06: '{move} {wildkey_unused} / => {draw} +1',
     I07: '{first} {pass_other} / => {draw} +1',
     I08: '{construct} {mem} ×0–2 / => {under} / {score} +1 {per} {mem_back}',

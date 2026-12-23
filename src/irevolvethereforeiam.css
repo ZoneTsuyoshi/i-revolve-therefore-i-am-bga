@@ -790,14 +790,14 @@ body::before {
 .ir-token-used {
     position: absolute;
     top: 50%;
-    right: 0;
-    left: 0;
+    left: 50%;
     color: #fff;
     font: bold 12px/1 Arial, Helvetica, sans-serif;
     text-align: center;
     text-shadow: 0 0 2px #000, 0 1px 1px #000;
     text-transform: uppercase;
-    transform: translateY(-50%);
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
     pointer-events: none;
 }
 
@@ -1943,7 +1943,7 @@ body::before {
     /* パズルの継ぎ目が文字を横切るので、パズルの絵が透ける薄い地と、文字の明るい縁取りで読ませる（012 Q7。画像は編集しない） */
     font-weight: 900;
     color: #2e1f0c;
-    background: rgb(252 242 214 / 38%);
+    background: rgb(252 242 214 / 82%);
     border-radius: 3px;
     text-shadow: 0 0 0.05em #fff6dc, 0 0 0.05em #fff6dc, 0 0 0.1em #fff6dc, 0 0 0.1em #fff6dc;
 }
@@ -2019,10 +2019,12 @@ body::before {
     border-top: max(1px, 0.5cqw) solid #141010;
 }
 
-/* 精神 */
+/* 精神。階層の名前は、木目の絵に埋もれないよう白い地を敷く（017 C-1） */
 .ir-fl-tier {
     font-weight: 900;
     color: #141010;
+    background: rgb(255 255 255 / 86%);
+    border-radius: 2px;
     text-shadow: 0.03em 0 #fff, -0.03em 0 #fff, 0 0.03em #fff, 0 -0.03em #fff;
 }
 
@@ -2053,6 +2055,11 @@ body::before {
     letter-spacing: 0.03em;
     text-transform: uppercase;
     color: #4a3115;
+}
+
+/* アイコンを含むボタンの文。狭い画面で 2 行になったとき、アイコンが隣の行に重ならない行間にする（017 C-5） */
+.ir-btn-text {
+    line-height: 1.75;
 }
 
 /*

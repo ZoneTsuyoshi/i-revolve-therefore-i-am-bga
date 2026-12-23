@@ -521,7 +521,7 @@ function egoLayer(layer, key, card, imgUrl) {
   const r = card.regions;
   const name = texts?.cards[key]?.name;
   if (name !== undefined) {
-    const fit = fitText(name, { avail: (r.name.w / 100) * 0.9, max: 0.056, min: 0.036, font: SANS });
+    const fit = fitText(name, { avail: (r.name.w / 100) * 0.9, max: 0.068, min: 0.036, font: SANS });
     textBox(layer, 'ir-fl-ego-name', r.name, name, fit.size).dataset.irFit = String(fit.lines);
   }
   const src = /** @type {Record<string, string>} */ (EGO_FORMULAS)[key];
@@ -610,6 +610,19 @@ function scoreTable(layer, r, table, imgUrl) {
 /** 錠前の種類の順（`card-info-model.js` の `spiritCostIcons` と同じ） */
 const LOCK_ORDER = /** @type {const} */ ([['WISDOM', 'lock_wisdom'], ['EMOTION', 'lock_emotion'], ['WILL', 'lock_will']]);
 
+/** 階層の名前の欄の最小の幅（%）。どのカードでも、道の絵の間（または左の余白）に入る幅 */
+const TIER_MIN_W = 22;
+
+/**
+ * 階層の名前を置く欄。印刷の欄は「第一階層」の字の幅ちょうどなので、中心を保って `TIER_MIN_W` まで広げる（左端は 3 % まで）。
+ * @param {Rect} title 印刷の欄
+ * @returns {Rect}
+ */
+export function tierArea(title) {
+  const w = Math.max(title.w, TIER_MIN_W);
+  return { x: Math.max(3, title.x + (title.w - w) / 2), y: title.y, w, h: title.h };
+}
+
 /**
  * @param {HTMLElement} layer
  * @param {string} key
@@ -621,7 +634,8 @@ function spiritLayer(layer, key, card, imgUrl) {
   const r = card.regions;
   const name = texts?.cards[key]?.name;
   if (name !== undefined) {
-    textBox(layer, 'ir-fl-tier', r.title, name, 0.06);
+    const area = tierArea(r.title);
+    textBox(layer, 'ir-fl-tier', area, name, fitText(name, { avail: (area.w / 100) * 0.96, max: 0.06, min: 0.04, font: SANS }).size);
   }
   textBox(layer, 'ir-fl-head', r.costTitle, _('Cost'), 0.05);
   textBox(layer, 'ir-fl-head', r.bonusTitle, _('Bonus'), 0.05);

@@ -4,7 +4,6 @@
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import { levelOfPosition } from '../board/view-model.js';
-import { tokenizeText } from '../ui/icon-names.js';
 import { int } from '../ui/dom.js';
 import { intList, list, obj, privateOf } from './args.js';
 
@@ -195,15 +194,6 @@ export const answer = {
 };
 
 // ---- 文言の部品（英語を原文にして、呼び出し側が `_()` を通す） ----
-
-/**
- * アイコンの記法（`{draw}`）を取り除いた、ボタン向けの文字列。
- * @param {string} text
- * @returns {string}
- */
-export function plainText(text) {
-  return tokenizeText(text).map((part) => ('icon' in part ? '' : part.text)).join('').replace(/\s+/g, ' ').replace(/\s+([,.:;])/g, '$1').trim();
-}
 
 /**
  * 床アクションの選択肢（51）の文言のキー。`FLOOR_A`・`FLOOR_B` は分岐、`ALT_*` は想起効果の代替。

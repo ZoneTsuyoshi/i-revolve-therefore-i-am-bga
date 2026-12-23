@@ -6,8 +6,8 @@ import { int } from '../ui/dom.js';
 import { ActionState } from './ActionState.js';
 import { list, obj, privateOf } from './args.js';
 import { showTokenUseButton } from './action-bar-model.js';
-import { discardExcessReady, floorChoices, floorOptionKey, plainText } from './choice-model.js';
-import { cardNameHtml } from '../ui/log-format.js';
+import { discardExcessReady, floorChoices, floorOptionKey } from './choice-model.js';
+import { cardNameHtml, escapeHtml } from '../ui/log-format.js';
 import { setTitleHtml } from '../ui/status-title.js';
 
 /**
@@ -118,10 +118,11 @@ export class FloorChooseState extends ActionState {
       let tooltip;
       if (key.type === 'recall') {
         label = alternativeLabel(key.key);
-        tooltip = plainText(texts?.recall[key.key] ?? '') || undefined;
+        tooltip = this.textHtml(texts?.recall[key.key] ?? '') || undefined;
       } else {
         const branch = key.type === 'branch' ? branchTexts(floorId)[key.branch] : undefined;
-        label = plainText(branch ?? texts?.cards[floorId]?.action ?? '') || option.kind;
+        const text = this.textHtml(branch ?? texts?.cards[floorId]?.action ?? '') || escapeHtml(String(option.kind));
+        label = `<span class="ir-btn-text">${text}</span>`;
       }
       if (option.reason === 'construct') {
         tooltip = _('You cannot construct now');
