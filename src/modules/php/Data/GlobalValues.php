@@ -103,6 +103,19 @@ final class GlobalValues
     }
 
     /**
+     * このターンに獲得した心光を数える（O005）。数えるのは手番の人の分だけで、想起などで他の人が得た分は数えない（017 A-1）。
+     */
+    public function countLightsGained(int $playerId, int $count): void
+    {
+        if ($playerId !== $this->turnPlayer()) {
+            return;
+        }
+        $context = $this->turnContext();
+        $context->lightsGained += $count;
+        $this->setTurnContext($context);
+    }
+
+    /**
      * ターン終了で TurnContext を破棄する（空に戻す）。
      */
     public function resetTurnContext(): void

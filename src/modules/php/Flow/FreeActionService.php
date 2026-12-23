@@ -79,9 +79,7 @@ final class FreeActionService
             $this->memory->move($id, MemoryLocation::discard(PublicView::definition($card->type)->level));
         }
         $this->players->addToken($player, PlayerValues::COLUMN_LIGHT, $light);
-        $turn = $this->globals->turnContext();
-        $turn->lightsGained += $light;
-        $this->globals->setTurnContext($turn);
+        $this->globals->countLightsGained($player, $light);
         $notices = [
             Notification::cardsDiscarded(
                 $player,

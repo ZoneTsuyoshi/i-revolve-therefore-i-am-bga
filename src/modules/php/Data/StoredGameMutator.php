@@ -153,9 +153,7 @@ final class StoredGameMutator implements GameMutator
     public function gainLight(int $player, int $count, ?Origin $origin): void
     {
         $this->players->addToken($player, PlayerValues::COLUMN_LIGHT, $count);
-        $context = $this->globals->turnContext();
-        $context->lightsGained += $count;
-        $this->globals->setTurnContext($context);
+        $this->globals->countLightsGained($player, $count);
         $reason = match ($origin) {
             Origin::FLOOR => 'FLOOR',
             Origin::RECALL => 'RECALL',
@@ -374,9 +372,7 @@ final class StoredGameMutator implements GameMutator
         }
         $this->players->addToken($player, $column, 1);
         if ($bonus === FloorBonus::LIGHT) {
-            $context = $this->globals->turnContext();
-            $context->lightsGained++;
-            $this->globals->setTurnContext($context);
+            $this->globals->countLightsGained($player, 1);
         }
         $this->notices[] = Notification::tokensChanged(
             $player,

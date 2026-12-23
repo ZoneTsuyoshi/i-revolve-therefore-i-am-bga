@@ -21,6 +21,8 @@ final class StoredGameMutatorTest extends TestCase
 {
     private const P = 11;
 
+    private const OTHER = 22;
+
     private MoveFixture $fx;
 
     protected function setUp(): void
@@ -99,6 +101,19 @@ final class StoredGameMutatorTest extends TestCase
         self::assertSame('RECALL', $notices[0]->args['reason']);
         self::assertSame('TOUR_BONUS', $notices[2]->args['reason']);
         self::assertSame('TOUR', $notices[2]->args['origin']);
+    }
+
+    /** 017 A-1: O005 の「1 ターンに心光を 4 つ以上獲得」は手番の人の分だけ。同じ部屋の人が想起で得た分は数えない。 */
+    public function testLightGainedByOthersIsNotCountedForTheTurnPlayer(): void
+    {
+        $m = $this->fx->kit->mutator;
+
+        $m->gainLight(self::P, 1, Origin::RECALL);
+        $m->gainLight(self::OTHER, 2, Origin::RECALL);
+        $m->grantFloorBonus(self::OTHER, FloorBonus::LIGHT);
+
+        self::assertSame(3, $this->fx->players->light(self::OTHER));
+        self::assertSame(1, $this->fx->globals->turnContext()->lightsGained);
     }
 
     /** Q-09: 想起効果の移動も入室に数える。12 部屋目の入室で刹那の追憶が成立する。 */

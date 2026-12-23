@@ -50,6 +50,17 @@ final class FreeActionServiceTest extends TestCase
         self::assertSame(1, $this->fx->victoryChecks);
     }
 
+    /** 017 A-1: 手番でない人が変換した心光は、O005 の獲得数に数えない。 */
+    public function testLightMadeByAnotherPlayerIsNotCountedForTheTurnPlayer(): void
+    {
+        [$a, $b] = $this->fx->giveHand(22, [1, 2]);
+
+        $this->fx->kit->free->discardForLight(22, [$a, $b]);
+
+        self::assertSame(1, $this->fx->players->light(22));
+        self::assertSame(0, $this->fx->globals->turnContext()->lightsGained);
+    }
+
     /** FAQ 行 40: レベル 2 は 1 枚で 2 枚分。レベル 2 を 1 枚捨てるだけで心光 1 つ（レベル別の捨札へ。Q-23）。 */
     public function testOneLevel2CardMakesOneLight(): void
     {
