@@ -16,7 +16,7 @@ use Bga\Games\IRevolveThereforeIAm\Flow\StateId;
 final class Invariants
 {
     private const AVAILABILITY_KEYS = [
-        'canMove', 'possible', 'composable', 'canCompose', 'canAnalyze', 'canPhaseCompose', 'canComposeToken', 'canAnalysisToken',
+        'possible', 'composable', 'canCompose', 'canAnalyze', 'canPhaseCompose', 'canComposeToken', 'canAnalysisToken',
     ];
 
     /** @var array<int, int> card_id → card_type（セットアップ時） */

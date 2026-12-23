@@ -23,8 +23,8 @@ use Bga\Games\IRevolveThereforeIAm\Material\FloorBonus;
  *
  * 入力（006 §5.1）:
  * `{"rooms": [位置...], "payments": [[{"src", "card", "key"}...]...]}`。`rooms` は入室する部屋だけ（スキップした部屋は書かない）。
- * `payments[i]` は `rooms[i]` の錠前 1 個ごとの支払い（レベル 1 は 1 つ、レベル 2 は 2 つ）。`rooms` が空なら移動しない
- * （払える移動が 1 つも無いときだけ許す。Q-38）。
+ * `payments[i]` は `rooms[i]` の錠前 1 個ごとの支払い（レベル 1 は 1 つ、レベル 2 は 2 つ）。`rooms` が空の入力は常に断る
+ * （最低 1 部屋の移動は必須。万能移動鍵トークンがあるので必ず移動できる。001 §6、016 A-14）。
  *
  * 検証の手順:
  * 1. 形（V-1）。2. 経路: 各入室は現在位置の次の部屋か、次がレベル 2 のときのその次（スキップ。V-2）。
@@ -48,18 +48,13 @@ final class MovePlanner
 
     /**
      * @param array<string, mixed> $input
-     * @param bool $allowStay true なら、払える移動があっても移動しない入力を許す（zombie が手札を捨てずに止まるとき）
      * @throws MoveViolation
      */
-    public function plan(MoveBoard $board, array $input, bool $allowStay = false): MoveOutcome
+    public function plan(MoveBoard $board, array $input): MoveOutcome
     {
         [$rooms, $payments] = $this->parse($input);
         if ($rooms === []) {
-            if (!$allowStay && $this->canMove($board)) {
-                throw new MoveViolation(MoveViolation::MUST_MOVE);
-            }
-
-            return new MoveOutcome([]);
+            throw new MoveViolation(MoveViolation::MUST_MOVE);
         }
 
         $steps = [];
@@ -186,47 +181,12 @@ final class MovePlanner
     }
 
     /**
-     * 1 部屋でも移動できるか（Q-38）。次の部屋に入るか、次がレベル 2 ならスキップしてその次に入る。
-     * 1 つの部屋の支払いの可否は、使える鍵の数（錠前に合う鍵、万能移動鍵トークン）と、MD-06 で軽減した後の錠前の数、
-     * 足りない分を心光の行使で払えるかで決まる（スキップの周遊ボーナスは先に得る）。
-     */
-    public function canMove(MoveBoard $board): bool
-    {
-        foreach ($this->candidates($board) as [$target, $skipBonus]) {
-            $room = $board->room($target);
-            if ($room->lock === null) {
-                continue;
-            }
-            $units = $board->wildUp + ($skipBonus === FloorBonus::WILD_MOVE_KEY ? 1 : 0);
-            $locks = $room->level - ($room->level === 2 && $board->priorLv2Entries === 0 ? $this->payments->lockReduction($board->player, 2) : 0);
-            foreach ([$board->tableau, $board->hand] as $cards) {
-                foreach ($cards as $card) {
-                    if ($card->tapped) {
-                        continue;
-                    }
-                    foreach ($card->keys as $key) {
-                        if ($this->payments->canPayLock($board->player, $room->lock, $key)) {
-                            $units++;
-                        }
-                    }
-                }
-            }
-            $lights = $board->lights + ($skipBonus === FloorBonus::LIGHT ? 1 : 0);
-            $shortfall = max(0, $locks - $units);
-            if ($lights >= $this->light->totalLights($board->player, ActionContext::MOVE, $shortfall)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
      * zombie の移動（006 §10）。次の部屋（レベル 2 でもスキップしない）まで 1 部屋だけ、万能移動鍵トークン →
      * 自己構成済みカードの鍵 → 心光の順で払えるなら移動する。手札は捨てない。払えなければ、次がレベル 2 のときだけスキップして
-     * その次の部屋を試す。それも払えなければ移動しない（空の入力）。
+     * その次の部屋を試す。万能移動鍵トークンが必ず 1 つはあるので、どちらかには入れる（001 §6）。
      *
      * @return array<string, mixed> `plan` の入力
+     * @throws \LogicException どの部屋にも進めないとき（起こらない）
      */
     public function autoPlan(MoveBoard $board): array
     {
@@ -253,7 +213,7 @@ final class MovePlanner
             return $input;
         }
 
-        return ['rooms' => [], 'payments' => []];
+        throw new \LogicException("no affordable move from room {$board->position}");
     }
 
     /**
@@ -294,22 +254,6 @@ final class MovePlanner
         }
 
         return $items;
-    }
-
-    /**
-     * 移動先の候補 [位置, 先に得るスキップの周遊ボーナス]。
-     *
-     * @return list<array{int, FloorBonus}>
-     */
-    private function candidates(MoveBoard $board): array
-    {
-        $next = MoveBoard::after($board->position);
-        $out = [[$next, FloorBonus::NONE]];
-        if ($board->room($next)->level === 2) {
-            $out[] = [MoveBoard::after($next), $board->room($next)->bonus];
-        }
-
-        return $out;
     }
 
     /**

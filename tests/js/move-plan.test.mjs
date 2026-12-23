@@ -14,7 +14,7 @@ const BONUS = { 1: 'ANALYSIS_TOKEN', 4: 'LIGHT', 7: 'WILD_MOVE_KEY', 10: 'COMPOS
 const SERVES = { WISDOM: [W], WILL: [F], EMOTION: [E], WILD: [W, F, E] };
 
 /** MoveBoards::board と同じ既定（四隅がレベル 2、錠前は既定で知恵） */
-function board({ position = 1, locks = {}, hand = [], tableau = [], light = 0, wildUp = 0, lockReduction = 0, keyServes = SERVES, lightCosts = [1, 2, 3, 4, 5, 6], canMove = true } = {}) {
+function board({ position = 1, locks = {}, hand = [], tableau = [], light = 0, wildUp = 0, lockReduction = 0, keyServes = SERVES, lightCosts = [1, 2, 3, 4, 5, 6] } = {}) {
   const rooms = [];
   for (let pos = 1; pos <= 12; pos++) {
     rooms.push({ pos, level: [1, 4, 7, 10].includes(pos) ? 2 : 1, lock: locks[pos] ?? W, locks: 1, bonus: BONUS[pos] ?? 'NONE' });
@@ -22,7 +22,7 @@ function board({ position = 1, locks = {}, hand = [], tableau = [], light = 0, w
   const args = {
     position, rooms, maxRooms: 24,
     resources: { light, wildUp, lightCosts, lockReduction }, keyServes, tableau,
-    _private: { 99: { hand, canMove } },
+    _private: { 99: { hand } },
   };
   return boardFromArgs(args);
 }
@@ -43,7 +43,6 @@ test('boardFromArgs: 手札は _private[自分] でも _private 直下でもよ�
   assert.equal(boardFromArgs({ _private: { hand: [card(4, F)] } }).hand.size, 1);
   const empty = boardFromArgs(undefined);
   assert.equal(empty.rooms.size, 0);
-  assert.equal(empty.canMove, false);
   assert.equal(empty.maxRooms, 24);
 });
 
@@ -169,9 +168,9 @@ test('錠前の軽減: 錠前が 0 個の部屋は支払い待ちにならず、
   assert.equal(isComplete(b, plan([4], [[]])), true);
 });
 
-test('Q-38: 空の経路は canMove が false のときだけ確定できる', () => {
-  assert.equal(isComplete(board({ canMove: false }), []), true);
-  assert.equal(isComplete(board({ canMove: true }), []), false);
+test('空の経路は確定できない。部屋を払い終えた経路だけ確定できる', () => {
+  assert.equal(isComplete(board(), []), false);
+  assert.equal(isComplete(board({ position: 5, wildUp: 1 }), []), false);
   assert.equal(isComplete(board({ position: 5, wildUp: 1 }), plan([6], [[TOKEN]])), true);
   assert.equal(isComplete(board({ position: 5, wildUp: 1 }), plan([6], [[]])), false);
 });
@@ -183,8 +182,8 @@ test('nextRooms / payOptions: 払える部屋・手段だけ出す。払えな�
   assert.equal(canComplete(b, [{ pos: 4, payments: [] }]), false);
   // 鍵 2 本なら両方入れる
   assert.deepEqual(nextRooms(board({ position: 3, tableau: [card(5, W, W)] }), []), [4, 5]);
-  // 何も払えなければ空（canMove: false の盤）
-  assert.deepEqual(nextRooms(board({ position: 2, canMove: false }), []), []);
+  // 何も払えなければ空
+  assert.deepEqual(nextRooms(board({ position: 2 }), []), []);
   // 支払い待ちの間は部屋を選べない
   const half = [{ pos: 5, payments: [] }];
   assert.ok(pendingRoom(b, half));
@@ -248,12 +247,6 @@ test('keepReachableRoute: 入り直した盤面で歩ける先頭だけ残す', 
   // 隣でも次でもない部屋は残らない
   assert.deepEqual(keepReachableRoute(b, [5]), []);
   assert.deepEqual(keepReachableRoute(b, []), []);
-});
-
-test('可否は _private から読む。public にあっても使わず、_private が無くても例外を出さない', () => {
-  assert.equal(boardFromArgs({ canMove: true }).canMove, false);
-  assert.equal(boardFromArgs({ _private: { 99: { canMove: true } } }).canMove, true);
-  assert.equal(boardFromArgs({ _private: { canMove: true } }).canMove, true);
 });
 
 test('016 B-10: 支払いに選べるのは、経路の錠前を払える鍵を持つカードだけ（万能・keyServes を通す。使用済みは出さない）', () => {

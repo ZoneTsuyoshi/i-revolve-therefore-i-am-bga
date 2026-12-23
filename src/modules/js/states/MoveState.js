@@ -8,11 +8,11 @@
  * 3. 選んだ資源は規則を守って各部屋の錠前に自動で割り当てられる（`solveMovePayment`）。ステータスバーに充足・不足・余りが出る
  * 4. 全部の錠前が払えたら「Confirm move」（割り当ての結果を `{rooms, payments}` にして送る）。Reset はない（010 §2.3）
  * ターンプレイヤーには、手札のレールの「Discard 2 for Psychic Light」（BGA 標準のボタン）と、獲得できる目標（青の「Claim Goal」）のフリーアクションも出す（006 §6.2。FreeActionsUi.js）。
- * 払える移動が無いときは「Stay」で空の経路を送る（Q-38）。手札を心光に変えれば移動できるときは、題でそのことを示す（016 A-12）。
+ * 最低 1 部屋の移動は必須で、万能移動鍵トークンがあるので必ず移動できる（001 §6、016 A-14）。空の経路は送らない。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import {
-  after, afterDiscard, boardFromArgs, canMoveAfterConversion, keepReachableRoute, lightCostOf, lockTotal, payableCards, pruneSelection, reachableRooms, routeExtras, solveMovePayment, toInput, withoutDiscarded,
+  after, afterDiscard, boardFromArgs, keepReachableRoute, lightCostOf, lockTotal, payableCards, pruneSelection, reachableRooms, routeExtras, solveMovePayment, toInput, withoutDiscarded,
 } from './move-plan.js';
 import { cumulativeOf, lightLimit, sortButtons } from './action-bar-model.js';
 import { FreeActionsUi } from './FreeActionsUi.js';
@@ -256,7 +256,7 @@ export class MoveState {
     }
 
     if (route.length === 0) {
-      bar.setTitle(board.canMove ? _('${you} must choose the next room') : this.cannotMoveTitle(board));
+      bar.setTitle(_('${you} must choose the next room'));
     } else if (solution !== null) {
       // 経路は盤面の順番の札で見えるので文に出さない（011 §3.4）。鍵はアイコン（HTML）
       setTitleHtml(this.bga, '${status}', {
@@ -271,31 +271,17 @@ export class MoveState {
       this.drawResources(board, playerAreas, me);
     }
 
-    // 青 → 白 → 赤の順（Confirm move / Stay を先頭、Undo last room は赤で右端。010 §2.3）。Reset はなく、選んだ資源は個別に押して外す
+    // 青 → 白 → 赤の順（Confirm move を先頭、Undo last room は赤で右端。010 §2.3）。Reset はなく、選んだ資源は個別に押して外す
     if (solution?.complete === true) {
       this.button(_('Confirm move'), () => this.confirm());
     } else if (route.length > 0) {
       this.button(_('Confirm move'), () => {}, { disabled: true, tooltip: _('Select enough resources to pay for every lock') });
-    }
-    if (route.length === 0 && !board.canMove) {
-      this.button(_('Stay'), () => this.confirm());
     }
     if (route.length > 0) {
       this.button(_('Undo last room'), () => this.undoRoom(), { color: 'alert', tooltip: _('You can also click the last room of the route') });
     }
     this.free.add();
     this.flushButtons();
-  }
-
-  /**
-   * 今は移動できないときの題。手札を心光に変えれば移動できるなら、そう伝える（016 A-12。Stay は残す）。
-   * @param {import('./move-plan.js').MoveBoard} board
-   * @returns {string}
-   */
-  cannotMoveTitle(board) {
-    return canMoveAfterConversion(board)
-      ? _('${you} may discard cards for Psychic Light to move, or stay')
-      : _('${you} cannot afford to move');
   }
 
   /**
@@ -415,12 +401,12 @@ export class MoveState {
     playerAreas?.pickTokens(picks);
   }
 
-  /** 経路と支払いを 1 回で送る（JsonParam には JSON 文字列で渡す。姉妹 PE と同じ）。払える移動が無いときは空の経路（Q-38） */
+  /** 経路と支払いを 1 回で送る（JsonParam には JSON 文字列で渡す。姉妹 PE と同じ） */
   confirm() {
-    if (this.board === null) {
+    if (this.board === null || this.solution?.complete !== true) {
       return;
     }
-    const steps = this.solution?.complete === true ? this.solution.steps : [];
+    const steps = this.solution.steps;
     // 移動を送ったら、離脱のときに計画を取っておかない（フリーアクションのあとの入り直し用の印を戻す）
     this.freeSent = false;
     this.bga.actions.performAction('actMove', { plan: JSON.stringify(toInput(steps)) });

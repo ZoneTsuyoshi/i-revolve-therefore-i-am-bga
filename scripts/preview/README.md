@@ -66,7 +66,6 @@ npm run preview:faces -- --dpr 1 --part mem --strict
 | `4p-under` | 4 人、床カードの下のカード（I04。部屋 1・2・5・10。部屋 2 は想起中の表向き、部屋 1 はミープル 4 つ） |
 | `4p-analysis-convert` | 4 人、今は払えないが手札を心光に変えれば払える精神分析（016 A-12） |
 | `4p-analysis-convert-one` | 同上で、進み先が 1 つ（第二階層）だけの場面。手札は知恵の鍵 3 枚・心光 2（016 B-15） |
-| `4p-move-convert` | 4 人、今は移動できないが手札を心光に変えれば移動できる（016 A-12） |
 
 ### 効果の選択の場面（`dump-choices.php`。仕様書 016 §B）
 

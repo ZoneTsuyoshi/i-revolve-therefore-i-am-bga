@@ -41,9 +41,9 @@ final class MovePhaseTest extends TestCase
     /**
      * @param array<string, mixed> $plan
      */
-    private function move(array $plan, bool $zombie = false): MoveResult
+    private function move(array $plan): MoveResult
     {
-        return $this->fx->phase->submit(self::P, 'Alice', $plan, $zombie);
+        return $this->fx->phase->submit(self::P, 'Alice', $plan);
     }
 
     /**
@@ -286,56 +286,37 @@ final class MovePhaseTest extends TestCase
         self::assertSame([2, 3, 5, 6, 8, 9, 11, 12], array_values(array_unique($fx->globals->turnContext()->enteredRooms)));
     }
 
-    // ---- Q-38 ----
+    // ---- 最低 1 部屋の移動（016 A-14） ----
 
-    public function testStayingPutWhenNothingIsAffordable(): void
+    public function testEmptyRouteIsRejectedEvenWithNoResources(): void
     {
         $fx = $this->fx;
         $fx->place(self::P, 5);
-        $fx->giveHand(self::P, [1]);   // 知恵鍵の札はあるが、6 の錠前（既定の配置の想い出カード）に合うとは限らない
         $fx->lock(6, KeyType::WILL);
 
-        $result = $this->move(['rooms' => [], 'payments' => []]);
-
-        self::assertSame(['moveBlocked'], self::types($result));
+        try {
+            $this->move(['rooms' => [], 'payments' => []]);
+            self::fail('MUST_MOVE');
+        } catch (MoveViolation $e) {
+            self::assertSame(MoveViolation::MUST_MOVE, $e->reason);
+        }
         self::assertSame(5, $fx->players->persona(self::P));
-        self::assertFalse($result->ended);
-        self::assertSame([Event::MOVE_ENDED], array_map(static fn($e): Event => $e->event, $result->events));
-        self::assertSame(0, $result->events[0]->payload['rooms_entered']);
         self::assertSame([], $fx->globals->turnContext()->enteredRooms);
     }
 
-    /** Q-75: 手札を心光に変えれば移動できるときも、変えずに移動しないことを選べる。変えて払えるようになったら、移動しなければならない（Q-38）。 */
-    public function testMayStayInsteadOfConvertingCardsForLight(): void
-    {
-        $staying = new MoveFixture();
-        $fx = $this->fx;
-        foreach ([$staying, $fx] as $game) {
-            $game->place(self::P, 5);
-            $game->lock(6, KeyType::WILL);
-        }
-
-        // 知恵鍵の札 2 枚と心光 0 個。2 枚を心光 1 個に変えれば、6 の錠前を払える
-        $staying->giveHand(self::P, [1, 13]);
-        $result = $staying->phase->submit(self::P, 'Alice', ['rooms' => [], 'payments' => []]);
-        self::assertSame(['moveBlocked'], self::types($result));
-        self::assertSame(5, $staying->players->persona(self::P));
-        self::assertSame(2, $staying->memory->count(MemoryLocation::Hand, self::P), '手札は減らない');
-
-        $fx->kit->free->discardForLight(self::P, $fx->giveHand(self::P, [1, 13]));
-        self::assertSame(1, $fx->players->light(self::P));
-        $this->expectException(MoveViolation::class);
-        $this->move(['rooms' => [], 'payments' => []]);
-    }
-
-    public function testCannotStayWhileAMoveIsAffordable(): void
+    /** 手札を心光に変えて（フリーアクション）、その心光で移動の支払いができる。 */
+    public function testCardsConvertedToLightPayTheMove(): void
     {
         $fx = $this->fx;
         $fx->place(self::P, 5);
-        $fx->tokens(self::P, light: 1);
+        $fx->lock(6, KeyType::WILL);
+        // 知恵鍵の札 2 枚と心光 0 個。2 枚を心光 1 個に変えれば、6 の錠前を払える
+        $fx->kit->free->discardForLight(self::P, $fx->giveHand(self::P, [1, 13]));
+        self::assertSame(1, $fx->players->light(self::P));
 
-        $this->expectException(MoveViolation::class);
-        $this->move(['rooms' => [], 'payments' => []]);
+        $this->move(['rooms' => [6], 'payments' => [[self::LIGHT]]]);
+        self::assertSame(6, $fx->players->persona(self::P));
+        self::assertSame(0, $fx->players->light(self::P));
     }
 
     // ---- 移動終了のイベント ----
@@ -456,37 +437,38 @@ final class MovePhaseTest extends TestCase
         [$tab] = $fx->giveTableau(self::P, [1]);
         $fx->giveHand(self::P, [2, 3]);
 
-        $result = $this->move($fx->phase->zombiePlan(self::P), true);
+        $result = $this->move($fx->phase->zombiePlan(self::P));
         self::assertSame(6, $fx->players->persona(self::P));
         self::assertTrue($fx->memory->find($tab)?->tapped);
         self::assertSame(2, $fx->memory->count(MemoryLocation::Hand, self::P));
         self::assertFalse($result->ended);
     }
 
-    public function testZombieStaysPutWhenOnlyHandCardsCouldPay(): void
+    public function testZombieSpendsTheTokenInsteadOfDiscardingTheHand(): void
     {
         $fx = $this->fx;
         $fx->place(self::P, 5);
         $fx->lock(6, KeyType::WISDOM);
         $fx->giveHand(self::P, [1]);
+        $fx->tokens(self::P, wildUp: 1);
 
-        $result = $this->move($fx->phase->zombiePlan(self::P), true);
-        self::assertSame(['moveBlocked'], self::types($result));
-        self::assertSame(5, $fx->players->persona(self::P));
+        $this->move($fx->phase->zombiePlan(self::P));
+        self::assertSame(6, $fx->players->persona(self::P));
+        self::assertSame(0, $fx->players->wildUp(self::P));
         self::assertSame(1, $fx->memory->count(MemoryLocation::Hand, self::P));
     }
 
     // ---- args ----
 
-    /** 払える移動があるかは手札から分かるので、本人の側にだけ入る。 */
-    public function testPlanningDataKeepsCanMovePrivate(): void
+    /** 本人の側に入るのは手札だけ。移動の可否は送らない（必ず移動できる）。 */
+    public function testPlanningDataKeepsOnlyTheHandPrivate(): void
     {
         $this->fx->place(self::P, 5);
         $this->fx->lock(6, KeyType::WISDOM);
 
         $data = $this->fx->phase->planningData(self::P);
 
-        self::assertFalse($data['private']['canMove']);
+        self::assertSame(['hand'], array_keys($data['private']));
         self::assertHidesAvailability($data['public']);
     }
 
@@ -506,7 +488,7 @@ final class MovePhaseTest extends TestCase
         self::assertSame(['pos' => 4, 'level' => 2, 'lock' => $public['rooms'][3]['lock'], 'locks' => 2, 'bonus' => 'LIGHT'], $public['rooms'][3]);
         self::assertSame(['light' => 4, 'wildUp' => 2], array_intersect_key($public['resources'], ['light' => 0, 'wildUp' => 0]));
         self::assertSame([1, 2, 3, 4], array_slice($public['resources']['lightCosts'], 0, 4));
-        self::assertTrue($data['private']['canMove']);
+        self::assertArrayNotHasKey('canMove', $data['private']);
         self::assertHidesAvailability($public);
         self::assertSame(24, $public['maxRooms']);
         self::assertSame(['WISDOM', 'WILL', 'EMOTION'], $public['keyServes']['WILD']);

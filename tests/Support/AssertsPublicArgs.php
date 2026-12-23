@@ -13,7 +13,7 @@ trait AssertsPublicArgs
     private static function assertHidesAvailability(array $args): void
     {
         foreach ($args as $key => $value) {
-            self::assertNotContains($key, ['canMove', 'possible', 'composable', 'canCompose', 'canAnalyze'], 'public の args に可否がある');
+            self::assertNotContains($key, ['possible', 'composable', 'canCompose', 'canAnalyze'], 'public の args に可否がある');
             if (is_array($value)) {
                 self::assertHidesAvailability($value);
             }

@@ -46,14 +46,6 @@ final class MoveExecutor
         $ctx = $this->globals->turnContext();
         $notices = [];
 
-        if (!$outcome->moved()) {
-            $room = $board->room($board->position);
-            $notices[] = Notification::moveBlocked($player, $playerName, $room->pos, $room->name);
-            $this->globals->setTurnContext($ctx);
-
-            return new MoveResult($notices, false, $this->endEvents($board, $outcome));
-        }
-
         // 判定はターンの記録を読むことがあるので、ここまでの分を保存してから行う
         $won = function () use ($ctx): bool {
             $this->globals->setTurnContext($ctx);
@@ -247,7 +239,7 @@ final class MoveExecutor
     /**
      * 移動で起きたイベント（008 §4.1。誘発の収集は I-09）。EV-04 は経路の途中の入室のうち他の人格がいる部屋と、
      * スキップした四隅（レベル 2）の部屋のうち他の人格がいる部屋（Q-71。スキップしても「通過」）、
-     * EV-02 は移動の終了（移動しなかったときも）、EV-03 は最後に止まった部屋。
+     * EV-02 は移動の終了、EV-03 は最後に止まった部屋。
      *
      * @return list<GameEvent>
      */
@@ -263,7 +255,7 @@ final class MoveExecutor
                 $events[] = new GameEvent(Event::PERSONA_PASSED_OTHER, $board->player, ['room' => $step->pos]);
             }
         }
-        $stopPos = $last >= 0 ? $outcome->steps[$last]->pos : $board->position;
+        $stopPos = $outcome->steps[$last]->pos;
         $others = $board->room($stopPos)->othersPresent;
         $events[] = new GameEvent(Event::MOVE_ENDED, $board->player, [
             'rooms_entered' => count($outcome->steps),
@@ -272,13 +264,11 @@ final class MoveExecutor
             'room' => $stopPos,
             'other_persona' => $others,
         ]);
-        if ($last >= 0) {
-            $events[] = new GameEvent(Event::PERSONA_STOPPED, $board->player, [
-                'room' => $stopPos,
-                'via' => 'MOVE',
-                'other_persona' => $others,
-            ]);
-        }
+        $events[] = new GameEvent(Event::PERSONA_STOPPED, $board->player, [
+            'room' => $stopPos,
+            'via' => 'MOVE',
+            'other_persona' => $others,
+        ]);
 
         return $events;
     }

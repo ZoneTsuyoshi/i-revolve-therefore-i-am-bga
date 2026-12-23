@@ -106,7 +106,7 @@ final class TurnLoopTest extends TestCase
         $fx->globals->setTurnContext($context);
 
         $plan = $fx->phase->zombiePlan($player);
-        $moved = $fx->phase->submit($player, "P{$player}", $plan, true);
+        $moved = $fx->phase->submit($player, "P{$player}", $plan);
         if ($moved->ended) {
             return Transition::GAME_END;
         }
@@ -152,6 +152,8 @@ final class TurnLoopTest extends TestCase
         $rig = new EndgameRig($fx);
         foreach ([11 => 1, 22 => 5, 33 => 9] as $player => $pos) {
             $fx->place($player, $pos);
+            // 実際の開始時と同じく万能移動鍵トークンを 1 つ持つ（MoveFixture は 0 にする）。必ず移動できる前提（001 §6）
+            $fx->tokens($player, wildUp: 1);
         }
         $deckBefore = $fx->memory->count(MemoryLocation::Deck1);
         $fx->globals->setTurnPlayer(11);

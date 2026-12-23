@@ -22,13 +22,13 @@ const SERVES = { WISDOM: [W], WILL: [F], EMOTION: [E], WILD: [W, F, E] };
 const card = (id, ...keys) => ({ id, type: id, keys, tapped: false });
 const tapped = (id, ...keys) => ({ ...card(id, ...keys), tapped: true });
 
-function board({ position = 1, locks = {}, hand = [], tableau = [], light = 0, wildUp = 0, lockReduction = 0, keyServes = SERVES, lightCosts = [1, 2, 3, 4, 5, 6], canMove = true } = {}) {
+function board({ position = 1, locks = {}, hand = [], tableau = [], light = 0, wildUp = 0, lockReduction = 0, keyServes = SERVES, lightCosts = [1, 2, 3, 4, 5, 6] } = {}) {
   const rooms = [];
   for (let pos = 1; pos <= 12; pos++) {
     rooms.push({ pos, level: [1, 4, 7, 10].includes(pos) ? 2 : 1, lock: locks[pos] ?? W, bonus: BONUS[pos] ?? 'NONE' });
   }
   return boardFromArgs({
-    position, rooms, maxRooms: 24, resources: { light, wildUp, lightCosts, lockReduction }, keyServes, tableau, _private: { 99: { hand, canMove } },
+    position, rooms, maxRooms: 24, resources: { light, wildUp, lightCosts, lockReduction }, keyServes, tableau, _private: { 99: { hand } },
   });
 }
 
@@ -188,7 +188,7 @@ test('移動: reachableRooms は持っている資源をすべて使っても払
   const b = board({ position: 3, tableau: [card(5, W)] });
   assert.deepEqual(reachableRooms(b, []), [5], '4 は錠前 2 個で鍵 1 本では払えない');
   assert.deepEqual(reachableRooms(board({ position: 3, tableau: [card(5, W, W)] }), []), [4, 5]);
-  assert.deepEqual(reachableRooms(board({ position: 2, canMove: false }), []), []);
+  assert.deepEqual(reachableRooms(board({ position: 2 }), []), []);
   // 位置 2 で 3 に入ったあと: 4 は錠前 2 個で払えない。4 を飛ばして 5 に入れば、飛ばした 4 の周遊ボーナス（心光）で払える
   assert.deepEqual(reachableRooms(board({ position: 2, tableau: [card(1, W)] }), [3]), [5]);
 });

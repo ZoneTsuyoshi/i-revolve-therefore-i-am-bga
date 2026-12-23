@@ -61,32 +61,26 @@ final class MovePlannerTest extends TestCase
 
     // ---- 経路 ----
 
-    public function testMustMoveAtLeastOneRoomWhenAnyMoveIsAffordable(): void
+    public function testEmptyRouteIsAlwaysRejected(): void
     {
-        $board = MoveBoards::board(position: 2, wildUp: 1);
-        $this->assertViolation(MoveViolation::MUST_MOVE, $this->planner(), $board, ['rooms' => [], 'payments' => []]);
-        $this->assertViolation(MoveViolation::MUST_MOVE, $this->planner(), $board, []);
-    }
-
-    /** Q-38: どう組み合わせても 1 部屋も払えないときは、移動せずに想起フェイズへ進む。 */
-    public function testStaysWhenNothingIsAffordable(): void
-    {
-        $board = MoveBoards::board(position: 2, hand: [], tableau: [MoveBoards::tapped(5, self::W)]);
         $planner = $this->planner();
+        $board = MoveBoards::board(position: 2, wildUp: 1);
+        $this->assertViolation(MoveViolation::MUST_MOVE, $planner, $board, ['rooms' => [], 'payments' => []]);
+        $this->assertViolation(MoveViolation::MUST_MOVE, $planner, $board, []);
 
-        self::assertFalse($planner->canMove($board));
-        $outcome = $planner->plan($board, ['rooms' => [], 'payments' => []]);
-        self::assertFalse($outcome->moved());
-        self::assertSame([], $outcome->steps);
+        // 資源が何も無い盤面でも、移動しない入力は断る（016 A-14）
+        $nothing = MoveBoards::board(position: 2, hand: [], tableau: [MoveBoards::tapped(5, self::W)]);
+        $this->assertViolation(MoveViolation::MUST_MOVE, $planner, $nothing, ['rooms' => [], 'payments' => []]);
     }
 
-    public function testSkipRouteCountsAsAnAffordableMove(): void
+    public function testSkipRouteCanBeAffordableWhenTheNextRoomIsNot(): void
     {
-        // 次の部屋 4（レベル 2、錠前 2）は払えないが、スキップすれば 7 ではなく 5（レベル 1）に入れる
+        // 次の部屋 4（レベル 2、錠前 2）は払えないが、スキップすれば 5（レベル 1）に入れる
         $board = MoveBoards::board(position: 3, tableau: [MoveBoards::card(5, self::W)]);
         $planner = $this->planner();
 
-        self::assertTrue($planner->canMove($board));
+        $this->assertViolation(MoveViolation::NOT_ENOUGH_RESOURCES, $planner, $board, ['rooms' => [4], 'payments' => [[self::tab(5), self::LIGHT]]]);
+        self::assertSame([5], $planner->autoPlan($board)['rooms']);
     }
 
     public function testRouteMustFollowTheCorridorClockwise(): void
@@ -95,7 +89,7 @@ final class MovePlannerTest extends TestCase
         $board = MoveBoards::board(position: 5, wildUp: 5);
         $pay = [[self::TOKEN]];
 
-        self::assertTrue($planner->plan($board, ['rooms' => [6], 'payments' => $pay])->moved());
+        self::assertSame(6, $planner->plan($board, ['rooms' => [6], 'payments' => $pay])->steps[0]->pos);
         $this->assertViolation(MoveViolation::INVALID_ROUTE, $planner, $board, ['rooms' => [4], 'payments' => $pay]);
         $this->assertViolation(MoveViolation::INVALID_ROUTE, $planner, $board, ['rooms' => [7], 'payments' => $pay]);
         $this->assertViolation(MoveViolation::INVALID_ROUTE, $planner, $board, ['rooms' => [5], 'payments' => $pay]);
@@ -196,8 +190,8 @@ final class MovePlannerTest extends TestCase
         );
 
         $this->assertViolation(MoveViolation::KEY_MISMATCH, $planner, $board, ['rooms' => [6], 'payments' => [[self::tab(1)]]]);
-        self::assertTrue($planner->plan($board, ['rooms' => [6], 'payments' => [[self::tab(2)]]])->moved());
-        self::assertTrue($planner->plan($board, ['rooms' => [6], 'payments' => [[self::tab(3)]]])->moved());
+        self::assertSame(6, $planner->plan($board, ['rooms' => [6], 'payments' => [[self::tab(2)]]])->steps[0]->pos);
+        self::assertSame(6, $planner->plan($board, ['rooms' => [6], 'payments' => [[self::tab(3)]]])->steps[0]->pos);
     }
 
     /** UT-22: M096 があれば、意志鍵を万能鍵として扱い、知恵の錠前を払える（元の種類としても使える）。 */
@@ -208,7 +202,7 @@ final class MovePlannerTest extends TestCase
         $planner = $this->planner($kit);
         $board = MoveBoards::board(position: 5, locks: [6 => self::W, 7 => self::F], tableau: [MoveBoards::card(1, self::F)]);
 
-        self::assertTrue($planner->plan($board, ['rooms' => [6], 'payments' => [[self::tab(1)]]])->moved());
+        self::assertSame(6, $planner->plan($board, ['rooms' => [6], 'payments' => [[self::tab(1)]]])->steps[0]->pos);
 
         $without = $this->planner();
         $this->assertViolation(MoveViolation::KEY_MISMATCH, $without, $board, ['rooms' => [6], 'payments' => [[self::tab(1)]]]);
@@ -385,7 +379,7 @@ final class MovePlannerTest extends TestCase
         $planner = $this->planner();
         $input = ['rooms' => [4, 5], 'payments' => [[self::TOKEN, self::TOKEN], [self::LIGHT]]];
 
-        self::assertTrue($planner->plan(MoveBoards::board(position: 3, wildUp: 2, lights: 0), $input)->moved());
+        self::assertCount(2, $planner->plan(MoveBoards::board(position: 3, wildUp: 2, lights: 0), $input)->steps);
         // ボーナスは入室の支払いの後なので、その部屋自身の支払いには使えない
         $own = ['rooms' => [4], 'payments' => [[self::TOKEN, self::LIGHT]]];
         $this->assertViolation(
@@ -471,14 +465,14 @@ final class MovePlannerTest extends TestCase
         $this->assertViolation(MoveViolation::LOCK_COUNT, $planner, $board, ['rooms' => [4], 'payments' => [[self::LIGHT]]]);
     }
 
-    /** 軽減後の錠前の数で canMove と zombie の自動の支払いが決まる。 */
-    public function testCanMoveAndAutoPlanUseTheReducedLocks(): void
+    /** 軽減後の錠前の数で、支払いの検証と zombie の自動の支払いが決まる。 */
+    public function testPlanAndAutoPlanUseTheReducedLocks(): void
     {
         $kit = new QueryKit();
         $kit->game->giveTableau(1, ['M064', 'M065']);
         $planner = $this->planner($kit);
         $board = MoveBoards::board(position: 3); // 心光もトークンも無い。部屋 4 は錠前 2 個 - 2 = 0 個
-        self::assertTrue($planner->canMove($board));
+        self::assertSame([4], array_map(static fn($s): int => $s->pos, $planner->plan($board, ['rooms' => [4], 'payments' => [[]]])->steps));
         self::assertSame(['rooms' => [4], 'payments' => [[]]], $planner->autoPlan($board));
 
         $one = new QueryKit();
@@ -500,21 +494,23 @@ final class MovePlannerTest extends TestCase
         ]);
     }
 
-    // ---- canMove / zombie ----
+    // ---- 支払いの可否と zombie ----
 
-    public function testCanMoveCountsKeysTokensAndLightCosts(): void
+    public function testPlanCountsKeysAndLightCosts(): void
     {
         $planner = $this->planner();
-        // 次の 6 は錠前 1 個: 知恵鍵のカード 1 枚で払える
-        self::assertTrue($planner->canMove(MoveBoards::board(position: 5, locks: [6 => self::W], hand: [MoveBoards::card(1, self::W)])));
-        // 意志鍵では払えない
-        self::assertFalse($planner->canMove(MoveBoards::board(position: 5, locks: [6 => self::W], hand: [MoveBoards::card(1, self::F)])));
-        // 心光 1 個で足りる
-        self::assertTrue($planner->canMove(MoveBoards::board(position: 5, lights: 1)));
-        // 何も払えなければ動けない
-        self::assertFalse($planner->canMove(MoveBoards::board(position: 5)));
-        // 次がレベル 2（錠前 2 個、心光なら 1 + 2 = 3 個）でも、スキップして次の次（錠前 1 個）に入れる
-        self::assertTrue($planner->canMove(MoveBoards::board(position: 9, lights: 1)));
+        $hand = static fn(KeyType $key): MoveBoard => MoveBoards::board(position: 5, locks: [6 => self::W], hand: [MoveBoards::card(1, $key)]);
+        // 次の 6 は錠前 1 個: 知恵鍵のカード 1 枚で払える。意志鍵では払えない
+        self::assertSame(6, $planner->plan($hand(self::W), ['rooms' => [6], 'payments' => [[self::hand(1)]]])->steps[0]->pos);
+        $this->assertViolation(MoveViolation::KEY_MISMATCH, $planner, $hand(self::F), ['rooms' => [6], 'payments' => [[self::hand(1)]]]);
+        // 心光 1 個で足りる。無ければ払えない
+        $light = ['rooms' => [6], 'payments' => [[self::LIGHT]]];
+        self::assertSame(1, $planner->plan(MoveBoards::board(position: 5, lights: 1), $light)->steps[0]->lightsPaid);
+        $this->assertViolation(MoveViolation::NOT_ENOUGH_RESOURCES, $planner, MoveBoards::board(position: 5), $light);
+        // 次がレベル 2（錠前 2 個、心光なら 1 + 2 = 3 個）は払えなくても、スキップして次の次（錠前 1 個）には入れる
+        $board = MoveBoards::board(position: 9, lights: 1);
+        $this->assertViolation(MoveViolation::NOT_ENOUGH_RESOURCES, $planner, $board, ['rooms' => [10], 'payments' => [[self::LIGHT, self::LIGHT]]]);
+        self::assertSame(['rooms' => [11], 'payments' => [[self::LIGHT]]], $planner->autoPlan($board));
     }
 
     public function testZombiePaysWithTokenThenTableauKeyThenLight(): void
@@ -530,9 +526,9 @@ final class MovePlannerTest extends TestCase
         $light = $planner->autoPlan(MoveBoards::board(position: 5, lights: 3));
         self::assertSame([[self::LIGHT]], $light['payments']);
 
-        // 手札は捨てない
-        $none = $planner->autoPlan(MoveBoards::board(position: 5, hand: [MoveBoards::card(1, self::W)]));
-        self::assertSame(['rooms' => [], 'payments' => []], $none);
+        // 手札の鍵があっても捨てない
+        $hand = $planner->autoPlan(MoveBoards::board(position: 5, wildUp: 1, hand: [MoveBoards::card(1, self::W)]));
+        self::assertSame(['rooms' => [6], 'payments' => [[self::TOKEN]]], $hand);
     }
 
     public function testZombieDoesNotSkipALevel2RoomWhenItCanPayForIt(): void
@@ -543,23 +539,29 @@ final class MovePlannerTest extends TestCase
         self::assertSame([[self::TOKEN, self::TOKEN]], $input['payments']);
     }
 
+    /** 他に資源が無くても、万能移動鍵トークン 1 つで次のレベル 1 の部屋に進む。 */
+    public function testZombieWithOnlyOneTokenEntersTheNextLevel1Room(): void
+    {
+        $planner = $this->planner();
+        $board = MoveBoards::board(position: 5, wildUp: 1);
+        $input = $planner->autoPlan($board);
+
+        self::assertSame(['rooms' => [6], 'payments' => [[self::TOKEN]]], $input);
+        self::assertSame(6, $planner->plan($board, $input)->steps[0]->pos);
+    }
+
     public function testZombieSkipsALevel2RoomItCannotPayForAndTriesTheNext(): void
     {
         $planner = $this->planner();
-        // 4（錠前 2 個）は払えない。スキップして 5 に入る（スキップの周遊ボーナスは心光 1）
+        // トークン 1 つだけでは 4（錠前 2 個）は払えない。スキップして 5 に入る
         $input = $planner->autoPlan(MoveBoards::board(position: 3, wildUp: 1));
-        self::assertSame([5], $input['rooms']);
-        self::assertSame([[self::TOKEN]], $input['payments']);
-
-        // 次がレベル 1 で払えなければ移動しない
-        self::assertSame([], $planner->autoPlan(MoveBoards::board(position: 5))['rooms']);
+        self::assertSame(['rooms' => [5], 'payments' => [[self::TOKEN]]], $input);
     }
 
-    public function testZombieStayIsAllowedEvenIfAHandCardCouldHavePaid(): void
+    /** どの部屋にも進めない盤面はルール上起こらないので、空の入力ではなく例外にする。 */
+    public function testZombieThrowsWhenNoRoomIsAffordable(): void
     {
-        $planner = $this->planner();
-        $board = MoveBoards::board(position: 5, hand: [MoveBoards::card(1, self::W)]);
-        $outcome = $planner->plan($board, $planner->autoPlan($board), true);
-        self::assertFalse($outcome->moved());
+        $this->expectException(\LogicException::class);
+        $this->planner()->autoPlan(MoveBoards::board(position: 5, hand: [MoveBoards::card(1, self::W)]));
     }
 }
