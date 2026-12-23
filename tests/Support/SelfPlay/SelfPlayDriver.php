@@ -66,6 +66,9 @@ final class SelfPlayDriver
 
     private readonly RandomPlayer $player;
 
+    /** 状態に入るたびに呼ぶ（画面との橋渡し用。引数は状態） @var \Closure(GameState): void|null */
+    public ?\Closure $onState = null;
+
     /**
      * @param \Closure(SelfPlayDriver): void|null $scenario セットアップの後（最初のターンの前）に盤面を差し替える（場面の注入）
      */
@@ -233,6 +236,9 @@ final class SelfPlayDriver
             $state = $this->state($game, $id);
             $this->coverage->add('state', (string) $id);
             $this->stateId = $id;
+            if ($this->onState !== null) {
+                ($this->onState)($state);
+            }
             if ($state->type !== StateType::GAME) {
                 if (method_exists($state, 'onEnteringState')) {
                     $state->onEnteringState();

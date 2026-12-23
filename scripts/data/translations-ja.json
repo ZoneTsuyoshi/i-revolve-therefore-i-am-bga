@@ -358,6 +358,8 @@
   "You cannot place your personality there": "そこには人格を置けません",
   "${actplayer} may claim a goal card before the turn ends": "${actplayer} はターン終了前に目標カードを獲得できます",
   "${you} may claim a goal card before the turn ends": "${you} はターン終了前に目標カードを獲得できます",
+  "${you} may end the turn": "${you} はターンを終えられます",
+  "End turn": "ターンを終える",
   "Tier 1": "第1階層",
   "Tier 2": "第2階層",
   "Tier 3": "第3階層",

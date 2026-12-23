@@ -183,7 +183,11 @@ test('016 B-13: 終局の理由は、通知 gameEnded と、終局後の読み�
   // 盤面の一番上
   assert.equal(gameEndOf(board).parentElement?.children[0], gameEndOf(board));
   const notif = new CommonNotifications(common);
+  common.recallSubject = new FakeElement('div');
+  common.recallSubject.classList.add('ir-subject');
+  const subject = common.recallSubject;
   await notif.notif_gameEnded({ reason: 'DECK_OUT', winner_id: null, results: [] });
+  assert.equal(subject.hasClass('ir-subject'), false, '想起中の印を残さない（017 B-6）');
   assert.equal(gameEndOf(board).textContent, 'The Memory deck ran out. Everyone loses');
 
   const reload = build({});

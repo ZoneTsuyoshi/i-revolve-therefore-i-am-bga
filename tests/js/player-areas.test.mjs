@@ -368,3 +368,43 @@ test('buildBoard の直後に、ir-piles と ir-open が root の中にある（
   assert.equal(board.piles.parentElement ?? board.piles.parentNode, board.slotPilesTop);
   assert.equal(board.open.parentElement ?? board.open.parentNode, board.center);
 });
+
+test('017 B-4: 読み込み直しても、印刷と違う現在のエネルギーの札が手札に出る', async () => {
+  const { areas, common } = build();
+  const data = gamedatas();
+  data.myHand[0].energy = 6;
+  common.setup(data);
+  areas.setup(data);
+  await areas.ready;
+  const badge = (/** @type {number} */ id) => stockOf(areas, P1).hand.getCardElement({ id }).querySelector('.ir-energy-badge');
+  assert.equal(badge(30)?.textContent, 'E6');
+  assert.equal(badge(31), null, '印刷どおりなら出さない');
+});
+
+test('017 B-5: 場札との交換で出したカードは、手札の控えからも消える', async () => {
+  const { areas, common, cn } = build();
+  common.setup(gamedatas());
+  areas.setup(gamedatas());
+  await areas.ready;
+  await cn.notif_cardsExchanged({ player_id: P1, kind: 'HAND_OPEN', pairs: [{ slot: 1, out: { id: 30, type: 60 }, in: { id: 91, type: 7 } }] });
+  assert.deepEqual([...areas.handData.keys()].sort(), [31, 32, 91]);
+});
+
+test('017 B-3: 起業家（I05）で部屋から取ったカードが、表向きで手札に出る。部屋には出した手札が裏向きで置かれる', async () => {
+  const { areas, common, cn } = build();
+  const data = { ...gamedatas(), rooms: [{ pos: 2, floor: 2, level: 1, card: { id: 101, back: '1B', faceUp: false }, under: [] }] };
+  common.setup(data);
+  areas.setup(data);
+  await areas.ready;
+  const face = common.roomStocks.get(2).getCardElement({ id: 101 });
+  await cn.notif_roomCardSwappedWithHand({
+    player_id: P1, pos: 2, room_card_id: 101, hand_card_id: 31, back: '1F', hand_count: 3, _private: { room_card: { id: 101, type: 2 }, hand_card: { id: 31, type: 1 } },
+  });
+  const hand = stockOf(areas, P1).hand;
+  assert.deepEqual(hand.getCards().map((/** @type {{ id: number }} */ c) => c.id).sort(), [101, 30, 32]);
+  assert.equal(hand.getCards().find((/** @type {{ id: number }} */ c) => c.id === 101)?.key, 'M002');
+  assert.deepEqual([...areas.handData.keys()].sort(), [101, 30, 32]);
+  assert.notEqual(hand.getCardElement({ id: 101 }), face, '裏向きの要素を使い回さない（裏面と読み上げの名前が残る）');
+  assert.deepEqual(common.roomStocks.get(2).getCards().map((/** @type {any} */ c) => [c.id, c.key]), [[31, 'Rev1F']]);
+  assert.equal(areas.handData.has(31), false);
+});

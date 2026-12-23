@@ -52,7 +52,7 @@ export default defineConfig([
 
   // ローカルのプレビュー（scripts/preview/。ブラウザで動く ES モジュール。BGA が提供するグローバルを模して定義する側）
   {
-    files: ['scripts/preview/*.js'],
+    files: ['scripts/preview/*.js', 'scripts/preview/bridge/*.js'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
@@ -74,7 +74,7 @@ export default defineConfig([
 
   // 撮影スクリプトは、page.evaluate に渡す関数の中でブラウザのグローバルも使う
   {
-    files: ['scripts/preview/shoot.mjs', 'scripts/preview/checks.mjs'],
+    files: ['scripts/preview/shoot.mjs', 'scripts/preview/checks.mjs', 'scripts/preview/bridge/play.mjs'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
 

@@ -41,6 +41,23 @@ npm run preview:faces -- --dpr 1 --part mem --strict
 
 - 原稿の絵の部品（歯車・稲妻・足跡・筆など。別の担当が `icons.ai` から UI スプライトへ切り出している最中）は、まだ UI スプライトに無いので、試作 `build/design-notes/mock/i/*.png`（Git 管理外）を `out/mock-icons/` に写して代用する（`prepare-faces-placeholders.mjs`。試作が無ければ空のまま）。UI スプライトに入ったら `faces.js` の `MOCK` を外す。
 
+## 画面とサーバーをつないで遊ぶ検査（`bridge/`）
+
+本物の画面（`src/modules/js`）と本物のサーバー（`src/modules/php`、SQLite）をつなぎ、ヘッドレス Chrome で画面をでたらめに押して遊ぶ。Docker（`ir-test-php`）と Google Chrome が要る。
+
+```bash
+node scripts/preview/bridge/play.mjs --games 2:1:plain,3:2:rich --budget 70
+```
+
+- `--games`: `人数:種:plain|rich[:配置]` のカンマ区切り。`rich` は `tests/Support/SelfPlay/RichScenario.php` の場面を注入する。
+- `--budget`（秒、既定 60）と `--requests`（1 ゲームのリクエスト数の上限）で打ち切る。長い検査は種を変えて何回かに分ける。コンテナは 1 回の実行に 1 つ。
+- `--auto 0.3`: その割合の手を、画面を押さずに乱数の打ち手（サーバー側）に進めさせる（終盤まで早く進む）。`--screens one`: 画面を 1 席だけにする（既定は全席）。
+- `--patch 差し替え.json`: `[{"path": "/src/modules/js/…", "search": "…", "replace": "…"}]` を、ファイルを書き換えずに配るときに当てる。見つかった不具合をいったん塞いで先を調べるときや、検査が検出することをわざと壊して確かめるときに使う。
+- `--out`（既定 `scripts/preview/out/bridge`）: `run-N.json`（実行ごと）、`total.json`（同じ出力先の通算）、問題の画面の撮影。
+- 見つけるもの: `rejected`（画面が押させた手をサーバーが拒否）、`dead-end`（押すものが無い、60 回押しても要求にならない。後者は乱数の打ち手の偏りのこともあるので例を読む）、`diff-board` / `diff-bar`（通知を順に当てた画面と読み込み直した画面の違い。`diff-kept-board` は状態に入り直さなかった画面の盤面）、`page-error`、`bad-text`（`undefined`・`NaN` などの文字）、`covered`（押すものが別の要素に隠れている）、`server`。
+- 比べないもの: 自己構成済みと獲得した目標の並び、bga-cards が内部で置くクラスと `data-empty`（山札・捨札は比べる）、状態に入り直していない画面の選択の印・タイトル・ボタン。ツールチップの本体は開かないので比べない。
+- BGA の代わりをする部分: `tests/Support/Bridge/BridgeServer.php`（引数の型の変換、手番の確認、拒否のときの巻き戻し、`_private` の振り分け）、`fake-bga.js`、`bridge/bridge.js`（状態の切り替え）。`onUpdateActionButtons`、ログの描画、アニメーション、通知と `performAction` の返事の順の入れ替わりは試さない。
+
 ## 固定データ
 
 `fixtures/*.json` は `{ preview, gamedatas }`。`gamedatas` は `getAllDatas` と同じ形、`preview` は自分の ID、入る状態（名前・args・自分がアクティブか）、`steps`（状態に入った後の操作。`{ click: セレクター }`）、`replay`（`setup` の後に呼ぶ `notif_*`）を持つ。`catalog.json` は全場面で共通の `gamedatas.catalog`。
