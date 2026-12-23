@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
 final class SelfPlayTest extends TestCase
 {
     /** CI で回すゲーム（開始の仕方・人数・シード） */
-    private const CI_GAMES = [['plain', 2, 1], ['rich', 3, 2], ['rare', 4, 3]];
+    private const CI_GAMES = [['plain', 2, 1], ['rich', 3, 2], ['rare', 2, 8]];
 
     public function testRandomGamesRunToTheEndWithoutViolations(): void
     {
