@@ -9,11 +9,11 @@ installFakeDom();
 const { buildCardTexts } = await import('../../src/modules/js/ui/texts.js');
 const { setFaceContext } = await import('../../src/modules/js/cards/face-context.js');
 const { paintCardFace } = await import('../../src/modules/js/cards/card-face.js');
-const { buildFaceLayer, floorAlwaysColumn, floorGroups, hasFaceLayer, solveColumnU } = await import('../../src/modules/js/cards/card-face-layer.js');
+const { buildFaceLayer, floorAlwaysColumn, floorGroups, hasFaceLayer, solveColumnU, tierArea } = await import('../../src/modules/js/cards/card-face-layer.js');
 const { CARD_REGIONS } = await import('../../src/modules/js/cards/card-regions.js');
-const { ICON_SPEC, iconBox } = await import('../../src/modules/js/ui/effect-formula.js');
+const { fitFormula, ICON_SPEC, iconBox } = await import('../../src/modules/js/ui/effect-formula.js');
 const { UI } = await import('../../src/modules/js/ui/sprites.js');
-const { FLOOR_FORMULAS } = await import('../../src/modules/js/ui/effect-formulas.js');
+const { EGO_FORMULAS, FLOOR_FORMULAS } = await import('../../src/modules/js/ui/effect-formulas.js');
 
 const catalog = JSON.parse(readFileSync(fileURLToPath(new URL('../../scripts/preview/fixtures/catalog.json', import.meta.url)), 'utf8'));
 const texts = buildCardTexts();
@@ -118,6 +118,25 @@ test('精神: 錠前の数と ×N がカタログのコストと一致。Tier N�
     const times = find(layer, 'ir-fl-times').map((e) => e.textContent).sort();
     assert.deepEqual(times, Object.values(def.cost).filter((n) => Number(n) > 1).map((n) => `×${n}`).sort(), def.id);
     assert.equal(find(layer, 'ir-fl-head').map((e) => e.textContent).join(), 'Cost,Bonus');
+  }
+});
+
+test('017 C-1: 階層の名前の欄は、日本語の「第1階層」（3.5 字分）が 0.06 W で入る幅があり、カードの外に出ない', () => {
+  for (const def of catalog.spirit) {
+    const title = /** @type {any} */ (CARD_REGIONS.cards)[def.id].regions.title;
+    const area = tierArea(title);
+    assert.ok(area.w >= 3.5 * 6, `${def.id}: 幅 ${area.w}`);
+    assert.ok(area.x >= 3 && area.x + area.w <= 97, `${def.id}: ${area.x}〜${area.x + area.w}`);
+    assert.equal(area.y, title.y);
+  }
+});
+
+test('017 C-3: 初期自我・強化自我の式のアイコンは、画面での幅 137px のとき 16px 以上', () => {
+  for (const [id, src] of Object.entries(EGO_FORMULAS)) {
+    const r = /** @type {any} */ (CARD_REGIONS.cards)[id].regions;
+    const h = ((r.figure.y + r.figure.h - r.text.y) / 100) * (723 / 1007);
+    const { u } = fitFormula(src, { w: (r.text.w / 100) * 0.94, h: h * 0.92, u0: 0.3, minU: 0, maxLines: 4 });
+    assert.ok(u * 137 >= 16, `${id}: ${(u * 137).toFixed(1)}px`);
   }
 });
 

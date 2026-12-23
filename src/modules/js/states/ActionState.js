@@ -7,6 +7,7 @@
 import { SelectionController, clearRooms, paintRooms } from '../cards/selection.js';
 import { int } from '../ui/dom.js';
 import { addButton } from '../ui/buttons.js';
+import { iconHtmlOf, textToHtml } from '../ui/status-title.js';
 import { Tips } from '../ui/Tips.js';
 import { sortButtons } from './action-bar-model.js';
 import { toIds } from './choice-model.js';
@@ -169,6 +170,16 @@ export class ActionState {
     } else {
       this.queue.push({ label, onClick, params });
     }
+  }
+
+  /**
+   * アイコンの記法（`{draw}`）を含むカードの文を、ボタンとその説明に出すアイコン入りの HTML にする。
+   * 記法は取り除かない: 訳文は「{open}+1、{light}+1」のように、アイコンが言葉の代わりをすることがある（017 C-5）。
+   * @param {string} text
+   * @returns {string}
+   */
+  textHtml(text) {
+    return textToHtml(text, iconHtmlOf(this.bga));
   }
 
   /** ためたボタンを、青 → 白 → 赤の順に出す */

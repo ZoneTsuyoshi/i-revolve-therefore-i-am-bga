@@ -5,6 +5,7 @@ import { mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { locateTipTarget, measureTip, runBlockedClickCheck, runChecks } from './checks.mjs';
+import { applyLang } from './lang.mjs';
 import { startServer } from './serve.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -129,9 +130,9 @@ async function checkTips(page, context, mobile, shotBase) {
   return warnings;
 }
 
-/** @returns {{ fixture: string[], size: string[], theme: string[], spectator: boolean, strict: boolean, tips: boolean, tipShots: boolean, captions?: string }} */
+/** @returns {{ fixture: string[], size: string[], theme: string[], spectator: boolean, strict: boolean, tips: boolean, tipShots: boolean, captions?: string, lang: string }} */
 function parseArgs() {
-  const result = { fixture: /** @type {string[]} */ ([]), size: /** @type {string[]} */ ([]), theme: /** @type {string[]} */ ([]), spectator: false, strict: false, tips: true, tipShots: false };
+  const result = { lang: 'en', fixture: /** @type {string[]} */ ([]), size: /** @type {string[]} */ ([]), theme: /** @type {string[]} */ ([]), spectator: false, strict: false, tips: true, tipShots: false };
   const argv = process.argv.slice(2);
   for (let i = 0; i < argv.length; i++) {
     const key = argv[i];
@@ -145,6 +146,8 @@ function parseArgs() {
       result.tipShots = true;
     } else if (key === '--captions') {
       result.captions = argv[++i];
+    } else if (key === '--lang') {
+      result.lang = argv[++i];
     } else if (key === '--fixture' || key === '--size' || key === '--theme') {
       const value = argv[++i];
       if (value === undefined) {
@@ -152,7 +155,7 @@ function parseArgs() {
       }
       result[key.slice(2)].push(...value.split(','));
     } else {
-      throw new Error(`不明な引数: ${key}（--fixture / --size / --theme（カンマ区切り可）、--spectator、--strict、--no-tips、--tip-shots、--captions 0/1）`);
+      throw new Error(`不明な引数: ${key}（--fixture / --size / --theme（カンマ区切り可）、--spectator、--strict、--no-tips、--tip-shots、--captions 0/1、--lang en/ja）`);
     }
   }
   return result;
@@ -190,7 +193,7 @@ const checkWarnings = { 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 
 let count = 0;
 try {
   for (const fixture of fixtures) {
-    const dir = path.join(here, 'out', args.spectator ? `${fixture}-spectator` : fixture);
+    const dir = path.join(here, 'out', `${fixture}${args.spectator ? '-spectator' : ''}${args.lang === 'en' ? '' : `-${args.lang}`}`);
     await mkdir(dir, { recursive: true });
     for (const size of sizes) {
       const [width, height] = size.split('x').map(Number);
@@ -205,6 +208,7 @@ try {
           deviceScaleFactor: 1,
           colorScheme: theme,
         });
+        await applyLang(context, args.lang);
         const page = await context.newPage();
         page.on('pageerror', (e) => errors.push(`[${label}] pageerror: ${e.message}`));
         page.on('console', (m) => {

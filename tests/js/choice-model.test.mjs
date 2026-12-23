@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { intList, privateOf } from '../../src/modules/js/states/args.js';
 import {
   KIND, answer, canUseFreeActions, choiceFromArgs, claimableObjectives, costText, discardExcessReady, discardLightGain, entrepreneurHand,
-  entrepreneurRooms, firstRooms, floorOptionKey, pairHand, pairTableau, pickCount, pickReady, plainText, secondRooms, spiritParts,
+  entrepreneurRooms, firstRooms, floorOptionKey, pairHand, pairTableau, pickCount, pickReady, secondRooms, spiritParts,
   swapHandFieldReady, toIds,
 } from '../../src/modules/js/states/choice-model.js';
 
@@ -101,13 +101,6 @@ test('floorOptionKey: 床アクション、分岐、想起効果の代替（割�
   assert.deepEqual(floorOptionKey({ kind: 'FLOOR_B', branch: 1 }), { type: 'branch', branch: 1 });
   assert.deepEqual(floorOptionKey({ kind: 'ALT_ANALYSIS', discount: 0 }), { type: 'recall', key: 'ALT_ANALYSIS' });
   assert.deepEqual(floorOptionKey({ kind: 'ALT_COMPOSE', discount: 1 }), { type: 'recall', key: 'ALT_COMPOSE_DISCOUNT_1' }); // gitleaks:allow 効果の識別子（認証情報ではない）
-});
-
-test('plainText: アイコンの記法を取り除く（未知の波括弧は残す）', () => {
-  assert.equal(plainText('Draw 3 Memory cards {draw}'), 'Draw 3 Memory cards');
-  assert.equal(plainText('Take 1 open card {open} and gain 1 Psychic Light {light}'), 'Take 1 open card and gain 1 Psychic Light');
-  assert.equal(plainText('Take a Construction action with energy {energy} -1'), 'Take a Construction action with energy -1');
-  assert.equal(plainText('Draw 1 {draw}, then discard'), 'Draw 1, then discard');
 });
 
 test('spiritParts と costText', () => {

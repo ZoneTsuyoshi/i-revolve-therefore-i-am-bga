@@ -1,7 +1,7 @@
 // 仕様書 016 §B: 選択の画面の文（タイトル・ボタン）と、捨てたあとの計算し直し。実行: npm run test:js
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { installFakeDom } from './fake-dom.mjs';
+import { FakeElement, installFakeDom } from './fake-dom.mjs';
 
 installFakeDom();
 /** @type {any} */ (globalThis.document).documentElement = { dataset: {} };
@@ -104,6 +104,23 @@ test('B-3: 51 は部屋名をタイトルに、ボタンは短い文', () => {
   assert.deepEqual(s.labels(), ['Draw', 'Psychoanalysis instead (cost -1)']);
   assert.equal(s.out.buttons[1].params.disabled, true);
   assert.equal(s.out.buttons[1].params.tooltip, 'You cannot pay for any psychoanalysis now');
+});
+
+test('017 C-5: 床アクションのボタンは、文の中のアイコンを取り除かない（訳文ではアイコンが言葉の代わりをする）', () => {
+  /** @type {string[]} */
+  const raw = [];
+  const translated = { cards: { F05: { name: 'ARES', action: '{open}+1、{light}+1' } }, recall: { ALT_ANALYSIS: '{floor} の代わり' } };
+  const s = screen(FloorChooseState, /** @type {any} */ ({ texts: translated }));
+  s.state.bga.statusBar.addActionButton = (/** @type {string} */ label, /** @type {unknown} */ _onClick, /** @type {any} */ params) => raw.push(label, params.tooltip ?? '');
+  // 試験用の DOM には outerHTML が無いので、クラス名だけの形で補う
+  Object.defineProperty(FakeElement.prototype, 'outerHTML', { configurable: true, get() { return `<i class="${this.className}"></i>`; } });
+  try {
+    s.state.onEnteringState({ turnPlayer: 1, floor: 'F05', roomName: 'ARES', options: [{ kind: 'FLOOR' }, { kind: 'ALT_ANALYSIS' }], _private: {} }, true);
+  } finally {
+    Reflect.deleteProperty(FakeElement.prototype, 'outerHTML');
+  }
+  assert.match(raw[0], /ir-i-open.*\+1、.*ir-i-light.*\+1/);
+  assert.match(raw[3], /ir-i-floor.* の代わり/);
 });
 
 const composeArgs = (/** @type {Record<string, unknown>} */ extra = {}) => ({

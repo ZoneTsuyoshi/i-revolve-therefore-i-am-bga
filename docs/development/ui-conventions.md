@@ -78,5 +78,6 @@ UI を変えたら、PR の前に次を実行する（`npm run preview`・`previ
 1. `npm run preview:shots`: 全場面 × 画面の大きさ × ライト / ダークの画像を `scripts/preview/out/` に出し、自動検査（`scripts/preview/checks.mjs`。検査 2〜15。[README](../../scripts/preview/README.md)）を走らせる。**警告 0 を保つ。** 絞り込み: `-- --fixture 4p-late --size 390x844 --theme dark`。`--strict` で警告を失敗にする。ツールチップの検査は `--no-tips` で省ける。
 2. 画像を自分で開いて見る（自動検査は見た目の不具合を拾えない。013 の不具合は検査 0 件のまま見つかった）。最低でも 1920x1080・1366x768・768x1024・390x844 の `4p-late`・`4p-move-plan` と、変えた場面。
 3. カードの面を変えたら `npm run preview:faces`（`faces.html`。全カードを実物の `paintCardFace` で幅ごとに並べ、はみ出し・アイコンの見かけ・名前の収まりを測る。`--pseudo` で名前を約 40 % 長くする）。
+   - 文言・カードの面・ボタンを変えたら、どちらも `--lang ja` を付けて日本語でも見る（017 §D。日本語は `scripts/data/translations-ja.json` と 002 から引く）。英語で収まっても、日本語では幅やアイコンの役割が違う
 4. `npm run lint`、`npm run test:js`、`npm run test:lint`。PHP を変えたら `npm run test:unit`（Docker）と PHPStan（`composer lint:stan`）。
 5. プレビューでは確かめられないこと（BGA の枠の中のステータスバー、bga-cards のアニメーション、ライトテーマ、実機のスマホなど）は、[alpha-studio-check.md](../publishing/alpha-studio-check.md) に足して作者の Studio での確認に回す。確かめていないことを「確認済み」と書かない。
