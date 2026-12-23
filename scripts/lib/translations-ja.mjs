@@ -33,6 +33,11 @@ export function iconize(ja) {
   });
 }
 
+/** 原文の末尾に句点が無いとき、日本語の末尾の「。」を落とす（BGA の翻訳画面は、末尾の記号を原文に合わせるよう求める）。 */
+export function matchEnding(en, ja) {
+  return /[.]$/.test(en) ? ja : ja.replace(/。$/, '');
+}
+
 /** 文字列の中の `${...}` と `{...}` の一覧（並びを問わない比較用）。 */
 export function placeholdersOf(text) {
   return [...text.matchAll(/\$\{[^}]+\}|\{[a-z_]+\}/g)].map((m) => m[0]).sort();
@@ -118,7 +123,7 @@ export async function buildRows(root = ROOT) {
       const variants = [...new Set(card.ja)];
       rows.push({
         en,
-        ja: pick(card.ja),
+        ja: matchEnding(en, pick(card.ja)),
         status: 'print',
         where: `${card.what.join(' / ')}（${[...new Set(card.ids)].join(' ')}）`,
         note: variants.length > 1 ? `カードごとに日本語が違う（${variants.length} 通り）。最頻のものを当てた。他: ${variants.filter((v) => v !== pick(card.ja)).join(' / ')}` : '',

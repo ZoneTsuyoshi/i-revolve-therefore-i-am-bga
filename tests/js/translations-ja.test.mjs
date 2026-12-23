@@ -54,3 +54,9 @@ test('カード名・効果の日本語が 002 の印刷どおりで入ってい
   assert.ok(row.ja !== '');
   assert.equal(rows.find((r) => r.en === 'Turn start')?.ja, 'ターン開始時');
 });
+
+test('原文の末尾に句点が無いときは、日本語の末尾の「。」を付けない（BGA の翻訳画面の決まり）', async () => {
+  const rows = await buildRows();
+  const wrong = rows.filter((r) => r.ja.endsWith('。') !== /[.]$/.test(r.en)).map((r) => `${r.en} => ${r.ja}`);
+  assert.deepEqual(wrong, []);
+});
