@@ -144,7 +144,7 @@ M098 などでエネルギーが印刷と違う手札に出す札（`E6` など�
 
 | ID | 内容 | ブランチ |
 | --- | --- | --- |
-| H-1 | A-1 と、文面の照合器・`rare` | `test/effect-oracle` |
+| H-1 | A-1 と、文面の照合器・`rare` | `fix/light-goal` |
 | H-2 | C-1〜C-5 と、日本語のプレビュー | `fix/card-recheck` |
 | H-3 | B-1〜B-6 と、画面とサーバーをつなぐ検査 | `test/ui-bridge` |
 
