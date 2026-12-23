@@ -86,7 +86,7 @@ final class RandomPlayer
             return $free;
         }
         $private = $args['_private'][$player] ?? [];
-        // 本人の手札に依存する値（canMove、canCompose など）は、公開部分と `_private` のどちらにあっても読めるようにする
+        // 本人の手札に依存する値（canCompose、canAnalyze など）は、公開部分と `_private` のどちらにあっても読めるようにする
         $args += $private;
 
         return match ($state) {
@@ -184,12 +184,12 @@ final class RandomPlayer
         if ($plan['rooms'] === []) {
             $plan = $this->route($args, $private['hand'], 1, true);
         }
-        $canMove = $args['canMove'];
-        if ($plan['rooms'] === [] && $canMove) {
-            $this->fail('move.canMove', 'canMove is true but no move can be built from args: ' . json_encode([$args, $private]));
+        // 必ず移動できる（016 A-14）。表向きの万能移動鍵トークンがあり、1 部屋以上の移動を組み立てられること
+        if ($args['resources']['wildUp'] < 1) {
+            $this->fail('move.noToken', 'no face-up Omni-Move Key at the start of the move: ' . json_encode([$args, $private]));
         }
-        if ($plan['rooms'] !== [] && !$canMove) {
-            $this->fail('move.cannotMove', 'canMove is false but a move can be built: ' . json_encode([$plan, $args, $private]));
+        if ($plan['rooms'] === []) {
+            $this->fail('move.stuck', 'no move can be built from args: ' . json_encode([$args, $private]));
         }
         $this->coverage->add('move', 'rooms=' . min(count($plan['rooms']), 12));
         foreach ($plan['payments'] as $items) {

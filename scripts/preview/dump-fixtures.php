@@ -322,18 +322,4 @@ writeJson($outDir, '4p-analysis-convert-one', scene($rig, 11, 'Analysis', [
     '_private' => [11 => $analysis['private']],
 ]));
 
-// 14. 4p-move-convert: 今は移動できないが、手札を心光に変えれば移動できる（016 A-12）
-$rig = new PreviewRig(4, 6);
-seat($rig, [11 => 1, 22 => 4, 33 => 7, 44 => 10]);
-$rig->startTurn(11, 6, GamePhase::Move);
-$rig->roomCard(2, 1); // 次の部屋の錠前は知恵
-setHand($rig, 11, [2, 3, 5]); // 知恵鍵は無い
-$rig->players->setToken(11, 'player_light', 0);
-$rig->players->setToken(11, 'player_wild_up', 0);
-$move = $moveArgs($rig, 11);
-if ($move['_private'][11]['canMove']) {
-    throw new LogicException('4p-move-convert: 今は移動できない場面にする');
-}
-writeJson($outDir, '4p-move-convert', scene($rig, 11, 'Move', $move));
-
 echo "fixtures written to $outDir\n";

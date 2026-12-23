@@ -13,7 +13,7 @@ use Bga\Games\IRevolveThereforeIAm\Data\GamePhase;
 
 /**
  * 通知の組み立て（仕様書 007 §10.2）。ログ文言（英語原文）はここに集める（翻訳の抽出のため）。
- * N01〜N35（N32 `decksChanged` を除く）と、移動できなかったときの `moveBlocked` 。
+ * N01〜N35（N32 `decksChanged` を除く）。
  */
 final class Notification
 {
@@ -107,20 +107,6 @@ final class Notification
     public static function roomSkipped(int $playerId, string $playerName, int $pos, string $roomName): Notice
     {
         return new Notice('roomSkipped', clienttranslate('${player_name} skips ${room_name}'), [
-            'player_id' => $playerId,
-            'player_name' => $playerName,
-            'pos' => $pos,
-            'room_name' => $roomName,
-            'i18n' => ['room_name'],
-        ]);
-    }
-
-    /**
-     * 払える移動が 1 つも無く、移動せずに想起フェイズへ進む（Q-38）。007 の通知一覧に無い通知（ログだけ）。
-     */
-    public static function moveBlocked(int $playerId, string $playerName, int $pos, string $roomName): Notice
-    {
-        return new Notice('moveBlocked', clienttranslate('${player_name} cannot pay to move and stays in ${room_name}'), [
             'player_id' => $playerId,
             'player_name' => $playerName,
             'pos' => $pos,

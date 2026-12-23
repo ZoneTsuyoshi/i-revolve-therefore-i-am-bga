@@ -38,13 +38,12 @@ final class MovePhase
      * 経路と支払いを検証して適用する。刹那の追憶が成立しなければ、移動フェイズ全体の終わりとして手札上限の確認を積む（Q-41）。
      *
      * @param array<string, mixed> $plan
-     * @param bool $zombie true なら、手札を使えば払えるときも移動しない入力を許す（006 §10）
      * @throws MoveViolation
      */
-    public function submit(int $player, string $playerName, array $plan, bool $zombie = false): MoveResult
+    public function submit(int $player, string $playerName, array $plan): MoveResult
     {
         $board = $this->reader->read($player);
-        $outcome = $this->planner->plan($board, $plan, $zombie);
+        $outcome = $this->planner->plan($board, $plan);
         $result = $this->executor->apply($board, $outcome, $playerName);
         if (!$result->ended) {
             $this->handLimit->pushCheckIfNeeded($player);
@@ -65,7 +64,7 @@ final class MovePhase
 
     /**
      * 31 の args のうち、クライアントが経路を計画するための部分（公開情報のみ）と、本人だけに見せる部分
-     * （手札 `hand` と、払える移動があるか `canMove`）。`private` は呼び出し側が `_private` に入れる。
+     * （手札 `hand`）。`private` は呼び出し側が `_private` に入れる。
      *
      * @return array{public: array<string, mixed>, private: array<string, mixed>}
      */
@@ -104,7 +103,7 @@ final class MovePhase
         }
         $hand = [];
         foreach ($board->hand as $card) {
-            // level は、手札を心光に変えれば移動できるかを画面が計算するのに使う（016 A-12）
+            // level は、手札を心光に変えたあとの盤面を画面が計算し直すのに使う（016 B-6）
             $hand[] = $this->cardView($card) + ['level' => PublicView::definition($card->type)->level];
         }
 
@@ -122,7 +121,7 @@ final class MovePhase
                 'keyServes' => $serves,
                 'tableau' => $tableau,
             ],
-            'private' => ['hand' => $hand, 'canMove' => $this->planner->canMove($board)],
+            'private' => ['hand' => $hand],
         ];
     }
 

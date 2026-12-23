@@ -65,7 +65,6 @@ export const REASON = {
  * @property {number} lockReduction MD-06（M064〜M066）の錠前の軽減数（このターン最初のレベル 2 の入室の錠前の数を減らす。0 なら減らない）
  * @property {Record<string, string[]>} keyServes 持つ鍵 → 払える錠前の種類
  * @property {number} maxRooms
- * @property {boolean} canMove
  */
 
 /**
@@ -125,7 +124,6 @@ export function boardFromArgs(args) {
     lockReduction: int(res.lockReduction),
     keyServes,
     maxRooms: int(a.maxRooms) || 24,
-    canMove: priv.canMove === true || priv.canMove === 1 || priv.canMove === '1',
   };
 }
 
@@ -316,16 +314,13 @@ function applyBonus(bonus, lights, tokens) {
 }
 
 /**
- * 計画が確定できる形か（最後の部屋まで払い終わり、仮検証を通る）。経路が空のときは canMove が false の場合だけ（Q-38）。
+ * 計画が確定できる形か（最後の部屋まで払い終わり、仮検証を通る）。経路が空なら確定できない（最低 1 部屋の移動は必須。001 §6）。
  * @param {MoveBoard} board
  * @param {Step[]} steps
  * @returns {boolean}
  */
 export function isComplete(board, steps) {
-  if (steps.length === 0) {
-    return !board.canMove;
-  }
-  return checkPlan(board, steps).ok;
+  return steps.length > 0 && checkPlan(board, steps).ok;
 }
 
 /**
@@ -879,8 +874,8 @@ export function routeExtras(board, route) {
 }
 
 /**
- * 手札を捨てて心光を得たあとの盤面（フリーアクション。006 §6.2）。捨てたカードを手札から外し、心光を増やし、
- * 移動できるか（次の部屋が払えるか。`MovePlanner::canMove` と同じ規則）を計算し直す（016 B-6）。元の盤面は変えない。
+ * 手札を捨てて心光を得たあとの盤面（フリーアクション。006 §6.2）。捨てたカードを手札から外し、心光を増やす
+ * （016 B-6）。元の盤面は変えない。
  * @param {MoveBoard} board
  * @param {number[]} discarded 捨てた手札のカード ID
  * @param {number} gain 得た心光
@@ -888,29 +883,11 @@ export function routeExtras(board, route) {
  */
 export function afterDiscard(board, discarded, gain) {
   const gone = new Set(discarded);
-  const next = {
+  return {
     ...board,
     hand: new Map([...board.hand].filter(([id]) => !gone.has(id))),
     light: board.light + gain,
   };
-  return { ...next, canMove: reachableRooms(next, []).length > 0 };
-}
-
-/**
- * 手札の一部を心光に変えれば（フリーアクション）、次の部屋かそのスキップ先に入れるか（016 A-12）。サーバーの `canMove` は変換を数えないので、案内にだけ使う。
- * 入るのは 1 部屋で錠前は 2 個までなので、鍵として払う手札は 2 枚まで。払わないカードはまとめて変えるのが最も得。
- * そこで払いに残すのを 0〜2 枚にする全通りで、残りを捨てた盤面（`afterDiscard`）を調べる（手札 8 枚なら 37 通り）。
- * @param {MoveBoard} board
- * @returns {boolean}
- */
-export function canMoveAfterConversion(board) {
-  const hand = [...board.hand.values()];
-  const keeps = [[], ...hand.flatMap((a, i) => [[a], ...hand.slice(i + 1).map((b) => [a, b])])];
-  return keeps.some((keep) => {
-    const gone = hand.filter((c) => !keep.includes(c));
-    const gain = Math.floor(gone.reduce((sum, c) => sum + c.level, 0) / 2);
-    return afterDiscard(board, gone.map((c) => c.id), gain).canMove;
-  });
 }
 
 /**

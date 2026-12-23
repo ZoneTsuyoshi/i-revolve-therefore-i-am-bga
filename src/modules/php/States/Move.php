@@ -54,7 +54,7 @@ class Move extends GameState
      * クライアントが経路を計画するための情報（007 §8.3、006 §5.1）。公開部分は部屋ごとの錠前（`rooms`: pos / level / lock / locks /
      * bonus）、資源（`resources`: 心光・表向きの万能移動鍵トークン・心光の逓増 `lightCosts`・MD-06 の錠前の軽減数 `lockReduction`。このターン最初のレベル 2 の入室の錠前の数を減らす。`rooms[].locks` は軽減前）、
      * 自己構成済みカード（`tableau`）、鍵の読み替え（`keyServes`: 持つ鍵 → 払える錠前の種類）。
-     * 手札（`hand`）と `canMove`（払える移動があるか。手札で決まる）は `_private[ターンプレイヤー]` にだけ入れる。
+     * 手札（`hand`）は `_private[ターンプレイヤー]` にだけ入れる。
      *
      * @return array<string, mixed>
      */
@@ -74,32 +74,32 @@ class Move extends GameState
      * 経路と支払いを確定する。
      *
      * 入力: {"rooms": [入室する部屋の位置...], "payments": [[{"src", "card", "key"}...]...]}。
-     * `src` は TABLEAU / HAND / LIGHT / TOKEN。レベル 2 の部屋の支払いの数は `lockReduction` の分だけ減る。`rooms` が空なのは、払える移動が 1 つも無いときだけ（Q-38）。
+     * `src` は TABLEAU / HAND / LIGHT / TOKEN。レベル 2 の部屋の支払いの数は `lockReduction` の分だけ減る。`rooms` は 1 つ以上（最低 1 部屋の移動は必須。001 §6）。
      *
      * @param array<string, mixed> $plan
      */
     #[PossibleAction]
     public function actMove(#[JsonParam(alphanum: false)] array $plan, int $activePlayerId): string
     {
-        return $this->irSubmit($plan, $activePlayerId, false);
+        return $this->irSubmit($plan, $activePlayerId);
     }
 
     /**
      * 万能移動鍵トークン → 自己構成済みカードの鍵 → 心光の順で、次の部屋まで 1 部屋だけ払えるなら移動する。
-     * 払えなければ移動しない（手札は捨てない。006 §10）。
+     * 次の部屋がレベル 2 で払えなければスキップしてその次へ進む（手札は捨てない。006 §10）。
      */
     public function zombie(int $playerId): string
     {
-        return $this->irSubmit($this->game->irMovePhase()->zombiePlan($playerId), $playerId, true);
+        return $this->irSubmit($this->game->irMovePhase()->zombiePlan($playerId), $playerId);
     }
 
     /**
      * @param array<string, mixed> $plan
      */
-    private function irSubmit(array $plan, int $playerId, bool $zombie): string
+    private function irSubmit(array $plan, int $playerId): string
     {
         try {
-            $result = $this->game->irMovePhase()->submit($playerId, $this->game->getPlayerNameById($playerId), $plan, $zombie);
+            $result = $this->game->irMovePhase()->submit($playerId, $this->game->getPlayerNameById($playerId), $plan);
         } catch (MoveViolation $e) {
             throw new UserException($this->irMessage($e->reason));
         }

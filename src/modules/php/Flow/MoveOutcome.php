@@ -12,7 +12,7 @@ namespace Bga\Games\IRevolveThereforeIAm\Flow;
 use Bga\Games\IRevolveThereforeIAm\Material\KeyType;
 
 /**
- * 検証済みの移動全体。`steps` が空なら、払えないために移動しなかった（Q-38）。
+ * 検証済みの移動全体。`steps` は 1 部屋以上（最低 1 部屋の移動は必須。001 §6）。
  */
 final readonly class MoveOutcome
 {
@@ -26,10 +26,5 @@ final readonly class MoveOutcome
         public int $wildTokensUsed = 0,
         public int $lightUses = 0,
     ) {
-    }
-
-    public function moved(): bool
-    {
-        return $this->steps !== [];
     }
 }

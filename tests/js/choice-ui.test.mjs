@@ -14,7 +14,7 @@ const { AnalysisState } = await import(new URL('AnalysisState.js', states));
 const { floorChoices, spiritSide } = await import(new URL('choice-model.js', states));
 const { composeAfterDiscard, composeFromArgs } = await import(new URL('compose-plan.js', states));
 const { analysisAfterDiscard, analysisFromArgs } = await import(new URL('analysis-plan.js', states));
-const { afterDiscard, boardFromArgs } = await import(new URL('move-plan.js', states));
+const { afterDiscard, boardFromArgs, reachableRooms } = await import(new URL('move-plan.js', states));
 const { MoveState } = await import(new URL('MoveState.js', states));
 const { destinationLabel } = await import(new URL('payment-ui.js', states));
 const { addButton } = await import('../../src/modules/js/ui/buttons.js');
@@ -147,9 +147,9 @@ test('B-6: 捨てて心光が増えたら、心光の上限と払えるかを計
   assert.equal(after.maxLightUses, 1);
   assert.equal(after.canAnalyze, true);
   const rooms = Array.from({ length: 12 }, (_v, i) => ({ pos: i + 1, level: 1, lock: 'WISDOM', locks: 1, bonus: 'NONE' }));
-  const move = boardFromArgs({ position: 1, rooms, maxRooms: 24, _private: { canMove: false }, resources: { light: 0, wildUp: 0, lightCosts: [1, 2], lockReduction: 0 }, keyServes: { WISDOM: ['WISDOM'] }, tableau: [] });
-  assert.equal(afterDiscard(move, [], 0).canMove, false);
-  assert.equal(afterDiscard(move, [], 1).canMove, true);
+  const move = boardFromArgs({ position: 1, rooms, maxRooms: 24, resources: { light: 0, wildUp: 0, lightCosts: [1, 2], lockReduction: 0 }, keyServes: { WISDOM: ['WISDOM'] }, tableau: [] });
+  assert.deepEqual(reachableRooms(afterDiscard(move, [], 0), []), []);
+  assert.deepEqual(reachableRooms(afterDiscard(move, [], 1), []), [2]);
 });
 
 test('B-6: 捨てたカードは、手札の上限と効果の選択の選びかけから外す', () => {
@@ -254,7 +254,7 @@ test('016 B-10: 精神分析と移動で、払えない鍵のカードは選べ�
   const move = screen(MoveState, {});
   const state = new MoveState(move.state.bga, () => /** @type {any} */ ({ playerAreas: moveSpy.areas, common: null, refs: null, me: 1, texts }));
   const rooms = Array.from({ length: 12 }, (_v, i) => ({ pos: i + 1, level: 1, lock: 'EMOTION', bonus: 'NONE' }));
-  state.onEnteringState({ turnPlayer: 1, position: 1, rooms, maxRooms: 24, resources: { light: 0, wildUp: 0, lightCosts: [1], lockReduction: 0 }, keyServes: { WILL: ['WILL'], EMOTION: ['EMOTION'] }, tableau: [], _private: { canMove: true, hand: cards } }, true);
+  state.onEnteringState({ turnPlayer: 1, position: 1, rooms, maxRooms: 24, resources: { light: 0, wildUp: 0, lightCosts: [1], lockReduction: 0 }, keyServes: { WILL: ['WILL'], EMOTION: ['EMOTION'] }, tableau: [], _private: { hand: cards } }, true);
   state.route = [2];
   state.render();
   assert.deepEqual(moveSpy.seen.hand.ids, [6]);
