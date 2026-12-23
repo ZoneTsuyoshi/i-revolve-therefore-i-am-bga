@@ -39,13 +39,13 @@ docker run --rm -v "$PWD":/app -w /app ir-test-php sh -c 'composer install --no-
 
 単体テスト（PHPUnit）は `npm run test:unit`（`Test` ワークフロー。`Lint gate` には含めない）です。
 
-単体テストには自動対戦（`tests/Unit/Flow/SelfPlayTest.php`。本物の状態クラスを乱数の打ち手で終局まで回し、毎回の操作の後に盤面の不変条件・非公開情報・画面の表示との一致を調べる）が含まれ、既定では 2 ゲームだけを回します。状態遷移・効果・通知を変えたときは、数を増やして回します（人数ごとに `IR_SELFPLAY_GAMES` ゲーム。600 ゲームで十数分）。
+単体テストには自動対戦（`tests/Unit/Flow/SelfPlayTest.php`。本物の状態クラスを乱数の打ち手で終局まで回し、毎回の操作の後に盤面の不変条件・非公開情報・画面の表示との一致・カードの文面から計算した期待値〔`CardTextOracle`。仕様書 017 §D〕を調べる）が含まれ、既定では 3 ゲームだけを回します。状態遷移・効果・通知を変えたときは、数を増やして回します（人数ごとに `IR_SELFPLAY_GAMES` ゲーム。600 ゲームで十数分）。
 
 ```bash
 docker run --rm -v "$PWD":/app -w /app -e IR_SELFPLAY_GAMES=200 ir-test-php vendor/bin/phpunit --filter SelfPlayTest
 ```
 
-ほかの環境変数は `IR_SELFPLAY_FROM`（最初のシード）、`IR_SELFPLAY_MODE`（`plain` / `rich`。`rich` は自己構成済みカードなどを配ってから始める）、`IR_SELFPLAY_ZOMBIE`（打ち手の代わりに `zombie` を呼ぶ確率）、`IR_SELFPLAY_REPORT`（網羅と失敗を JSON で書くファイル）です。
+ほかの環境変数は `IR_SELFPLAY_FROM`（最初のシード）、`IR_SELFPLAY_MODE`（`plain` / `rich` / `rare`。`rich` は自己構成済みカードなどを、`rare` は出番の少ないカードを配ってから始める）、`IR_SELFPLAY_ZOMBIE`（打ち手の代わりに `zombie` を呼ぶ確率）、`IR_SELFPLAY_REPORT`（網羅と失敗を JSON で書くファイル）です。
 
 想定しているチェック項目（採用するツールと設定は仕様書で決定）:
 

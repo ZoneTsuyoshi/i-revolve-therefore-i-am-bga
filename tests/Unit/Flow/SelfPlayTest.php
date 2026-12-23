@@ -15,14 +15,15 @@ use PHPUnit\Framework\TestCase;
  * 環境変数:
  * - `IR_SELFPLAY_GAMES`: 人数（2・3・4）ごとのゲーム数（既定 2）。
  * - `IR_SELFPLAY_FROM`: 最初のシード（既定 1）。
- * - `IR_SELFPLAY_MODE`: `plain`（ルールどおりの開始）か `rich`（場面の注入）。指定が無ければ両方。
+ * - `IR_SELFPLAY_MODE`: `plain`（ルールどおりの開始）、`rich`（場面の注入）、`rare`（まれな札を厚く配る）。
+ *   指定が無ければ `plain` と `rich`。
  * - `IR_SELFPLAY_ZOMBIE`: 打ち手の代わりに zombie を呼ぶ確率（既定 0）。
  * - `IR_SELFPLAY_REPORT`: 集計（終局理由・ターン数・網羅・失敗）を JSON で書くファイル。
  */
 final class SelfPlayTest extends TestCase
 {
     /** CI で回すゲーム（開始の仕方・人数・シード） */
-    private const CI_GAMES = [['plain', 2, 1], ['rich', 3, 2]];
+    private const CI_GAMES = [['plain', 2, 1], ['rich', 3, 2], ['rare', 2, 8]];
 
     public function testRandomGamesRunToTheEndWithoutViolations(): void
     {
@@ -34,7 +35,11 @@ final class SelfPlayTest extends TestCase
         $plan = $this->plan();
         foreach ($plan as [$mode, $players, $seed]) {
             // 床の配置は固定（1）とランダム（2）を交互に
-            $scenario = $mode === 'rich' ? RichScenario::apply(...) : null;
+            $scenario = match ($mode) {
+                'rich' => RichScenario::apply(...),
+                'rare' => RichScenario::applyRare(...),
+                default => null,
+            };
             $driver = new SelfPlayDriver($players, $seed, 1 + $seed % 2, $coverage, $scenario, $zombie);
             try {
                 $driver->run();

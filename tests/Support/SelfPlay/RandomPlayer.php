@@ -27,6 +27,9 @@ final class RandomPlayer
     /** @var array<string, mixed> 本人の getAllDatas */
     private array $view = [];
 
+    /** @var list<int> 払えるなら先に自己構成する札の種類（まれな札の場面だけ） */
+    public array $preferredTypes = [];
+
     public function __construct(private readonly SeededRandom $random, private readonly Coverage $coverage)
     {
     }
@@ -121,7 +124,8 @@ final class RandomPlayer
             return null;
         }
         $claimable = array_values(array_filter($this->view['myObjectiveStatus'], static fn (array $s): bool => $s['claimable']));
-        if ($claimable !== [] && $this->chance(0.5)) {
+        // まれな札の場面では目標を取らない（点が伸びてすぐ終わり、まれな札の出番が減る）
+        if ($claimable !== [] && $this->preferredTypes === [] && $this->chance(0.5)) {
             return ['actClaimObjective', ['objectiveId' => $this->pick($claimable)['id']]];
         }
         $rate = match ($state) {
@@ -129,6 +133,10 @@ final class RandomPlayer
             StateId::EFFECT_CHOICE => 0.08,
             default => 0.03,
         };
+        // まれな札の場面では、手札を心光に変えて札を失わない（手札上限のときは捨てる）
+        if ($this->preferredTypes !== [] && $state !== StateId::HAND_LIMIT_DISCARD) {
+            $rate = 0.0;
+        }
         if (count($this->view['myHand']) >= 2 && $this->chance($rate)) {
             $ids = array_slice($this->shuffle($this->handIds()), 0, ($this->random)(2, min(4, count($this->view['myHand']))));
 
@@ -180,7 +188,9 @@ final class RandomPlayer
         while ($length < $args['maxRooms'] && ($greedy || $this->chance(0.4))) {
             $length++;
         }
-        $plan = $this->route($args, $private['hand'], $length, false);
+        // まれな札は、移動の鍵に使わずに残す（動けないときは下で全部の手札を使う）
+        $spare = array_values(array_filter($private['hand'], fn (array $c): bool => !in_array($c['type'], $this->preferredTypes, true)));
+        $plan = $this->route($args, $spare, $length, false);
         if ($plan['rooms'] === []) {
             $plan = $this->route($args, $private['hand'], 1, true);
         }
@@ -327,7 +337,7 @@ final class RandomPlayer
     private function construct(array $args): array
     {
         $options = [];
-        if ($args['canPhaseCompose'] && $this->chance(0.85)) {
+        if ($args['canPhaseCompose'] && ($this->preferredTypes !== [] || $this->chance(0.85))) {
             $options[] = 'actStartCompose';
         }
         if ($args['canComposeToken'] && $this->chance(0.7)) {
@@ -356,6 +366,16 @@ final class RandomPlayer
         $candidates = $this->shuffle($candidates);
         if ($this->chance(0.4)) {
             usort($candidates, static fn (array $a, array $b): int => $b['need'] <=> $a['need']);
+        }
+        if ($this->preferredTypes !== []) {
+            $preferred = $this->preferredTypes;
+            // 並びの先の種類ほど先に試す。それ以外は後ろ
+            $rank = static function (array $card) use ($preferred): int {
+                $at = array_search($card['type'], $preferred, true);
+
+                return $at === false ? count($preferred) : $at;
+            };
+            usort($candidates, static fn (array $a, array $b): int => $rank($a) <=> $rank($b));
         }
         $payments = [];
         foreach ($candidates as $card) {
@@ -409,6 +429,11 @@ final class RandomPlayer
     {
         $free = in_array($args['context'], ['BONUS_LV1', 'BONUS_ANY', 'EFFECT_FREE_LV1'], true);
         $others = $this->shuffle(array_values(array_filter(array_column($hand, 'id'), static fn (int $id): bool => $id !== $card['id'])));
+        if ($this->preferredTypes !== []) {
+            // まれな札は支払いの最後に回す
+            $types = array_column($hand, 'type', 'id');
+            usort($others, fn (int $a, int $b): int => in_array($types[$a], $this->preferredTypes, true) <=> in_array($types[$b], $this->preferredTypes, true));
+        }
         $payment = [];
         if (!$free) {
             $need = $card['need'];

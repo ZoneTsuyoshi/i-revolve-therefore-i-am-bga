@@ -69,6 +69,9 @@ final class SelfPlayDriver
     /** 状態に入るたびに呼ぶ（画面との橋渡し用。引数は状態） @var \Closure(GameState): void|null */
     public ?\Closure $onState = null;
 
+    /** 文面の照合（zombie の行動は行動の中身が分からないので、zombie を混ぜるときは使わない） */
+    private readonly ?CardTextOracle $oracle;
+
     /**
      * @param \Closure(SelfPlayDriver): void|null $scenario セットアップの後（最初のターンの前）に盤面を差し替える（場面の注入）
      */
@@ -83,6 +86,7 @@ final class SelfPlayDriver
         $this->env = new SelfPlayEnv(array_slice([11, 22, 33, 44], 0, $playerCount));
         $this->invariants = new Invariants($this->env);
         $this->player = new RandomPlayer(new SeededRandom($seed * 7919 + 13), $coverage);
+        $this->oracle = $zombieRate > 0 ? null : new CardTextOracle($coverage, $playerCount, $seed);
     }
 
     /**
@@ -94,6 +98,16 @@ final class SelfPlayDriver
         while (!$this->ended) {
             $this->step();
         }
+    }
+
+    /**
+     * 打ち手に、先に自己構成する札の種類を教える。
+     *
+     * @param list<int> $types
+     */
+    public function prefer(array $types): void
+    {
+        $this->player->preferredTypes = $types;
     }
 
     public function setup(): void
@@ -151,6 +165,7 @@ final class SelfPlayDriver
             $this->coverage->add('action', "$action@{$this->stateId}");
             // クライアントから届くのと同じく JSON を通す
             $params = json_decode(json_encode($params, JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR);
+            $this->oracle?->before($this->env, $this->stateId, $this->args, $action, $params, $active);
             $started = microtime(true);
             $result = $state->{$action}(...$params, activePlayerId: $active);
         }
@@ -171,6 +186,7 @@ final class SelfPlayDriver
         $game = SelfPlayGame::create($this->env);
         $this->env->notices = [];
         $state = $this->state($game, $this->stateId);
+        $this->oracle?->before($this->env, $this->stateId, $this->args, $action, $params, $this->env->activePlayer);
         $result = $state->{$action}(...$params, activePlayerId: $this->env->activePlayer);
         if ($result !== null) {
             $this->enter($game, $this->target($state, $result));
@@ -280,6 +296,7 @@ final class SelfPlayDriver
             // 注入した盤面と点は画面も知っている扱いにする（注入より前の通知は、もう反映済み）
             $this->env->notices = [];
             $this->screen = new ScreenModel($game->irPublicView()->allDatas(0));
+            $this->oracle?->reset($game, $this->env);
             foreach ($game->irScoreCalculator()->scores($this->env->seats) as $player => $row) {
                 $this->lastScores[$player] = $row['total'];
                 $this->lastStatus[$player] = $this->claimable(
@@ -301,6 +318,7 @@ final class SelfPlayDriver
         }
         $game = SelfPlayGame::create($this->env);
         $this->invariants->afterRequest($game, $this->stateId, $this->args, $this->ended);
+        $this->oracle?->after($game, $this->env, $this->stateId, $this->args, $this->ended, $this->history);
         $this->checkScreen($game);
         $this->checkScores($game);
         $this->checkObjectives($game);
