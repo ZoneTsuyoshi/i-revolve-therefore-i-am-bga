@@ -140,11 +140,11 @@
 
 | カード | 式 |
 | --- | --- |
-| I01 巨匠 | `{built} 1/3/5/7/9 / => {draw} +1`（横長カードの欄は幅が狭いので、I01・I02・I03・I06・I07・I08 は L-2 で行を分けた） |
+| I01 巨匠 | `{built} / 1/3/5/7/9 / => {draw} +1`（横長カードの欄は幅が狭いので、I01・I02・I03・I06・I07・I08 は L-2 で行を分けた） |
 | I02 領事 | `{spirit} {light} / => {light} +1` |
 | I03 建築家 | `{construct} {alt} / {built} {discard} / {mem} {energy} ≤ +2 / => {construct} {energy_free}` |
-| I04 論理学者 | `{analyze} {mem} => {floor} / {meeple_go} {floor} => {mem}` |
-| I05 起業家 | `{turn_start} : {mem_back} {swap} {mem}（人格のいない部屋。印刷の回廊の図を使ってよい）` |
+| I04 論理学者 | `{analyze} {mem} / => {floor} / {meeple_go} {floor} / => {mem}`（017 C-3 で 4 行に） |
+| I05 起業家 | `{turn_start} : {no_meeple}{mem_back} / {swap} {mem}`（017 C-3 で 2 行に。人格のいない部屋。印刷の回廊の図を使ってよい） |
 | I06 擁護者 | `{move} {wildkey_unused} / => {draw} +1` |
 | I07 冒険家 | `{first} {pass_other} / => {draw} +1` |
 | I08 主人公 | `{construct} {mem} ×0–2 / => {under} / {score} +1 {per} {mem_back}` |
