@@ -1,6 +1,8 @@
 // BGA の API を模して、このゲームのクライアント（src/modules/js/Game.js）をブラウザで表示するプレビュー（使い方は README.md）。
 // URL の引数: fixture（固定データの名前）、theme（light / dark）、spectator=1、animations=1、touch=0/1、captions=0/1（既定は 0 = Off）
 
+import { createFakeBga, installGlobals } from './fake-bga.js';
+
 /** この幅（px）未満をモバイル表示にする。BGA の実際の境目は未確認なのでここで仮置きしている */
 const MOBILE_MAX_WIDTH = 980;
 /** クライアントに状態クラスが登録されていなくてよい状態（BGA が何も出さない） */
@@ -26,9 +28,6 @@ function showError(error) {
 window.addEventListener('error', (event) => showError(event.error ?? event.message));
 window.addEventListener('unhandledrejection', (event) => showError(event.reason));
 
-/** @param {string} text */
-const escapeHtml = (text) => text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c);
-
 // ---- body のクラス（BGA と同じ名前）----
 const touchParam = params.get('touch');
 const isTouch = touchParam === null ? navigator.maxTouchPoints > 0 || 'ontouchstart' in window : touchParam === '1';
@@ -43,15 +42,7 @@ function updateBodyClasses() {
 }
 updateBodyClasses();
 window.addEventListener('resize', updateBodyClasses);
-
-// ---- グローバル（BGA が提供するもの）----
-Object.assign(window, {
-  _: (/** @type {string} */ text) => text,
-  importEsmLib: async (/** @type {string} */ name, /** @type {string} */ version) => {
-    const lib = await import(/* @vite-ignore */ `https://x.boardgamearena.net/data/game-libs/${name}/${version}/dist/${name}.esm.js`);
-    return lib;
-  },
-});
+installGlobals();
 
 /** @type {{ me: number, state: { name: string, active: boolean, args: any, actplayer?: number } | null, steps?: any[], replay?: { name: string, args: any }[] }} */
 let meta;
@@ -67,14 +58,6 @@ window.__irActions = actions;
 const messages = [];
 /** @type {any[]} */
 window.__irMessages = messages;
-/** @type {{ handlers: any[] }} */
-const notifications = { handlers: [] };
-
-/** @param {number | string} id */
-function playerNameHtml(id) {
-  const p = players[String(id)];
-  return p === undefined ? String(id) : `<span class="pv-player-name" style="font-weight:bold;color:#${p.color}">${escapeHtml(p.name)}</span>`;
-}
 
 // BGA の標準の構造（#page-title の中に #pagemaintitletext と #generalactions）に合わせた id
 const titleEl = /** @type {HTMLElement} */ (document.getElementById('pagemaintitletext'));
@@ -82,121 +65,24 @@ const buttonsEl = /** @type {HTMLElement} */ (document.getElementById('generalac
 const gameArea = /** @type {HTMLElement} */ (document.getElementById('game_play_area'));
 const panelsEl = /** @type {HTMLElement} */ (document.getElementById('pv-panels'));
 
-const bga = {
-  states: {
-    register(/** @type {string} */ name, /** @type {any} */ handler) {
-      registered[name] = handler;
-    },
+const { bga, playerNameHtml, dispatchNotification } = createFakeBga({
+  me: () => meta.me,
+  spectator,
+  players: () => players,
+  actplayer: () => meta.state?.actplayer ?? meta.me,
+  titleEl,
+  buttonsEl,
+  gameArea,
+  animations,
+  registered,
+  messages,
+  showError,
+  performAction(name, args) {
+    console.log('performAction', name, JSON.stringify(args));
+    actions.push({ name, args });
+    return Promise.resolve();
   },
-  gameArea: {
-    getElement: () => gameArea,
-  },
-  players: {
-    getCurrentPlayerId: () => (spectator ? 9999999 : meta.me),
-    isCurrentPlayerSpectator: () => spectator,
-  },
-  playerPanels: {
-    getElement: (/** @type {number} */ id) => /** @type {HTMLElement} */ (document.getElementById(`pv-panel-body-${id}`)),
-  },
-  statusBar: {
-    setTitle(/** @type {string} */ text, /** @type {Record<string, unknown>} */ args = {}) {
-      const actId = meta.state?.actplayer ?? meta.me;
-      const you = `<span style="font-weight:bold;color:#${players[String(meta.me)]?.color ?? '000'}">You</span>`;
-      let html = text.replaceAll('${you}', you).replaceAll('${actplayer}', playerNameHtml(actId));
-      for (const [key, value] of Object.entries(args)) {
-        html = html.replaceAll('${' + key + '}', String(value));
-      }
-      titleEl.innerHTML = html;
-    },
-    addActionButton(
-      /** @type {string} */ label,
-      /** @type {(event: Event) => unknown} */ callback,
-      /** @type {{ color?: string, disabled?: boolean, tooltip?: string, id?: string, destination?: HTMLElement | string, title?: string }} */ options = {},
-    ) {
-      // 本物の BGA は `classes` を split して、undefined で TypeError になる。同じ厳しさで例外を投げる（013 §3.10 N-14）
-      for (const [key, value] of Object.entries(options)) {
-        if (value === undefined) {
-          throw new TypeError(`addActionButton: options.${key} is undefined (use definedParams)`);
-        }
-      }
-      const color = options.color ?? 'primary';
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = `pv-button pv-button-${color}`;
-      button.innerHTML = label;
-      if (options.id !== undefined) {
-        button.id = options.id;
-      }
-      if (options.tooltip !== undefined) {
-        button.title = options.tooltip;
-      }
-      // BGA の `title` は、ラベルがアイコンのときの平文の説明（ボタンの title 属性になる）
-      if (options.title !== undefined) {
-        button.title = options.title;
-      }
-      if (options.disabled === true) {
-        button.disabled = true;
-        button.classList.add('pv-disabled');
-      }
-      button.addEventListener('click', (event) => {
-        Promise.resolve()
-          .then(() => callback(event))
-          .catch(showError);
-      });
-      // `destination` を渡すと、ステータスバーではなくその要素に置く（BGA の文書: 「ボタンを足す DOM 要素」）
-      const destination = typeof options.destination === 'string' ? document.getElementById(options.destination) : options.destination;
-      (destination ?? buttonsEl).appendChild(button);
-      return button;
-    },
-    // 文書は対象を書いていない【未確認】。悪い側に寄せ、`destination` に置いたボタンは外さない（実装が自分で remove() する。仕様書 011 §8・§9.1）
-    removeActionButtons() {
-      buttonsEl.replaceChildren();
-    },
-  },
-  dialogs: {
-    // 画面の上に 3 秒出る箱の代用。内容は window.__irMessages に積む（検査 9）
-    showMessage(/** @type {string} */ message, /** @type {string} */ type = 'info') {
-      messages.push({ message, type });
-      const box = document.createElement('div');
-      box.className = `pv-message${type === 'error' ? ' pv-message-error' : ''}`;
-      box.textContent = message;
-      document.body.appendChild(box);
-      setTimeout(() => box.remove(), 3000);
-    },
-  },
-  actions: {
-    performAction(/** @type {string} */ name, /** @type {unknown} */ args = {}) {
-      console.log('performAction', name, JSON.stringify(args));
-      actions.push({ name, args });
-      return Promise.resolve();
-    },
-  },
-  notifications: {
-    setupPromiseNotifications(/** @type {{ handlers: any[] }} */ options) {
-      notifications.handlers = options.handlers;
-    },
-  },
-  images: {
-    getImgUrl: (/** @type {string} */ file) => `/src/img/${file}`,
-    dontPreloadImages() {},
-  },
-  gameui: {
-    bgaAnimationsActive: () => animations,
-    // Game.hookLogFormat が差し替える。実物の GameGui にも同名のメソッドがある
-    bgaFormatText: (/** @type {string} */ log, /** @type {any} */ args) => ({ log, args }),
-  },
-};
-
-/** 通知 `name` を、登録された handlers の notif_<name> に渡す（fixture の replay 用） */
-async function dispatchNotification(/** @type {string} */ name, /** @type {any} */ args) {
-  for (const handler of notifications.handlers) {
-    if (typeof handler[`notif_${name}`] === 'function') {
-      await handler[`notif_${name}`](args);
-      return;
-    }
-  }
-  throw new Error(`通知 ${name} を処理するハンドラーがありません`);
-}
+});
 
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
