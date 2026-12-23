@@ -24,6 +24,7 @@ export class CommonNotifications {
 
     /** N31: 終局。理由を盤面の一番上に出す（016 B-13） */
     async notif_gameEnded(/** @type {Args} */ args) {
+        this.common.clearRecallSubject();
         this.common.showGameEnd(args?.reason, args?.winner_id, args?.player_name);
     }
 
@@ -148,6 +149,8 @@ export class CommonNotifications {
     /** N27: I05。部屋のカードが手札へ、手札のカードが裏向きで部屋へ */
     async notif_roomCardSwappedWithHand(/** @type {Args} */ args) {
         const pos = toInt(args?.pos);
+        // 先に部屋から外す。残っていると、裏向きの要素がそのまま手札へ移り、裏面と読み上げの名前が残る（017 B-3）
+        await this.common.removeRoomCard(pos);
         await this.players?.onRoomCardSwappedWithHand(args);
         const area = this.common.areaOf(toInt(args?.player_id));
         await this.common.setRoomCard(pos, faceDownMemory(args?.hand_card_id, args?.back), area);

@@ -189,7 +189,10 @@ export class PlayerAreas {
             }
         }
         this.setTurn(toInt(gamedatas?.turnPlayer));
-        this.ready = Promise.all(jobs).then(() => this.refreshGoalBadges());
+        this.ready = Promise.all(jobs).then(() => {
+            this.refreshGoalBadges();
+            this.afterHandChange([...this.handData.keys()]);
+        });
     }
 
     /**

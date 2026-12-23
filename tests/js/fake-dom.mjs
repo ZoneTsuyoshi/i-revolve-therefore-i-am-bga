@@ -238,9 +238,25 @@ class FakeDeck extends FakeStock {
     }
   }
 
+  getTopCard() {
+    return this.topCard ?? null;
+  }
+
+  /** bga-cards と同じく、一番上のカードの ID が変わらなければ差し替えない（017 B-2） */
   setCardNumber(/** @type {number} */ n, /** @type {any} */ top) {
     this.cardNumber = n;
-    this.topCard = top;
+    if (n === 0) {
+      this.topCard = undefined;
+    } else if (top !== undefined && top.id !== this.topCard?.id) {
+      this.topCard = top;
+    }
+  }
+
+  async removeCard(/** @type {any} */ card, /** @type {any} */ settings) {
+    if (this.topCard?.id === card.id) {
+      this.topCard = undefined;
+    }
+    await super.removeCard(card, settings);
   }
 
   async addCard(/** @type {any} */ card, /** @type {any} */ settings) {

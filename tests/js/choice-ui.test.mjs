@@ -1,5 +1,6 @@
 // 仕様書 016 §B: 選択の画面の文（タイトル・ボタン）と、捨てたあとの計算し直し。実行: npm run test:js
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { FakeElement, installFakeDom } from './fake-dom.mjs';
 
@@ -8,7 +9,7 @@ installFakeDom();
 
 const states = new URL('../../src/modules/js/states/', import.meta.url);
 const { ChoiceState } = await import(new URL('ChoiceState.js', states));
-const { ConstructState, FloorChooseState, HandLimitState } = await import(new URL('TurnStates.js', states));
+const { ConstructState, FloorChooseState, HandLimitState, TurnEndState } = await import(new URL('TurnStates.js', states));
 const { ComposeState } = await import(new URL('ComposeState.js', states));
 const { AnalysisState } = await import(new URL('AnalysisState.js', states));
 const { floorChoices, spiritSide } = await import(new URL('choice-model.js', states));
@@ -305,4 +306,34 @@ test('016 B-12: addButton の ariaLabel は BGA に渡さず、返ったボタ�
   addButton(bga, 'x', () => {}, { ariaLabel: 'Tier 1', color: 'primary' });
   assert.deepEqual(passed, { color: 'primary' });
   assert.equal(attrs['aria-label'], 'Tier 1');
+});
+
+test('017 B-1: プレイヤーが操作する状態には、必ず画面（状態クラス）がある', async () => {
+  const dir = new URL('../../src/modules/php/States/', import.meta.url);
+  const playerStates = readdirSync(dir)
+    .filter((file) => /type: StateType::(ACTIVE_PLAYER|MULTIPLE_ACTIVE_PLAYER)/.test(readFileSync(new URL(file, dir), 'utf8')))
+    .map((file) => file.replace('.php', ''));
+  assert.ok(playerStates.length >= 10);
+  /** @type {Set<string>} */
+  const registered = new Set();
+  const { registerActionStates } = await import(new URL('register.js', states));
+  registerActionStates(/** @type {any} */ ({ states: { register: (/** @type {string} */ name) => registered.add(name) } }), () => /** @type {any} */ ({}));
+  // Move だけは Game.js が登録する
+  const game = readFileSync(new URL('../../src/modules/js/Game.js', import.meta.url), 'utf8');
+  for (const [, name] of game.matchAll(/states\.register\('(\w+)'/g)) {
+    registered.add(name);
+  }
+  assert.deepEqual(playerStates.filter((name) => !registered.has(name)), []);
+});
+
+test('017 B-1: ターン終了時の窓は、ターンを終えるボタンを出す。獲得できる目標が無くなったら、文もそうなる', () => {
+  const common = { objectiveStatus: new Map([['O004', { met: true, claimable: true }]]) };
+  const s = screen(TurnEndState, { common });
+  s.state.onEnteringState({ turnPlayer: 1 }, true);
+  assert.equal(s.out.title, '${you} may claim a goal card before the turn ends');
+  assert.deepEqual(s.labels(), ['End turn']);
+  common.objectiveStatus = new Map();
+  s.state.render();
+  assert.equal(s.out.title, '${you} may end the turn');
+  assert.deepEqual(s.labels(), ['End turn']);
 });

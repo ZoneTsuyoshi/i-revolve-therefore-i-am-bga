@@ -625,7 +625,13 @@ export class CommonArea {
         const model = decksModel(decks);
         for (const level of [1, 2]) {
             const entry = model[/** @type {1 | 2} */ (level)];
-            this.decks[level]?.setCardNumber(entry.count, entry.top ?? undefined);
+            const deck = this.decks[level];
+            const shown = deck?.getTopCard();
+            if (shown && entry.top !== null && shown.key !== entry.top.key) {
+                // 一番上の裏面が変わった。bga-cards は ID が同じカードを差し替えないので、先に外す（017 B-2）
+                deck.removeCard(shown, { autoUpdateCardNumber: false });
+            }
+            deck?.setCardNumber(entry.count, entry.top ?? undefined);
             this.labelLevelPile(/** @type {1 | 2} */ (level), 'deck', entry.count);
         }
     }

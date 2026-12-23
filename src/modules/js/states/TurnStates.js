@@ -1,12 +1,12 @@
 /**
- * ターン中の単純な操作 UI（U-10）: 60 自己構成フェイズ、51 床アクションの選択、72 手札上限（仕様書 009 §4、006 §5.3・§5.5・§8）。
+ * ターン中の単純な操作 UI（U-10）: 60 自己構成フェイズ、51 床アクションの選択、72 手札上限、81 ターン終了時の窓（仕様書 009 §4、006 §5.3・§5.5・§5.6・§8）。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
 import { int } from '../ui/dom.js';
 import { ActionState } from './ActionState.js';
 import { list, obj, privateOf } from './args.js';
 import { showTokenUseButton } from './action-bar-model.js';
-import { discardExcessReady, floorChoices, floorOptionKey } from './choice-model.js';
+import { claimableObjectives, discardExcessReady, floorChoices, floorOptionKey } from './choice-model.js';
 import { cardNameHtml, escapeHtml } from '../ui/log-format.js';
 import { setTitleHtml } from '../ui/status-title.js';
 
@@ -188,5 +188,16 @@ export class HandLimitState extends ActionState {
       disabled: !discardExcessReady(excess, this.selected),
       tooltip: _('Choose exactly the excess cards'),
     });
+  }
+}
+
+/**
+ * 81: ターン終了時の窓。ターン終了時に条件を満たす目標（O004）を獲得するか、何もせずに終える。目標の獲得と心光への変換はフリーアクションとして出る。
+ */
+export class TurnEndState extends ActionState {
+  draw() {
+    const claimable = claimableObjectives(this.getDeps().common?.objectiveStatus ?? new Map()).length > 0;
+    this.bga.statusBar.setTitle(claimable ? _('${you} may claim a goal card before the turn ends') : _('${you} may end the turn'));
+    this.button(_('End turn'), () => this.send('actEndTurn'), { color: 'alert' });
   }
 }

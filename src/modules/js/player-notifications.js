@@ -132,6 +132,8 @@ export class PlayerNotifications {
         const mine = this.areas.isMine(playerId);
         if (args?.kind === 'HAND_OPEN') {
             if (mine) {
+                // 出すカードを先に手札から外す。共通側が場札に置く（017 B-5）
+                await this.areas.removeFromHand(faceUpRefs(pairs.map((/** @type {Args} */ p) => p?.out)).map((c) => c.id));
                 await this.areas.addToHand(faceUpRefs(pairs.map((/** @type {Args} */ p) => p?.in)));
             }
             return;
@@ -158,17 +160,16 @@ export class PlayerNotifications {
     }
 
     /**
-     * N27: I05。部屋のカードが手札へ（本人は券面が届く）、手札のカードが部屋へ。本人の手札は共通側が部屋を動かす前に整える。
-     * 私的な値の名前は 007 に明記が無いので `room_card`・`hand_card`（cardRef）と読む。
+     * N27: I05。部屋のカードが手札へ（本人には `_private.room_card` で種類が届く）、手札のカードが部屋へ。
+     * 部屋にあった裏向きのカードは共通側が先に外す。手札のカードは、共通側が部屋に置く前に手札から外す。
      * @param {Args} args
      */
     async onRoomCardSwappedWithHand(args) {
         if (!this.areas.isMine(toInt(args?.player_id))) {
             return;
         }
-        const room = this.privateCards(args, 'room_card');
         await this.areas.removeFromHand([toInt(args?.hand_card_id)]);
-        await this.areas.addToHand(room);
+        await this.areas.addToHand(faceUpRefs([privateArg(args, 'room_card', this.areas.me)]), this.areas.refs.rooms.get(toInt(args?.pos)));
     }
 
     /**

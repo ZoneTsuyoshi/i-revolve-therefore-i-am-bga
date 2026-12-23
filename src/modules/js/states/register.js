@@ -1,6 +1,6 @@
 /**
  * 操作 UI の状態クラスを登録する（U-10。仮のボタンの置き換え）。移動の計画（31）は MoveState.js。
- * 状態と操作: 21 初期自我のドラフト・24 人格の配置（SetupStates.js）、60 自己構成フェイズ・51 床アクションの選択・72 手札上限（TurnStates.js）、
+ * 状態と操作: 21 初期自我のドラフト・24 人格の配置（SetupStates.js）、60 自己構成フェイズ・51 床アクションの選択・72 手札上限・81 ターン終了時の窓（TurnStates.js）、
  * 61 自己構成（ComposeState.js）、62 精神分析（AnalysisState.js）、71 効果の選択（ChoiceState.js）。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
@@ -8,7 +8,7 @@ import { AnalysisState } from './AnalysisState.js';
 import { ChoiceState } from './ChoiceState.js';
 import { ComposeState } from './ComposeState.js';
 import { SetupEgoPickState, SetupMeeplePlaceState } from './SetupStates.js';
-import { ConstructState, FloorChooseState, HandLimitState } from './TurnStates.js';
+import { ConstructState, FloorChooseState, HandLimitState, TurnEndState } from './TurnStates.js';
 
 /**
  * @param {Bga} bga
@@ -23,4 +23,5 @@ export function registerActionStates(bga, getDeps) {
   bga.states.register('Analysis', new AnalysisState(bga, getDeps));
   bga.states.register('EffectChoice', new ChoiceState(bga, getDeps));
   bga.states.register('HandLimitDiscard', new HandLimitState(bga, getDeps));
+  bga.states.register('TurnEnd', new TurnEndState(bga, getDeps));
 }
