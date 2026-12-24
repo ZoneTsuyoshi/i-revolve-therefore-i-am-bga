@@ -739,7 +739,7 @@ final class Notification
             GamePhase::Cleanup => clienttranslate('Cleanup'),
             GamePhase::TurnStart => clienttranslate('Turn start'),
             GamePhase::TurnEnd => clienttranslate('Turn end'),
-            GamePhase::SetupEgo => clienttranslate('Initial ego draft'),
+            GamePhase::SetupEgo => clienttranslate('Initial Ego draft'),
             GamePhase::SetupPersona => clienttranslate('Personality placement'),
             GamePhase::End => clienttranslate('Game end'),
         };

@@ -292,7 +292,7 @@ bar.setTitle(recall ? _('Recall ${card}: ${you} must take ${count} open card(s)'
 | 61 自己構成（カード選択） | `${you} must choose a card to compose` / `${you} have no card you can compose` | 同じ |
 | 61 自己構成（支払い） | `Compose ${card}. Energy: paid ${paid} of ${need}. Still needed: ${n} energy. Unused: ${items}`（`ComposeState.js:136-163`） | `Compose ${card}: energy ${paid} / ${need}`（足りないぶんは数字で分かる）。エネルギー不要は `Compose ${card}: no energy needed`。`Unused: ${items}` は余りがあるときだけ。`${card}` は `ir-log-card` |
 | 61 Architect | `Swap with Architect: choose a constructed card, then a card in your hand` | 同じ |
-| 62 精神分析（行き先） | `${you} must choose a spirit card to advance to` / `${you} cannot pay for any psychoanalysis now` | 同じ |
+| 62 精神分析（行き先） | `${you} must choose a spirit card to advance to` / `${you} cannot pay for any Psychoanalysis now` | 同じ |
 | 62 精神分析（支払い） | `Tier ${tier} ${branch}: Keys: ${paid} / ${total} paid. Still needed: ${needed}. Removed by the reduction: …`（`AnalysisState.js:131`） | `Tier ${tier} ${branch}: keys ${paid} / ${total}. Need: ${needed}`（アイコンつき）。`Removed by …` は余りがあるときだけ |
 | 71 想起の選択 | `${you} must take ${count} open card(s)` ほか（カード名なし） | `Recall ${card}: ${you} must take ${count} open card(s)` など（§3.2。想起でない選択は今の文のまま） |
 | 71 効果の確認 | `${you} may use the effect of ${card}` | 同じ（`${card}` を `ir-log-card` に） |

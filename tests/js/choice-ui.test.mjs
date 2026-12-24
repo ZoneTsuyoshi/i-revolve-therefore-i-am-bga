@@ -104,7 +104,7 @@ test('B-3: 51 は部屋名をタイトルに、ボタンは短い文', () => {
   assert.equal(s.out.title, 'DEMETER: ${you} must choose a floor action');
   assert.deepEqual(s.labels(), ['Draw', 'Psychoanalysis instead (cost -1)']);
   assert.equal(s.out.buttons[1].params.disabled, true);
-  assert.equal(s.out.buttons[1].params.tooltip, 'You cannot pay for any psychoanalysis now');
+  assert.equal(s.out.buttons[1].params.tooltip, 'You cannot pay for any Psychoanalysis now');
 });
 
 test('017 C-5: 床アクションのボタンは、文の中のアイコンを取り除かない（訳文ではアイコンが言葉の代わりをする）', () => {
@@ -330,7 +330,7 @@ test('017 B-1: ターン終了時の窓は、ターンを終えるボタンを�
   const common = { objectiveStatus: new Map([['O004', { met: true, claimable: true }]]) };
   const s = screen(TurnEndState, { common });
   s.state.onEnteringState({ turnPlayer: 1 }, true);
-  assert.equal(s.out.title, '${you} may claim a goal card before the turn ends');
+  assert.equal(s.out.title, '${you} may claim a Goal card before the turn ends');
   assert.deepEqual(s.labels(), ['End turn']);
   common.objectiveStatus = new Map();
   s.state.render();

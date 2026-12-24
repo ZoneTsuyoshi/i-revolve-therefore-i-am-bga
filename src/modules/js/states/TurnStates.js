@@ -28,7 +28,7 @@ export class ConstructState extends ActionState {
     });
     // トークンが 0 個なら使用ボタンを出さない（010 §2.3）。1 個以上で使えないときは灰。領域のトークンを押しても同じ操作になる（§2.4）
     const composeReason = composeTokens < 1 ? _('You have no Construction token') : _('There is no card you can construct');
-    const analysisReason = analysisTokens < 1 ? _('You have no psychoanalysis token') : _('You cannot pay for any psychoanalysis now');
+    const analysisReason = analysisTokens < 1 ? _('You have no Psychoanalysis token') : _('You cannot pay for any Psychoanalysis now');
     const canCompose = can.canComposeToken === true;
     const canAnalysis = can.canAnalysisToken === true;
     if (showTokenUseButton(composeTokens)) {
@@ -52,7 +52,7 @@ export class ConstructState extends ActionState {
       },
       analysis: {
         canAdd: canAnalysis, count: 0, plus: false, onAdd: () => this.send('actUseAnalysisToken'),
-        tooltip: canAnalysis ? _('Use a psychoanalysis token') : analysisReason,
+        tooltip: canAnalysis ? _('Use a Psychoanalysis token') : analysisReason,
       },
     });
     this.button(_('End Construction phase'), () => this.send('actEndConstruct'), { color: 'alert' });
@@ -127,7 +127,7 @@ export class FloorChooseState extends ActionState {
       if (option.reason === 'construct') {
         tooltip = _('You cannot construct now');
       } else if (option.reason === 'analyze') {
-        tooltip = _('You cannot pay for any psychoanalysis now');
+        tooltip = _('You cannot pay for any Psychoanalysis now');
       }
       this.button(label, () => this.send('actChooseFloorAction', { kind: option.kind }), {
         color: key.type === 'recall' ? 'secondary' : 'primary',
@@ -197,7 +197,7 @@ export class HandLimitState extends ActionState {
 export class TurnEndState extends ActionState {
   draw() {
     const claimable = claimableObjectives(this.getDeps().common?.objectiveStatus ?? new Map()).length > 0;
-    this.bga.statusBar.setTitle(claimable ? _('${you} may claim a goal card before the turn ends') : _('${you} may end the turn'));
+    this.bga.statusBar.setTitle(claimable ? _('${you} may claim a Goal card before the turn ends') : _('${you} may end the turn'));
     this.button(_('End turn'), () => this.send('actEndTurn'), { color: 'alert' });
   }
 }

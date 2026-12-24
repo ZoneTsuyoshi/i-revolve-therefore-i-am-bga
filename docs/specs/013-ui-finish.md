@@ -322,7 +322,7 @@
 | `states/TurnStates.js:21` | `Construct a card`（そのまま） |
 | `states/TurnStates.js:23` | `You already composed in the compose phase` → `You already Constructed in the Construction phase` |
 | `states/TurnStates.js:26` | `You have no construct token` → `You have no Construction token`；`There is no card you can compose` → `There is no card you can Construct` |
-| `states/TurnStates.js:27` | `You have no psychoanalysis token`・`You cannot pay for any psychoanalysis now`（そのまま） |
+| `states/TurnStates.js:27` | `You have no Psychoanalysis token`・`You cannot pay for any Psychoanalysis now`（そのまま） |
 | `states/TurnStates.js:31,47` | `Use construct token (${count})`・`Use a construct token` → `Use Construction token (${count})`・`Use a Construction token`。**ステータスバーが 4 行に折り返す（§3.11 L-2）ので、ラベルは `Construction token (${count})`・`Psychoanalysis token (${count})` に短くする**（ボタンの色と位置で「使う」は分かる。ツールチップが説明） |
 | `states/TurnStates.js:128` | `must discard ${count} card(s) down to the hand limit` → `must discard down to the hand limit (cards to discard: ${count})` |
 | `states/ComposeState.js:118,138,156,157,209,247` | `compose` → `Construct`、`Compose ${card}: …` → `Construct ${card}: …`、`Instead of composing, swap…` → `Instead of Constructing, swap…`、`under the composed card` → `under the constructed card` |

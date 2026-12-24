@@ -681,23 +681,23 @@ D8 のとおり、ID は 10 以上、各節の中で一意、公開後は変更�
 
 | キー | ID | 名称 | 型 | 記録タイミング |
 | --- | --- | --- | --- | --- |
-| `final_score` | 20 | Composition score | int | 95（自己構成スコア） |
-| `memory_score` | 21 | Score: memory cards | int | 95（想い出カード + I08 の下） |
+| `final_score` | 20 | Construction Score | int | 95（自己構成スコア） |
+| `memory_score` | 21 | Score: Memory cards | int | 95（想い出カード + I08 の下） |
 | `objective_score` | 22 | Score: Goal cards | int | 95 |
 | `final_tier` | 23 | Final Mind Track tier | int | 95 |
 | `turns_taken` | 24 | Turns taken | int | 82 |
 | `rooms_entered` | 25 | Rooms entered | int | N06 |
 | `rooms_skipped` | 26 | Rooms skipped | int | N07 |
 | `cards_drawn` | 27 | Memory cards drawn | int | N12 |
-| `cards_composed` | 28 | Memory cards composed | int | N18 |
-| `analysis_done` | 29 | Analyses performed | int | N24 |
-| `light_gained` | 30 | Inner light gained | int | N16（増） |
-| `light_spent` | 31 | Inner light spent | int | N16（減） |
-| `cards_discarded_for_light` | 32 | Cards discarded for inner light | int | N15（`LIGHT`） |
+| `cards_composed` | 28 | Memory cards constructed | int | N18 |
+| `analysis_done` | 29 | Psychoanalyses performed | int | N24 |
+| `light_gained` | 30 | Psychic Light gained | int | N16（増） |
+| `light_spent` | 31 | Psychic Light spent | int | N16（減） |
+| `cards_discarded_for_light` | 32 | Cards discarded for Psychic Light | int | N15（`LIGHT`） |
 | `cards_discarded_limit` | 33 | Cards discarded for hand limit | int | N15（`HAND_LIMIT`） |
-| `wild_tokens_used` | 34 | Wild move keys used | int | N06 の `payment` |
-| `compose_tokens_used` | 35 | Compose tokens used | int | 60 |
-| `analysis_tokens_used` | 36 | Analysis tokens used | int | 60 |
+| `wild_tokens_used` | 34 | Omni-Move Keys used | int | N06 の `payment` |
+| `compose_tokens_used` | 35 | Construction tokens used | int | 60 |
+| `analysis_tokens_used` | 36 | Psychoanalysis tokens used | int | 60 |
 | `goals_claimed` | 37 | Goal cards claimed | int | N22 |
 | `key_wisdom` | 38 | Wisdom keys (final) | int | 95（自己構成済みの鍵の本数） |
 | `key_will` | 39 | Will keys (final) | int | 95 |
