@@ -13,8 +13,11 @@ export class Layout {
     /**
      * @param {HTMLElement} root `#ir-root`
      * @param {(layout: import('./layout-math.js').LayoutName) => void} [onLayoutChange] data-layout が変わったときに呼ぶ（DOM の置き場所の切り替え）
+     * @param {import('./layout-math.js').SizeOptions} [options] 手札の枚数と観戦者かどうか
      */
-    constructor(root, onLayoutChange) {
+    constructor(root, onLayoutChange, { handCount = 0, spectator = false } = {}) {
+        this.handCount = handCount;
+        this.spectator = spectator;
         this.root = root;
         this.onLayoutChange = onLayoutChange;
         /** @type {import('./layout-math.js').LayoutName | null} */
@@ -26,6 +29,18 @@ export class Layout {
             new ResizeObserver(() => this.schedule()).observe(root);
         }
         window.addEventListener('resize', () => this.schedule());
+        this.update();
+    }
+
+    /**
+     * 手札の枚数を伝える（018 §C-4。xl・wide の手札の大きさは枚数で変わる）。大きさはすぐに変える（増えるカードを動かす前に呼ぶ）。
+     * @param {number} count
+     */
+    setHandCount(count) {
+        if (count === this.handCount) {
+            return;
+        }
+        this.handCount = count;
         this.update();
     }
 
@@ -53,7 +68,7 @@ export class Layout {
         const banner = /** @type {HTMLElement | null} */ (this.root.querySelector('.ir-game-end'));
         const bannerHeight = banner !== null && banner.textContent !== '' ? banner.offsetHeight + (parseFloat(cs.rowGap) || 0) : 0;
         const height = Math.max(0, window.innerHeight - top - bannerHeight);
-        const sizes = resolveSizes(width, height > 0 ? height : Infinity, this.layout);
+        const sizes = resolveSizes(width, height > 0 ? height : Infinity, this.layout, { handCount: this.handCount, spectator: this.spectator });
         const style = document.documentElement.style;
         style.setProperty('--ir-root-w', `${sizes.rootW}px`);
         style.setProperty('--ir-gap', `${sizes.gap}px`);

@@ -32,6 +32,7 @@ import { colorName, egoCard, faceUpMemory, meepleSprite, objectiveKey, objective
  * @property {() => boolean} animationsActive
  * @property {number | null} [me] 自分の ID（観戦者は null）
  * @property {Record<string, { name?: string, color?: string }>} [players] `gamedatas.players`（名前の行のミープルの色）
+ * @property {(count: number) => void} [onHandCount] 自分の手札の枚数が変わるときに呼ぶ（手札の大きさを決め直す。018 §C-4）
  */
 
 /**
@@ -88,6 +89,7 @@ export class PlayerAreas {
         this.animationsActive = deps.animationsActive;
         this.me = deps.me ?? null;
         this.players = deps.players ?? {};
+        this.onHandCount = deps.onHandCount ?? (() => {});
         /** @type {Map<number, PlayerStocks>} */
         this.stocks = new Map();
         /** @type {Map<number, import('./player-view-model.js').Tokens>} */
@@ -377,7 +379,12 @@ export class PlayerAreas {
         const mine = this.me === null ? undefined : this.stocks.get(this.me);
         const refs = this.me === null ? undefined : this.refs.playerAreas.get(this.me);
         const info = refs?.handInfo;
-        if (mine?.hand === null || mine?.hand === undefined || info === null || info === undefined) {
+        if (mine?.hand === null || mine?.hand === undefined) {
+            return;
+        }
+        // カードを動かし終わった後の枚数で、手札の大きさを決め直す（増えるときは addToHand が先に伝える）
+        this.onHandCount(mine.hand.getCards().length);
+        if (info === null || info === undefined) {
             return;
         }
         const state = handCountState(mine.hand.getCards().length, true);
@@ -409,6 +416,8 @@ export class PlayerAreas {
         if (hand === null || hand === undefined) {
             return;
         }
+        // 飛んでくる先の大きさがずれないように、カードを動かす前に、加えた後の枚数で大きさを決め直す（018 §C-4）
+        this.onHandCount(new Set([...hand.getCards().map((/** @type {{ id: number }} */ c) => c.id), ...refs.map((r) => toInt(r.id))]).size);
         const moves = [];
         for (const ref of refs) {
             const card = handCard(ref, this.info);

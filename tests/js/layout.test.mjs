@@ -1,13 +1,13 @@
 // U-2: レイアウトの計算・スプライトの背景指定・プレイヤーの並び（生成物 sprites.js には依存しない）。実行: npm run test:js
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AREA_CHROME, computeSizes, layoutOf, resolveSizes, RING_CELLS, RING_H_RATIO, ROOM_CARD_ASPECT, ROOM_CARD_RATIO, ROOM_CARD_VISIBLE, ROOM_OVERHANG, ROOM_SLOT, ROOM_W_MIN_BY_HEIGHT, XL_PLAYER_COL } from '../../src/modules/js/ui/layout-math.js';
+import { AREA_CHROME, computeSizes, handCardWidth, layoutOf, resolveSizes, RING_CELLS, RING_H_RATIO, ROOM_CARD_ASPECT, ROOM_CARD_RATIO, ROOM_CARD_VISIBLE, ROOM_OVERHANG, ROOM_SLOT, ROOM_W_MIN_BY_HEIGHT, XL_PLAYER_COL } from '../../src/modules/js/ui/layout-math.js';
 import { gridCellStyle, isPortraitKey, rectStyle } from '../../src/modules/js/cards/sprite-css.js';
 import { orderPlayers } from '../../src/modules/js/board/player-order.js';
 
-test('layoutOf: wide の下限（Wc ≥ 1016。W ≥ 160）・xl の下限（Wc ≥ 1564。右の列 P_x = 556 と共通の列 2c + g を除いて W ≥ 160）・medium の下限（600）。高さでは決まらない（013 §3.5.3、V-2）', () => {
-  assert.equal(layoutOf(1015, Infinity), 'medium');
-  assert.equal(layoutOf(1016, Infinity), 'wide');
+test('layoutOf: wide の下限（Wc ≥ 958。W = 160 で右の列 P ≥ 286。018 §C-3）・xl の下限（Wc ≥ 1564。右の列 P_x = 556 と共通の列 2c + g を除いて W ≥ 160）・medium の下限（600）。高さでは決まらない（013 §3.5.3、V-2）', () => {
+  assert.equal(layoutOf(957, Infinity), 'medium');
+  assert.equal(layoutOf(958, Infinity), 'wide');
   assert.equal(layoutOf(600), 'medium');
   assert.equal(layoutOf(599), 'narrow');
   // xl: floor((Wc − P_x − 5g − 2g' − (2c + g)) / 4) ≥ 160（c = 160、P_x = 3 × 176 + 2g + 12 = 556）
@@ -21,47 +21,91 @@ test('layoutOf: wide の下限（Wc ≥ 1016。W ≥ 160）・xl の下限（Wc 
 
 test('computeSizes: 高さを渡さないときは高さで抑えない（想い出カードの幅は実物どおり 0.716 W）', () => {
   const at = (/** @type {number} */ w) => computeSizes(w);
-  assert.deepEqual(pick(at(1100)), { layout: 'wide', roomW: 181, cardW: 108, landW: 160, playerCardW: 108 });
-  assert.deepEqual(pick(at(1400)), { layout: 'wide', roomW: 213, cardW: 127, landW: 160, playerCardW: 127 });
+  // wide の環は、右の列が 460 に届くまで W = 160（018 §C-3）
+  assert.deepEqual(pick(at(1100)), { layout: 'wide', roomW: 160, cardW: 96, landW: 160, playerCardW: 128 });
+  assert.deepEqual(pick(at(1400)), { layout: 'wide', roomW: 213, cardW: 127, landW: 160, playerCardW: 120 });
   assert.deepEqual(pick(at(740)), { layout: 'medium', roomW: 179, cardW: 107, landW: 150, playerCardW: 107 });
   assert.deepEqual(pick(at(600)), { layout: 'medium', roomW: 144, cardW: 86, landW: 150, playerCardW: 104 });
   assert.deepEqual(pick(at(360)), { layout: 'narrow', roomW: 85, cardW: 85, landW: 160, playerCardW: 85 });
   assert.equal(at(390).roomW, 93);
-  assert.equal(at(1100).roomCardW, 129.6);
+  assert.equal(at(1400).roomCardW, 152.5);
 });
 
-test('computeSizes: V-2 の代表的な画面（Wc、Hv）。配置・W・手札 wh・精神 cs・目標 c・自分の自我 cm・他の cp・自分の領域の幅', () => {
-  const at = (/** @type {number} */ w, /** @type {number} */ h) => computeSizes(w, h);
-  const row = (/** @type {number} */ w, /** @type {number} */ h) => {
-    const s = at(w, h);
-    return [s.layout, s.roomW, s.handCardW, s.spiritW, s.landW, s.myLandW, s.otherLandW, s.mineW];
-  };
-  // 1920 × 1080（1630、810）: W は高さ（169）と幅（(1630 − 556 − 40 − 328) / 4 = 176）の小さい方。手札 176 の 3 列
-  assert.deepEqual(row(1630, 810), ['xl', 169, 176, 144, 160, 176, 160, 556]);
-  assert.equal(at(1630, 810).roomCardW, 121.0);
-  assert.equal(at(1630, 810).playerCardW, 128);
-  // 2560 × 1440（2270、1170）: W は上限 213。大きい xl は c = 176
-  assert.deepEqual(row(2270, 1170), ['xl', 213, 176, 158, 176, 176, 176, 556]);
-  // 1440 × 900（1180、700）・1366 × 768（1080、520）: wide。高さで W = 160 に下限止め。手札は最大 190 の 5 列。自分の領域は min(Wc, 1240)
-  assert.deepEqual(row(1180, 700), ['wide', 160, 190, 144, 160, 190, 145, 1180]);
-  assert.deepEqual(row(1080, 520), ['wide', 160, 190, 144, 160, 190, 145, 1080]);
-  assert.equal(at(1080, 520).roomCardW, 114.6);
-  // 1024 × 768（1010、520）・768 × 1024（768、700）: medium。手札は最大 176 の 4 列。精神・目標は c = cs = 150
-  assert.deepEqual(row(1010, 520), ['medium', 160, 176, 150, 150, 176, 145, 1010]);
-  assert.deepEqual(row(768, 700), ['medium', 160, 176, 150, 150, 176, 145, 768]);
-  // 390 × 844（Wc = 374）・360 × 780（Wc = 344）: narrow は高さで抑えない。手札は 3 列（116・106）、精神トラックは幅いっぱい（2 cs ≤ Wc）、目標は 2 列。自我・獲得した目標は 1 段 2 枚の幅（160px 以上。016 C-3）
-  assert.deepEqual(row(374, 844), ['narrow', 89, 116, 187, 160, 184, 184, 374]);
-  assert.equal(at(374, 844).roomCardW, 63.7);
-  assert.deepEqual(row(344, 780), ['narrow', 81, 106, 172, 160, 169, 169, 344]);
-  assert.equal(at(344, 780).roomCardW, 58.0);
-  assert.deepEqual(row(390, 844), ['narrow', 93, 122, 190, 160, 192, 192, 390]);
-  assert.deepEqual(row(390, 300), ['narrow', 93, 122, 190, 160, 192, 192, 390]);
-});
-
-test('computeSizes: 手札・目標が収まる（手札の列数 × wh + 隙間 + 余白 ≤ 自分の領域の幅、精神トラックと目標の格子が Wc に収まる）', () => {
-  for (const [w, h] of [[1630, 810], [2270, 1170], [1180, 700], [1080, 520], [1010, 520], [768, 700], [600, 800], [374, 844], [344, 780]]) {
+test('computeSizes: wide の列幅 W・P は、右の列が 460 を超えてから環を高さに収まる範囲で大きくする（018 §C-3）', () => {
+  const cols = (/** @type {number} */ w, /** @type {number} */ h) => {
     const s = computeSizes(w, h);
-    const cols = s.layout === 'xl' ? 3 : s.layout === 'wide' ? 5 : s.layout === 'medium' ? 4 : 3;
+    return [s.layout, s.roomW, s.mineW];
+  };
+  assert.deepEqual(cols(958, 700), ['wide', 160, 286]);
+  assert.deepEqual(cols(974, 530), ['wide', 160, 302]);
+  assert.deepEqual(cols(1060, 498), ['wide', 160, 388]);
+  assert.deepEqual(cols(1134, 630), ['wide', 160, 462]);
+  assert.deepEqual(cols(1500, 1100), ['wide', 213, 616]);
+  // 高さが低いと環は大きくならず、右の列が広がる
+  assert.deepEqual(cols(1500, 500), ['wide', 160, 828]);
+  assert.equal(computeSizes(1500, 900).roomW, Math.min(213, Math.floor((900 - 32) / RING_H_RATIO)));
+});
+
+test('computeSizes: 018 の代表的な画面（Wc、Hv）。手札 wh と列数・自我 cm・他の cp・自己構成済み wp', () => {
+  const row = (/** @type {number} */ w, /** @type {number} */ h, handCount = 6, spectator = false) => {
+    const s = computeSizes(w, h, undefined, { handCount, spectator });
+    return [s.layout, s.mineW, s.handCardW, s.myLandW, s.otherLandW, s.playerCardW];
+  };
+  // 1920 × 1080: xl。6 枚まで 176 の 3 列、7〜8 枚は 130 の 4 列
+  assert.deepEqual(row(1630, 810, 0), ['xl', 556, 176, 176, 160, 128]);
+  assert.deepEqual(row(1630, 810, 6), ['xl', 556, 176, 176, 160, 128]);
+  assert.deepEqual(row(1630, 810, 7), ['xl', 556, 130, 176, 160, 128]);
+  assert.deepEqual(row(1630, 810, 8), ['xl', 556, 130, 176, 160, 128]);
+  // 1440 × 900: wide。6 枚まで 144 の 3 列、7〜8 枚は 106 の 4 列
+  assert.deepEqual(row(1134, 630, 6), ['wide', 462, 144, 148, 148, 106]);
+  assert.deepEqual(row(1134, 630, 8), ['wide', 462, 106, 148, 148, 106]);
+  // 1366 × 768: 120 の 3 列（7 枚目からはスクロール）。自我は 1 段 2 枚の 176
+  assert.deepEqual(row(1060, 498, 6), ['wide', 388, 120, 176, 160, 120]);
+  assert.deepEqual(row(1060, 498, 8), ['wide', 388, 120, 176, 160, 120]);
+  // 1280 × 800: 91 の 3 列
+  assert.deepEqual(row(974, 530, 6), ['wide', 302, 91, 147, 160, 91]);
+  // 観戦者の wide は、他プレイヤーの領域の幅が P
+  assert.deepEqual(row(974, 530, 0, true), ['wide', 302, 91, 147, 147, 91]);
+  // 2560 × 1440
+  assert.deepEqual(row(2270, 1170, 8), ['xl', 556, 176, 176, 176, 128]);
+  // medium・narrow の手札は枚数に依らない
+  assert.deepEqual(row(768, 700, 9), ['medium', 768, 176, 176, 145, 104]);
+  assert.deepEqual(row(374, 844, 9), ['narrow', 374, 116, 184, 184, 89]);
+});
+
+test('handCardWidth: 収まらないときは幅 90 以上の最大の列数（3 列以上）。収まれば列数が増えても全部見える', () => {
+  // 9 枚: 収まる列数が無ければスクロール
+  assert.equal(handCardWidth(388, 498, 8, 9), 120);
+  // 9 枚: 1920×1080 は 4 列の 3 段で収まる。13 枚は 4 列だと 4 段になるので 5 列の 102
+  assert.equal(handCardWidth(556, 810, 8, 9), 130);
+  assert.equal(handCardWidth(556, 810, 8, 13), 102);
+  // 3 列でも 90 に届かない幅
+  assert.equal(handCardWidth(286, 300, 8, 6), 86);
+  // 高さに制限が無ければ上限の 176
+  assert.equal(handCardWidth(556, Infinity, 8, 12), 176);
+});
+
+test('computeSizes: V-2 の代表的な画面（Wc、Hv）。W・精神 cs・目標 c・部屋の想い出カード', () => {
+  const row = (/** @type {number} */ w, /** @type {number} */ h) => {
+    const s = computeSizes(w, h);
+    return [s.layout, s.roomW, s.spiritW, s.landW];
+  };
+  assert.deepEqual(row(1630, 810), ['xl', 169, 144, 160]);
+  assert.equal(computeSizes(1630, 810).roomCardW, 121.0);
+  assert.deepEqual(row(2270, 1170), ['xl', 213, 158, 176]);
+  assert.deepEqual(row(1134, 630), ['wide', 160, 144, 160]);
+  assert.equal(computeSizes(1060, 498).roomCardW, 114.6);
+  assert.deepEqual(row(768, 700), ['medium', 160, 150, 150]);
+  assert.deepEqual(row(374, 844), ['narrow', 89, 187, 160]);
+  assert.equal(computeSizes(374, 844).roomCardW, 63.7);
+  assert.deepEqual(row(344, 780), ['narrow', 81, 172, 160]);
+  assert.equal(computeSizes(344, 780).roomCardW, 58.0);
+});
+
+test('computeSizes: 手札・目標が収まる（最低の列数 × wh + 隙間 + 余白 ≤ 自分の領域の幅、精神トラックと目標の格子が Wc に収まる）', () => {
+  for (const [w, h] of [[1630, 810], [2270, 1170], [1180, 700], [1060, 498], [958, 520], [768, 700], [600, 800], [374, 844], [344, 780]]) {
+    const s = computeSizes(w, h, undefined, { handCount: 8 });
+    const cols = s.layout === 'medium' ? 4 : s.layout === 'narrow' ? 3 : 2;
     assert.ok(cols * s.handCardW + (cols - 1) * s.gap + AREA_CHROME <= s.mineW, `${w}: 手札 ${cols} 列`);
     assert.ok(2 * s.spiritW <= s.rootW, `${w}: 精神トラック`);
     assert.ok(2 * s.landW + s.gap <= s.rootW, `${w}: 目標の格子`);
@@ -69,6 +113,7 @@ test('computeSizes: 手札・目標が収まる（手札の列数 × wh + 隙間
     assert.ok(s.landW >= 137, `${w}: c = ${s.landW}`);
     if (s.layout === 'xl' || s.layout === 'wide') {
       assert.ok(s.spiritW >= 140, `${w}: cs = ${s.spiritW}`);
+      assert.ok(s.myLandW >= 137, `${w}: cm = ${s.myLandW}`);
     }
   }
 });
@@ -108,9 +153,9 @@ test('resolveSizes: 大きい配置へ変えるのは幅が 24px 狭くても同
   assert.equal(resolveSizes(1575, 810, 'xl').layout, 'xl');
   // 小さい配置へはすぐ変える（xl から、境目の 1 px 下で wide）
   assert.equal(resolveSizes(1563, 810, 'xl').layout, 'wide');
-  // medium から wide（1016）、narrow から medium（600）も同様
-  assert.equal(resolveSizes(1020, 520, 'medium').layout, 'medium');
-  assert.equal(resolveSizes(1040, 520, 'medium').layout, 'wide');
+  // medium から wide（958）、narrow から medium（600）も同様
+  assert.equal(resolveSizes(960, 520, 'medium').layout, 'medium');
+  assert.equal(resolveSizes(982, 520, 'medium').layout, 'wide');
   assert.equal(resolveSizes(610, 800, 'narrow').layout, 'narrow');
   assert.equal(resolveSizes(624, 800, 'narrow').layout, 'medium');
 });

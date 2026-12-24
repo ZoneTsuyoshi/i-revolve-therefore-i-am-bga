@@ -181,7 +181,8 @@ export function buildBoard(host, { players = {}, playerOrder = [], me = null } =
 }
 
 /**
- * 領域の上から: 名前の行（ミープル・名前・N / 20）→ 上の行（初期自我・強化自我・獲得した目標・トークン）→ 手札のレール（自分だけ）→ 自己構成済みのレール。
+ * 領域の上から（018 §C-1）: 自分は、名前の行（ミープル・名前・N / 20）→ トークンの行 → 手札のレール → 上の行（初期自我・強化自我・獲得した目標）→ 自己構成済みのレール。
+ * 他プレイヤーは、名前の行 → 上の行（初期自我・強化自我・獲得した目標・トークン）→ 自己構成済みのレール。
  * 領域は箱で囲まない（011 §4.1）。手番は BGA 標準のパネルの強調とステータスバーで示す。
  * 強化自我の枠と獲得した目標の欄は、持つまで `hidden`（場所を取らない。010 §5.2）。他プレイヤーは手札のマットを持たない（枚数はパネルだけ。010 §4）。
  * @param {number} playerId
@@ -210,8 +211,9 @@ function buildPlayerArea(playerId, player, mine) {
     const meeple = el('span', { class: 'ir-player-meeple', attrs: { 'aria-hidden': 'true' } });
     const name = el('span', { class: 'ir-player-name' }, [player.name ?? '']);
     const score = el('span', { class: 'ir-player-score', attrs: { ...tipAttrs(_('Construction Score')), 'aria-label': _('Construction Score') } }, ['0 / 20']);
-    // レールの上端の線に載るラベル（文字そのものが名前。title は付けない）。手札は警告が横に並ぶ
-    const handTitle = el('div', { class: 'ir-rail-title' }, [el('span', { class: 'ir-rail-label' }, [_('Hand')]), ...(handWarn === null ? [] : [handWarn])]);
+    // レールの上端の線に載るラベル（文字そのものが名前。title は付けない）。手札は警告が横に並び、右端にボタンの置き場がある（018 §C-1）
+    const handName = el('div', { class: 'ir-rail-name' }, [el('span', { class: 'ir-rail-label' }, [_('Hand')]), ...(handWarn === null ? [] : [handWarn])]);
+    const handTitle = el('div', { class: 'ir-rail-title' }, [handName, ...(handActions === null ? [] : [handActions])]);
     // 自分の自己構成済みは xl で領域の外（全幅の行）へ移るので、同じ持ち主の部品だと分かるラベルにする（013 §3.5.1）
     const composedTitle = el('div', { class: 'ir-rail-title' }, [el('span', { class: 'ir-rail-label' }, [mine ? _('Your constructed cards') : _('Constructed')])]);
     const composedZone = el('div', { class: 'ir-rail ir-zone ir-zone-composed', attrs: { role: 'group', 'aria-label': _('Constructed') } }, [
@@ -219,15 +221,19 @@ function buildPlayerArea(playerId, player, mine) {
         composed,
         ...(under === null ? [] : [under]),
     ]);
+    // 手札と自己構成済みは、レールのラベルと薄いマットの色合いで分ける（作者指示。010 No.3、011 §1.2）
+    const handZone = hand === null ? null : el('div', { class: 'ir-rail ir-zone ir-zone-hand', attrs: { role: 'group', 'aria-label': _('Hand') } }, [handTitle, hand]);
+    // 自分の領域は、手札を盤面と一度に見られるように、トークンと手札を自我より先に置く（018 §C-1。読み上げとタブの順もそろうように DOM の順で並べる）
+    const body = handZone === null
+        ? [el('div', { class: 'ir-player-top' }, [ego, enhEgo, ownedGoals, tokens])]
+        : [tokens, handZone, el('div', { class: 'ir-player-top' }, [ego, enhEgo, ownedGoals])];
     const area = el('section', {
         id: `ir-player-area-${playerId}`,
         class: `ir-player-area${mine ? ' ir-mine' : ''}`,
         data: { player: int(playerId) },
     }, [
         el('header', { class: 'ir-player-header', data: { color: colorName(player.color) } }, [meeple, name, score]),
-        el('div', { class: 'ir-player-top' }, [ego, enhEgo, ownedGoals, tokens]),
-        // 手札と自己構成済みは、レールのラベルと薄いマットの色合いで分ける（作者指示。010 No.3、011 §1.2）
-        ...(hand === null || handActions === null ? [] : [el('div', { class: 'ir-rail ir-zone ir-zone-hand', attrs: { role: 'group', 'aria-label': _('Hand') } }, [handTitle, handActions, hand])]),
+        ...body,
         composedZone,
     ]);
     return { area, ego, enhEgo, tokens, ownedGoals, hand, handActions, handWarn, handInfo, under, composed, composedZone, meeple, score };
