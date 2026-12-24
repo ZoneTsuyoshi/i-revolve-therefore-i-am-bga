@@ -2,6 +2,7 @@
  * レイアウトの切り替え（仕様書 009 §2.1・§2.4）。`@media` ではなく、`#ir-root` の実際の幅を ResizeObserver で測り、
  * `data-layout`（xl / wide / medium / narrow。010 §3）を `#ir-root` に、サイズの CSS 変数を `:root` に入れる。
  * 幅 Wc は `#ir-root` の内容の幅（左右の余白 8px を除く）、見える高さ Hv は `window.innerHeight` から `#ir-root` の上端（ページの先頭からの位置）を引いた値。
+ * 上端は、その窓の大きさで見たいちばん小さい値を使う（018 §C-4）。読み込み中だけ出る帯が消えたら大きくし、帯やステータスバーの折り返しで下がっても小さくしない。
  * `:root` に入れるのは、アニメーション中のカードが `body` 直下の animation-surface へ移されても大きさが変わらないようにするため（003 §6.2）。
  * © だんじり協奏曲 (Danjiri Concerto) https://x.com/danjiriconcerto
  */
@@ -25,8 +26,14 @@ export class Layout {
         /** @type {number | null} */
         this.timer = null;
         this.lastWidth = 0;
+        /** この窓の大きさになってから見た、`#ir-root` のいちばん小さい上端 */
+        this.minTop = Infinity;
+        this.viewport = '';
         if (typeof ResizeObserver !== 'undefined') {
-            new ResizeObserver(() => this.schedule()).observe(root);
+            // body も見る: 盤面の上の帯が出入りしても `#ir-root` の大きさは変わらないが、body の高さは変わる
+            const observer = new ResizeObserver(() => this.schedule());
+            observer.observe(root);
+            observer.observe(document.body);
         }
         window.addEventListener('resize', () => this.schedule());
         this.update();
@@ -63,7 +70,16 @@ export class Layout {
         const width = measured > 0 ? measured : this.lastWidth || window.innerWidth;
         this.lastWidth = width;
         // Hv: ページの先頭から #ir-root の上端まで（トップバー・ステータスバー）を、見える高さから引く
-        const top = rect.top + window.scrollY;
+        const viewport = `${window.innerWidth}x${window.innerHeight}`;
+        if (viewport !== this.viewport) {
+            this.viewport = viewport;
+            this.minTop = Infinity;
+        }
+        const currentTop = rect.top + window.scrollY;
+        if (measured > 0) {
+            this.minTop = Math.min(this.minTop, currentTop);
+        }
+        const top = Number.isFinite(this.minTop) ? this.minTop : currentTop;
         // 終局の理由の帯（016 B-13）が出ている間は、回廊がその下にずれるので、帯と間隔の分も引く。帯が出ると root の高さが変わり、もう一度ここに来る
         const banner = /** @type {HTMLElement | null} */ (this.root.querySelector('.ir-game-end'));
         const bannerHeight = banner !== null && banner.textContent !== '' ? banner.offsetHeight + (parseFloat(cs.rowGap) || 0) : 0;

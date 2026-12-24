@@ -130,6 +130,69 @@ async function checkTips(page, context, mobile, shotBase) {
   return warnings;
 }
 
+/**
+ * 検査 19（018 §C-4）: 読み込みの間だけ盤面の上に出る帯（BGA の `#connect_status` など）が消えたら、手札の大きさを帯なしと同じにする。
+ * 帯がもう一度出ても変えない。
+ * @param {import('playwright-core').Browser} browser
+ * @param {string} pageUrl
+ * @returns {Promise<string[]>}
+ */
+async function checkBand(browser, pageUrl) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 - BROWSER_CHROME_HEIGHT }, deviceScaleFactor: 1 });
+  /** @returns {Promise<{ page: import('playwright-core').Page, hand: () => Promise<string> }>} */
+  const open = async (/** @type {boolean} */ band) => {
+    const page = await context.newPage();
+    if (band) {
+      // #page-title が読まれた時点（ゲームの JS より前）で、その前に帯を置く
+      await page.addInitScript(() => {
+        const observer = new MutationObserver(() => {
+          const title = document.getElementById('page-title');
+          if (title !== null) {
+            observer.disconnect();
+            const div = document.createElement('div');
+            div.id = 'pv-band';
+            div.style.height = '100px';
+            title.before(div);
+          }
+        });
+        observer.observe(document, { childList: true, subtree: true });
+      });
+    }
+    await page.goto(pageUrl);
+    await page.waitForFunction(() => document.documentElement.dataset.ready === '1', null, { timeout: 30000 });
+    await page.waitForTimeout(300);
+    return { page, hand: () => page.evaluate(() => document.documentElement.style.getPropertyValue('--ir-wh')) };
+  };
+  try {
+    const expected = await (await open(false)).hand();
+    const { page, hand } = await open(true);
+    const withBand = await hand();
+    await page.evaluate(() => document.getElementById('pv-band')?.remove());
+    await page.waitForTimeout(200);
+    const removed = await hand();
+    await page.evaluate(() => {
+      const div = document.createElement('div');
+      div.style.height = '100px';
+      document.getElementById('page-title')?.before(div);
+    });
+    await page.waitForTimeout(200);
+    const again = await hand();
+    const warnings = [];
+    if (withBand === expected) {
+      warnings.push(`帯があっても手札の幅が同じ（${withBand}）ので、検査になっていない`);
+    }
+    if (removed !== expected) {
+      warnings.push(`帯が消えた後の手札の幅が ${removed}（帯なしは ${expected}）`);
+    }
+    if (again !== removed) {
+      warnings.push(`帯がもう一度出ると手札の幅が変わる（${removed} → ${again}）`);
+    }
+    return warnings;
+  } finally {
+    await context.close();
+  }
+}
+
 /** @returns {{ fixture: string[], size: string[], theme: string[], spectator: boolean, strict: boolean, tips: boolean, tipShots: boolean, captions?: string, lang: string }} */
 function parseArgs() {
   const result = { lang: 'en', fixture: /** @type {string[]} */ ([]), size: /** @type {string[]} */ ([]), theme: /** @type {string[]} */ ([]), spectator: false, strict: false, tips: true, tipShots: false };
@@ -187,9 +250,9 @@ const layoutNotes = [];
 /** @type {string[]} */
 const layoutWarnings = [];
 /** 検査番号 → 警告（011 §9.2） */
-const CHECK_TITLES = { 2: '浮いた要素（fixed / sticky）', 3: '32px 未満の操作要素', 4: 'title 属性', 5: '12px 未満の文字', 6: '入れ子のスクロール', 7: 'ツールチップの位置・大きさ', 8: '角丸 3px 超（許可した部品以外）', 10: '英語名が他の文字・カードと重なる', 11: 'アイコンの見かけが 18px 未満', 12: 'パネルのアイコンと値が重なる', 13: '扉が床の下半分を覆う', 14: '面の層（表のカードに有る・裏向きに無い）', 15: 'ミープルが部屋のカード・床の文字に重なる', 16: '部屋の錠前のアイコンが印刷の錠前を覆わない', 9: 'ir-off を押してもメッセージが出ない', 17: '個数の札がトークンの絵を覆う', 18: '手札が画面の高さに収まらない' };
+const CHECK_TITLES = { 2: '浮いた要素（fixed / sticky）', 3: '32px 未満の操作要素', 4: 'title 属性', 5: '12px 未満の文字', 6: '入れ子のスクロール', 7: 'ツールチップの位置・大きさ', 8: '角丸 3px 超（許可した部品以外）', 10: '英語名が他の文字・カードと重なる', 11: 'アイコンの見かけが 18px 未満', 12: 'パネルのアイコンと値が重なる', 13: '扉が床の下半分を覆う', 14: '面の層（表のカードに有る・裏向きに無い）', 15: 'ミープルが部屋のカード・床の文字に重なる', 16: '部屋の錠前のアイコンが印刷の錠前を覆わない', 9: 'ir-off を押してもメッセージが出ない', 17: '個数の札がトークンの絵を覆う', 18: '手札が画面の高さに収まらない', 19: '盤面の上の帯の出入りで手札の大きさがずれる' };
 /** @type {Record<string, string[]>} */
-const checkWarnings = { 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [], 11: [], 12: [], 13: [], 14: [], 15: [], 16: [], 17: [], 18: [] };
+const checkWarnings = { 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [], 11: [], 12: [], 13: [], 14: [], 15: [], 16: [], 17: [], 18: [], 19: [] };
 let count = 0;
 try {
   for (const fixture of fixtures) {
@@ -288,6 +351,12 @@ try {
         }
         await context.close();
       }
+    }
+  }
+  // 検査 19 は 1 場面だけ（手札が少なく、帯の分で手札の幅が変わる 4p-early の 1440×900）
+  if (fixtures.includes('4p-early') && sizes.includes('1440x900')) {
+    for (const w of await checkBand(browser, `${url}/scripts/preview/index.html?fixture=4p-early`)) {
+      checkWarnings[19].push(`[4p-early 1440x900] ${w}`);
     }
   }
 } finally {
