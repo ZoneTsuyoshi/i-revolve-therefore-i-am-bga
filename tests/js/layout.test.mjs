@@ -85,6 +85,12 @@ test('handCardWidth: 収まらないときは幅 90 以上の最大の列数（3
   assert.equal(handCardWidth(556, Infinity, 8, 12), 176);
 });
 
+test('handCardWidth: P = 345（BGA の 1280×800）はトークンの行が 1 段。342 未満は 2 段の分を引く（018 §C-4）', () => {
+  assert.equal(handCardWidth(345, 827, 8, 6), 162);
+  assert.equal(handCardWidth(342, 827, 8, 6), 161);
+  assert.equal(handCardWidth(341, 827, 8, 6), 104);
+});
+
 test('computeSizes: V-2 の代表的な画面（Wc、Hv）。W・精神 cs・目標 c・部屋の想い出カード', () => {
   const row = (/** @type {number} */ w, /** @type {number} */ h) => {
     const s = computeSizes(w, h);
