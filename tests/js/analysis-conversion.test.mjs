@@ -50,7 +50,7 @@ test('A-12: 変換すれば払えるときの題。取り消せるかどうか�
   }
   const s = screen();
   s.state.onEnteringState(args({ hand: convertible.slice(0, 2), cancelReturns: false }), true);
-  assert.equal(s.out.title, '${you} cannot pay for any psychoanalysis now');
+  assert.equal(s.out.title, '${you} cannot pay for any Psychoanalysis now');
 });
 
 test('A-12: 変換の後は払えるかを計算し直し、進み先が選べるようになる', () => {

@@ -33,8 +33,8 @@ class TurnEnd extends GameState
             $game,
             id: StateId::TURN_END,
             type: StateType::ACTIVE_PLAYER,
-            description: clienttranslate('${actplayer} may claim a goal card before the turn ends'),
-            descriptionMyTurn: clienttranslate('${you} may claim a goal card before the turn ends'),
+            description: clienttranslate('${actplayer} may claim a Goal card before the turn ends'),
+            descriptionMyTurn: clienttranslate('${you} may claim a Goal card before the turn ends'),
             transitions: [
                 Transition::DONE => StateId::NEXT_TURN,
                 Transition::GAME_END => StateId::GAME_END,

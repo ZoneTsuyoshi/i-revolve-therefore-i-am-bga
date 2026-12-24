@@ -19,9 +19,9 @@ export function gameEndText(reason, winnerId, winnerName) {
     }
     let template;
     switch (reason) {
-        case 'FRAGMENTS': template = _('${player_name} wins by gathering fragments'); break;
-        case 'INSTANT_MEMORY': template = _('${player_name} wins by a fleeting recollection'); break;
-        case 'APEX_OF_PSYCHE': template = _('${player_name} wins by reaching the apex of the psyche'); break;
+        case 'FRAGMENTS': template = _('${player_name} wins with Gathered Fragments'); break;
+        case 'INSTANT_MEMORY': template = _('${player_name} wins with Fleeting Recollection'); break;
+        case 'APEX_OF_PSYCHE': template = _('${player_name} wins with Pinnacle of the Mind'); break;
         default: template = _('${player_name} wins');
     }
     // 置き換えは関数で（名前の中の `$&` などを展開しない）

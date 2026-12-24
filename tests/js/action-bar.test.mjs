@@ -137,7 +137,7 @@ test('pickTokens: 使えないトークンは「選べる」の枠を出さな�
   let used = 0;
   areas.pickTokens({
     compose: { canAdd: true, count: 0, plus: false, tooltip: 'use', onAdd: () => { used += 1; } },
-    analysis: { canAdd: false, count: 0, plus: false, tooltip: 'You have no psychoanalysis token', onAdd: () => { used += 10; } },
+    analysis: { canAdd: false, count: 0, plus: false, tooltip: 'You have no Psychoanalysis token', onAdd: () => { used += 10; } },
   });
   assert.equal(token('compose').hasClass('ir-can'), true);
   assert.equal(token('compose').querySelector('.ir-token-plus'), null);
@@ -145,5 +145,5 @@ test('pickTokens: 使えないトークンは「選べる」の枠を出さな�
   token('compose').fire('click');
   token('analysis').fire('click');
   assert.equal(used, 1);
-  assert.equal(token('analysis').getAttribute('data-ir-tip-text'), 'You have no psychoanalysis token');
+  assert.equal(token('analysis').getAttribute('data-ir-tip-text'), 'You have no Psychoanalysis token');
 });

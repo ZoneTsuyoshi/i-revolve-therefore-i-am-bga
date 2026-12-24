@@ -48,7 +48,7 @@
 006 §5.6 の 81 `TurnEnd`（ターン終了時に条件を満たす目標 O004 を獲得するか、終えるか）に、画面のコードが無かった。O004 を獲得できる状況でターンを終えるたびに、文だけが出て止まる。
 
 - 状態クラス `TurnEndState` を足す。ボタンは [End turn]（赤。`actEndTurn`）。目標の獲得と心光への変換は、ほかの状態と同じフリーアクションとして出る。
-- 獲得できる目標があるときの文は「${you} may claim a goal card before the turn ends」、無くなったら（獲得した・変換で条件を外れた）「${you} may end the turn」。
+- 獲得できる目標があるときの文は「${you} may claim a Goal card before the turn ends」、無くなったら（獲得した・変換で条件を外れた）「${you} may end the turn」。
 - プレイヤーが操作する PHP の状態のすべてに画面があることを、テストで確かめる。
 
 #### B-2. 山札の一番上の裏面（錠前）が古いまま

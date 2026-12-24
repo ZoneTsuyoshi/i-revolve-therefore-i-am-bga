@@ -103,7 +103,7 @@ export class AnalysisState extends ActionState {
    */
   cannotPayTitle(board) {
     if (!canPayAfterConversion(board)) {
-      return _('${you} cannot pay for any psychoanalysis now');
+      return _('${you} cannot pay for any Psychoanalysis now');
     }
     return board.cancelReturns
       ? _('${you} may discard cards for Psychic Light to pay, or cancel')

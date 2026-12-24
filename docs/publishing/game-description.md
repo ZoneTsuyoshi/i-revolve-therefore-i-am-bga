@@ -44,7 +44,7 @@ Will you remain here, or cross over into the beyond? This is your one chance to 
 
 BGA の公式ドキュメント <https://doc.studio.boardgamearena.com/framework-documentation/game-metadata/metadata/> によると、Description はゲームの紹介ページに出る短い紹介文で、段落の配列として入力する。各段落は書式なしのプレーンテキスト（HTML・強調なし）で、全体の目安は 100〜150 語。BGG 用の長文（上の節）は長すぎるため、BGA 用に短くした版を用意した（2026-11-26 確認）。用語は下の「用語の英訳案」の表に合わせた。
 
-管理画面では段落ごとに 1 行ずつ入力するため、段落ごとに別のコードブロックで載せる。
+管理画面では段落ごとに 1 行ずつ入力するため、段落ごとに別のコードブロックで載せる。「訳」は、BGA の翻訳画面に入れた日本語（2026-12-24。言い回しは公式サイトのストーリーに合わせた）。英語を変えたら、訳も入れ直す。
 
 段落 1:
 
@@ -52,7 +52,7 @@ BGA の公式ドキュメント <https://doc.studio.boardgamearena.com/framework
 You were once someone. Now you wander the Psycho Cloister, a labyrinth of the mind where many personalities circle in search of themselves. Only one ego can be established, and establishing yours means losing every other.
 ```
 
-訳: かつて君は誰かだった。いま君は精神回廊（サイコ・クロイスター）をさまよう。そこは、数多の人格が自分自身を求めて廻る心の迷宮だ。確立できる自我はただ一つ。君の自我を確立することは、ほかのすべてを失うことを意味する。
+訳: あなたは、かつて誰かだった。いま、あなたは精神回廊《サイコ・クロイスター》をさまよっている。そこは、数多の人格が己を求めて廻る、心の迷宮。確立可能な自我はただ一つ。自我の確立は、他の自我の喪失を意味する。
 
 段落 2:
 
@@ -60,7 +60,7 @@ You were once someone. Now you wander the Psycho Cloister, a labyrinth of the mi
 Each turn, guide your personality clockwise around a ring of twelve rooms, paying keys to enter each one. Flip the Memory card in the room where you stop to trigger its recall effect, then take it into your hand and use the room's floor action. Construct Memory cards to build an engine of keys and effects, and use Psychoanalysis to climb the Mind Track.
 ```
 
-訳: 毎ターン、人格を 12 の部屋の環に沿って時計回りに進め、部屋に入るたびに鍵を支払う。止まった部屋の想い出カードを表にして想起効果を発動し、それを手札に加えて、その部屋の床アクションを行う。想い出カードを自己構成して鍵と効果のエンジンを作り、精神分析で精神トラックを登っていく。
+訳: 毎ターン、12 の部屋が環状に並んだ回廊を、鍵を支払いながら時計回りに進みます。止まった部屋の想い出カードを表向きにして想起効果を発動し、そのカードを手札に加え、部屋の床アクションを行います。想い出カードを自己構成して鍵と効果のエンジンを組み上げ、精神分析で精神トラックの階層を上げていきましょう。
 
 段落 3:
 
@@ -68,7 +68,7 @@ Each turn, guide your personality clockwise around a ring of twelve rooms, payin
 Three paths lead to instant victory: enter every room in a single turn, reach a Construction Score of 20, or climb to the fifth tier of the Mind Track. But if either Memory deck runs out, nobody wins.
 ```
 
-訳: 即時勝利への道は 3 つ。1 ターンですべての部屋に入る、自己構成スコア 20 に達する、精神トラックの第五階層まで登る。ただし、どちらかの想い出の山札が尽きたら、誰も勝てない。
+訳: 即座に勝利する道は 3 つ。1 ターンですべての部屋に入る「刹那の追憶」、自己構成スコアを 20 以上にする「断片の結集」、精神トラックの第五階層に達する「心理の極致」です。ただし、想い出の山札がどちらか 1 つでも尽きると、全員が敗北します。
 
 語数は 3 段落の合計で約 140 語（目安の 100〜150 語に収まる）。
 

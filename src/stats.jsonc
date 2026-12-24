@@ -11,8 +11,8 @@
     "player": {
         "final_score": { "id": 20, "name": "Construction Score", "type": "int" },
         "memory_score": { "id": 21, "name": "Score: Memory cards", "type": "int" },
-        "objective_score": { "id": 22, "name": "Score: goal cards", "type": "int" },
-        "final_tier": { "id": 23, "name": "Final psyche tier", "type": "int" },
+        "objective_score": { "id": 22, "name": "Score: Goal cards", "type": "int" },
+        "final_tier": { "id": 23, "name": "Final Mind Track tier", "type": "int" },
         "turns_taken": { "id": 24, "name": "Turns taken", "type": "int" },
         "rooms_entered": { "id": 25, "name": "Rooms entered", "type": "int" },
         "rooms_skipped": { "id": 26, "name": "Rooms skipped", "type": "int" },
@@ -37,6 +37,6 @@
 
     // end_reason の表示名（値 0 は終了条件が成立しなかった場合）
     "value_labels": {
-        "11": ["-", "Fragments", "Fleeting recollection", "Apex of the psyche", "Deck ran out"]
+        "11": ["-", "Gathered Fragments", "Fleeting Recollection", "Pinnacle of the Mind", "Deck ran out"]
     }
 }

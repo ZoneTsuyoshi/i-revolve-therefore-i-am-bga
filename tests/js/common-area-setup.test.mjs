@@ -192,16 +192,16 @@ test('016 B-13: 終局の理由は、通知 gameEnded と、終局後の読み�
 
   const reload = build({});
   reload.common.setup({ ...gamedatas(), gameEnd: { reason: 'FRAGMENTS', winnerId: P2, results: [] } });
-  assert.equal(gameEndOf(reload.board).textContent, 'Bob wins by gathering fragments');
+  assert.equal(gameEndOf(reload.board).textContent, 'Bob wins with Gathered Fragments');
 });
 
 test('016 B-13: 理由ごとの文はサーバーの通知と同じ英語', () => {
   const cases = /** @type {const} */ ([
     ['DECK_OUT', null, 'The Memory deck ran out. Everyone loses'],
     ['OTHER', null, 'The game ends. Everyone loses'],
-    ['FRAGMENTS', 'Alice', 'Alice wins by gathering fragments'],
-    ['INSTANT_MEMORY', 'Alice', 'Alice wins by a fleeting recollection'],
-    ['APEX_OF_PSYCHE', 'Alice', 'Alice wins by reaching the apex of the psyche'],
+    ['FRAGMENTS', 'Alice', 'Alice wins with Gathered Fragments'],
+    ['INSTANT_MEMORY', 'Alice', 'Alice wins with Fleeting Recollection'],
+    ['APEX_OF_PSYCHE', 'Alice', 'Alice wins with Pinnacle of the Mind'],
     ['OTHER', 'A$&b', 'A$&b wins'],
   ]);
   for (const [reason, name, text] of cases) {
