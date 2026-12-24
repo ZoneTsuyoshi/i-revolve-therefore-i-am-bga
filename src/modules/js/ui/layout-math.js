@@ -28,8 +28,8 @@ export const HAND_W_MIN = 90;
 export const HAND_COUNT_MIN = 6;
 /** xl・wide の右の列で、手札より上にあるもの（名前の行・トークンの行・レール）の高さ（px。プレビューで実測。018 §C-4） */
 export const HAND_FIXED_H = 134;
-/** 右の列の幅 P がこれ未満だと、トークンの行が 2 段に折り返す（px。プレビューで実測した 1 段の幅は約 352） */
-export const TOKENS_WRAP_BELOW = 356;
+/** 右の列の幅 P がこれ未満だと、トークンの行が 2 段に折り返す（px。実測した 1 段の幅は約 338 = 58.8 × 5 + 隙間 11 × 4。余裕を足す） */
+export const TOKENS_WRAP_BELOW = 342;
 /** トークンの行が折り返して増える 1 段の高さ（px。実測: トークン 40 + 行の隙間 4） */
 export const TOKENS_ROW_H = 44;
 /** xl の右の列（自分の領域）の幅 P_x = 3 × 176 + 2g + AREA_CHROME（013 §3.5.3。旧 548） */

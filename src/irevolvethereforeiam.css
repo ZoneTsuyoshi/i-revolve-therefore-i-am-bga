@@ -725,14 +725,14 @@ body::before {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 12px;
+    gap: 4px 11px;
 }
 
 .ir-token {
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
     min-height: 40px;
     color: var(--ir-ink);
 }
@@ -765,7 +765,7 @@ body::before {
 .ir-token .ir-token-badge {
     position: absolute;
     bottom: -20px;
-    left: -12px;
+    left: -13px;
     z-index: 2;
     display: flex;
     align-items: flex-start;
