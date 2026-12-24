@@ -155,5 +155,5 @@ BGA の審査の指摘 5（カードの文字が小さい）への対応とし�
 | BGA のライセンス確認（作者が権利者であることを BGA に示す。[Pre-release checklist](https://en.doc.boardgamearena.com/Pre-release_checklist)） | アルファ申請まで | 公式サイトに告知を公開（2026-10-22）。X への投稿と申請フォームの送信は作者（手順と記入例は [publishing/bga-license.md](publishing/bga-license.md)） |
 | 英語版ルールブック（PDF）の公開。手元で `npm run prepare:rulebook-en`（初回だけ）→ `npm run build:rulebook-en` を実行すると `build/rulebook-en/I-Revolve-Therefore-I-Am-Rulebook-EN.pdf` ができる（原本の図版を含むため PDF はコミットしていない）。確認事項と回答は [publishing/rulebook-en.md](publishing/rulebook-en.md) の「作者に確認したい点」 | 公開するとき | 済（2026-11-27）。作者が確認し（8 件とも案のとおり）、公式サイトの英語ページにリンクを足した |
 | Studio での確認（[publishing/alpha-studio-check.md](publishing/alpha-studio-check.md)。012〜014 の変更点に絞った 30 分以内の一覧。管理画面の Reload〔gamepreferences〕から始める） | 審査の依頼の前 | 未（作者） |
-| 日本語訳の入力（`npm run build:translations-ja` の CSV の日本語の案を直し、BGA の翻訳画面へ入れる。手順と未確認の点は [publishing/translations-ja.md](publishing/translations-ja.md)。Beta 後の翻訳者の作業になる見込みで、Alpha の前に必須ではない） | Beta の前後 | 案は用意済み（作者が確認）。入力は未 |
+| 日本語訳の入力（BGA の翻訳画面。手順と記録は [publishing/translations-ja.md](publishing/translations-ja.md)。作者の指示でエージェントが入力する） | Beta の前後 | 410 件を入力済み（2026-12-24）。残り 228 件は、新しい版を本番に上げた後 |
 | BGA の Public Alpha の審査の依頼（文面と送る前の確認事項は [publishing/alpha-request.md](publishing/alpha-request.md)。Pre-release checklist の未対応は同書の表） | Studio での確認の後 | 未（作者） |
