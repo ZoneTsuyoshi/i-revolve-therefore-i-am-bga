@@ -117,6 +117,13 @@ export function collectJsoncStrings(root = ROOT) {
   };
   walkObj('gameoptions.jsonc', read('gameoptions.jsonc'), [], ['name', 'description', 'tmdisplay']);
   walkObj('gamepreferences.jsonc', read('gamepreferences.jsonc'), [], ['name']);
-  walkObj('stats.jsonc', read('stats.jsonc'), [], ['name']);
+  const stats = read('stats.jsonc');
+  walkObj('stats.jsonc', stats, [], ['name']);
+  // value_labels は統計の値の表示名（ID → 文字列の配列）。これも翻訳画面に出る
+  for (const [id, labels] of Object.entries(stats.value_labels ?? {})) {
+    labels.forEach((en, i) => {
+      if (en !== '') out.push({ en, file: 'src/stats.jsonc', path: `value_labels.${id}.${i}` });
+    });
+  }
   return out;
 }

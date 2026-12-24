@@ -719,9 +719,9 @@ final class Notification
         $args['player_name'] = $winnerName;
 
         return new Notice('gameEnded', match ($reason) {
-            'FRAGMENTS' => clienttranslate('${player_name} wins by gathering fragments'),
-            'INSTANT_MEMORY' => clienttranslate('${player_name} wins by a fleeting recollection'),
-            'APEX_OF_PSYCHE' => clienttranslate('${player_name} wins by reaching the apex of the psyche'),
+            'FRAGMENTS' => clienttranslate('${player_name} wins with Gathered Fragments'),
+            'INSTANT_MEMORY' => clienttranslate('${player_name} wins with Fleeting Recollection'),
+            'APEX_OF_PSYCHE' => clienttranslate('${player_name} wins with Pinnacle of the Mind'),
             default => clienttranslate('${player_name} wins'),
         }, $args);
     }

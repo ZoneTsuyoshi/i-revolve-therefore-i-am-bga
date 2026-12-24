@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildRows, iconize, placeholdersOf, staleDraftKeys } from '../../scripts/lib/translations-ja.mjs';
-import { extractCalls, parseJsonc } from '../../scripts/lib/translation-sources.mjs';
+import { collectJsoncStrings, extractCalls, parseJsonc } from '../../scripts/lib/translation-sources.mjs';
 
 const rowsPromise = buildRows();
 
@@ -25,6 +25,19 @@ test('parseJsonc: コメントと末尾のカンマを許す。文字列の中�
 test('iconize: 002 のアイコンの記法を波括弧にする。未知の記法は失敗', () => {
   assert.equal(iconize('[山札]+3 と [心光]'), '{draw}+3 と {light}');
   assert.throws(() => iconize('[未知]'));
+});
+
+test('stats の value_labels も一覧に入る', async () => {
+  const labels = collectJsoncStrings().filter((s) => s.path.startsWith('value_labels.'));
+  assert.deepEqual(labels.map((s) => [s.path, s.en]), [
+    ['value_labels.11.0', '-'],
+    ['value_labels.11.1', 'Gathered Fragments'],
+    ['value_labels.11.2', 'Fleeting Recollection'],
+    ['value_labels.11.3', 'Pinnacle of the Mind'],
+    ['value_labels.11.4', 'Deck ran out'],
+  ]);
+  const rows = await rowsPromise;
+  for (const { en } of labels) assert.ok(rows.some((r) => r.en === en && r.ja !== ''), `一覧にない: ${en}`);
 });
 
 test('原文が集まり、すべてに日本語の案がある（抜けなし）', async () => {

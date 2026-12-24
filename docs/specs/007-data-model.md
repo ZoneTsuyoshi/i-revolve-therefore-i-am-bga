@@ -561,7 +561,7 @@ D4 の API に保存する。キーは snake_case で 50 文字以内。「書�
 | N28 | `roomsSwapped` | 全員 | `kind`（`CARD` / `FLOOR`）、`pos_a`、`pos_b`、`room_a`・`room_b`（i18n）、`after`（入れ替え後の状態。`CARD`: `[{pos, card_id, back}]`、`FLOOR`: `[{pos, floor_id}]`） | CARD: `${player_name} swaps the memory cards of ${room_a} and ${room_b}`、FLOOR: `${player_name} swaps the floors of ${room_a} and ${room_b}` | M052〜M057。`CARD` は `card_id` と `back` だけを入れ替える（裏向き。誰も券面を見ない。`type` は送らない）。`FLOOR` は `room_floor` だけを入れ替える（想い出カード・床の下は位置に残る。R-1 → 008 R8-11(b)）。人格のいる部屋も対象（008 R8-11(a)） |
 | N29 | `cleanup` | 全員 | `untapped`（戻した `card_ids`）、`wild_restored`（裏から表へ戻した万能移動鍵の数）、`rooms`（補充した部屋: `[{pos, card_id, back}]`）、`open`（補充した場札: `[cardRef]` = 種類つき。`slot` 付き）、`decks` | `${player_name} cleans up` | 80。a〜d を 1 通知にまとめる。補充分の山札は `roomsRefilled` / `openRefilled` に相当（部屋は裏向きで `id`・`back` のみ、場札は種類つき） |
 | N30 | `deckOut` | 全員 | `level`（1 または 2） | `The level ${level} memory deck has run out` | 山札切れが確定したとき（引けるだけ引いた後の判定の時点。001 §14-2）。続けて `gameEnded` |
-| N31 | `gameEnded` | 全員 | `reason`（`FRAGMENTS` / `INSTANT_MEMORY` / `APEX_OF_PSYCHE` / `DECK_OUT`）、`winner_id`（全員敗北なら null）、`results`（`[{player_id, memory_score, objective_score, attached_score, total, tier, rooms_entered}]`） | `FRAGMENTS`: `${player_name} wins by gathering fragments`、`INSTANT_MEMORY`: `${player_name} wins by a fleeting recollection`、`APEX_OF_PSYCHE`: `${player_name} wins by reaching the apex of the psyche`、`DECK_OUT`: `The memory deck ran out. Everyone loses` | 95。勝者・全員敗北の明示（Q-25）と得点内訳。`gameEnd` を `getAllDatas` に載せる |
+| N31 | `gameEnded` | 全員 | `reason`（`FRAGMENTS` / `INSTANT_MEMORY` / `APEX_OF_PSYCHE` / `DECK_OUT`）、`winner_id`（全員敗北なら null）、`results`（`[{player_id, memory_score, objective_score, attached_score, total, tier, rooms_entered}]`） | `FRAGMENTS`: `${player_name} wins with Gathered Fragments`、`INSTANT_MEMORY`: `${player_name} wins with Fleeting Recollection`、`APEX_OF_PSYCHE`: `${player_name} wins with Pinnacle of the Mind`、`DECK_OUT`: `The Memory deck ran out. Everyone loses` | 95。勝者・全員敗北の明示（Q-25）と得点内訳。`gameEnd` を `getAllDatas` に載せる |
 | N32 | `decksChanged` | 全員 | `decks` | `''` | 山札の中身が変わるが他の通知に載らない場合の予備（008 の効果が山を直接動かすとき） |
 | N33 | `floorAlternativeRecorded` | 全員 | `kind`（`ANALYSIS` / `COMPOSE`）、`discount`、`source`（002 の ID）、`alternatives`（記録後の全件 `[{kind, discount}]`） | `${player_name} may perform a Psychoanalysis instead of the floor action` / `… a Construction …` / `… a Construction or a Psychoanalysis …`（記録後の全件で決める） | 想起効果の床アクションの代替の記録（OP-24。ターンプレイヤーのみ）。同種は割引最大の 1 件にまとまる |
 | N34 | `composeDiscountChanged` | 全員 | `turn_compose_discount`（POSEIDON のこのターンの軽減の現在の合計）、`next_compose_discount`（次の自己構成の軽減の現在の合計）、`amount`（ログを出すときの軽減の量） | このターン: `${player_name} reduces Construction energy by ${amount} for this turn`、次の自己構成: `${player_name} reduces the Construction energy of their next Construction by ${amount}`、消費: `''` | OP-22・OP-23、次の自己構成アクションの完了による消費（合計 0 になる）。クライアントは合計値で表示を置き換える |
@@ -674,7 +674,7 @@ D8 のとおり、ID は 10 以上、各節の中で一意、公開後は変更�
 | キー | ID | 名称 | 型 | 記録タイミング |
 | --- | --- | --- | --- | --- |
 | `turns_played` | 10 | Number of turns | int | 82 |
-| `end_reason` | 11 | Game end condition | int | 95。`value_labels` で `0` = -、`1` = Fragments、`2` = Fleeting recollection、`3` = Apex of the psyche、`4` = Deck ran out |
+| `end_reason` | 11 | Game end condition | int | 95。`value_labels` で `0` = -、`1` = Gathered Fragments、`2` = Fleeting Recollection、`3` = Pinnacle of the Mind、`4` = Deck ran out |
 | `max_rooms_in_turn` | 12 | Most rooms entered in a turn | int | 31 の終了時（最大値） |
 
 プレイヤー統計（ID 20〜）:
@@ -683,8 +683,8 @@ D8 のとおり、ID は 10 以上、各節の中で一意、公開後は変更�
 | --- | --- | --- | --- | --- |
 | `final_score` | 20 | Composition score | int | 95（自己構成スコア） |
 | `memory_score` | 21 | Score: memory cards | int | 95（想い出カード + I08 の下） |
-| `objective_score` | 22 | Score: goal cards | int | 95 |
-| `final_tier` | 23 | Final psyche tier | int | 95 |
+| `objective_score` | 22 | Score: Goal cards | int | 95 |
+| `final_tier` | 23 | Final Mind Track tier | int | 95 |
 | `turns_taken` | 24 | Turns taken | int | 82 |
 | `rooms_entered` | 25 | Rooms entered | int | N06 |
 | `rooms_skipped` | 26 | Rooms skipped | int | N07 |
