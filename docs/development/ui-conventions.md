@@ -14,6 +14,13 @@ BGA の Public Alpha の審査（姉妹 PROJECT EDGEWORTH が 2026-11-27 に受�
 | アイコン（鍵・錠前・床アクション・周遊ボーナス・エネルギー・スコア・トークン） | 絵そのものの見かけの高さ 18 px 以上（枠の余白を含めない） |
 | 効果 | カードの面にアイコンの式で出す（014）。全文はツールチップ |
 
+## コマと手札の配置（[018](../specs/018-board-visibility.md)）
+
+- コマ（ミープル・キューブ）は CSS の `filter: drop-shadow` で白い縁取りを付ける（画像は描き変えない）。ミープルは全員を白い床の面の上に置き、黒い卓にはみ出させない。大小の切り替えは CSS の `:has()` だけで行う。
+- 自分の領域は、名前 → トークン → 手札 → 自我・獲得した目標 → 自己構成済みの順（DOM の順）。手札は左詰めで、`xl`・`wide` では盤面の右の列に置く。手札のボタンはレールの見出しの右端（出入りで手札を動かさない）。
+- 大きさの変数はすべて `ui/Layout.js` が `:root` に入れる。`xl`・`wide` の手札の幅は枚数と見える高さで決まる（`layout-math.js` の `handCardWidth`）。手札の枚数が変わる処理を足したら、増やすときはカードを動かす前に、減らすときは動かした後に伝わることを確かめる。
+- 右の列の高さに効くもの（名前・トークン・レール）を変えたら、`HAND_FIXED_H`・`TOKENS_WRAP_BELOW`・`TOKENS_ROW_H` を実測し直す。
+
 ## 使わないもの
 
 - 白い角丸の箱、影の浮き、丸い札。`border-radius` は 3 px まで（部品〔カード・コマ・トークン・BGA 標準のボタン・ツールチップ〕だけが超えてよい。検査 8）。
@@ -75,7 +82,7 @@ bga-cards の既定の選択の見た目（オレンジの破線、持ち上げ�
 
 UI を変えたら、PR の前に次を実行する（`npm run preview`・`preview:shots` は Chrome が必要。場所は `CHROME_PATH`）。
 
-1. `npm run preview:shots`: 全場面 × 画面の大きさ × ライト / ダークの画像を `scripts/preview/out/` に出し、自動検査（`scripts/preview/checks.mjs`。検査 2〜15。[README](../../scripts/preview/README.md)）を走らせる。**警告 0 を保つ。** 絞り込み: `-- --fixture 4p-late --size 390x844 --theme dark`。`--strict` で警告を失敗にする。ツールチップの検査は `--no-tips` で省ける。
+1. `npm run preview:shots`: 全場面 × 画面の大きさ × ライト / ダークの画像を `scripts/preview/out/` に出し、自動検査（`scripts/preview/checks.mjs`。検査 2〜18。[README](../../scripts/preview/README.md)）を走らせる。**警告 0 を保つ。** 絞り込み: `-- --fixture 4p-late --size 390x844 --theme dark`。`--strict` で警告を失敗にする。ツールチップの検査は `--no-tips` で省ける。
 2. 画像を自分で開いて見る（自動検査は見た目の不具合を拾えない。013 の不具合は検査 0 件のまま見つかった）。最低でも 1920x1080・1366x768・768x1024・390x844 の `4p-late`・`4p-move-plan` と、変えた場面。
 3. カードの面を変えたら `npm run preview:faces`（`faces.html`。全カードを実物の `paintCardFace` で幅ごとに並べ、はみ出し・アイコンの見かけ・名前の収まりを測る。`--pseudo` で名前を約 40 % 長くする）。
    - 文言・カードの面・ボタンを変えたら、どちらも `--lang ja` を付けて日本語でも見る（017 §D。日本語は `scripts/data/translations-ja.json` と 002 から引く）。英語で収まっても、日本語では幅やアイコンの役割が違う

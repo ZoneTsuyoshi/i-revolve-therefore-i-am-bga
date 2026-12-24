@@ -408,3 +408,40 @@ test('017 B-3: 起業家（I05）で部屋から取ったカードが、表向�
   assert.deepEqual(common.roomStocks.get(2).getCards().map((/** @type {any} */ c) => [c.id, c.key]), [[31, 'Rev1F']]);
   assert.equal(areas.handData.has(31), false);
 });
+
+test('018 §C-1: 自分の領域は 名前 → トークン → 手札 → 自我・目標 → 自己構成済み の DOM の順。他プレイヤーはトークンが自我の行の中。ボタンの置き場は手札のレールの見出しの中', () => {
+  const { board } = build();
+  const mine = /** @type {any} */ (board.playerAreas.get(P1));
+  const theirs = /** @type {any} */ (board.playerAreas.get(P2));
+  assert.equal(mine.area.children.length, 5);
+  assert.equal(mine.area.children[0].hasClass('ir-player-header'), true);
+  assert.equal(mine.area.children[1], mine.tokens);
+  assert.equal(mine.area.children[3].hasClass('ir-player-top'), true);
+  assert.equal(mine.area.children[2].hasClass('ir-zone-hand'), true);
+  assert.equal(mine.area.children[4], mine.composedZone);
+  assert.equal(mine.tokens.parentElement, mine.area);
+  assert.equal(theirs.tokens.parentElement.hasClass('ir-player-top'), true);
+  assert.equal(mine.handActions.parentElement.className, 'ir-rail-title');
+});
+
+test('018 §C-4: 手札の枚数は、増えるときはカードを動かす前に、減るときは動かし終わってから伝える', async () => {
+  const host = new FakeElement('div');
+  const board = buildBoard(/** @type {any} */ (host), { players, playerOrder: [P1, P2], me: P1 });
+  const cards = createCardManagers({ BgaCards: FakeBgaCards, BgaAnimations: FakeBgaAnimations, imgUrl: (f) => `img/${f}`, animationsActive: () => true });
+  /** @type {[number, number][]} 伝えた枚数と、そのときの Stock の枚数 */
+  const calls = [];
+  /** @type {any} */
+  let areas = null;
+  areas = new PlayerAreas({
+    refs: board, cards, BgaCards: FakeBgaCards, imgUrl: (f) => `img/${f}`, animationsActive: () => true, me: P1,
+    onHandCount: (count) => calls.push([count, stockOf(areas, P1).hand.getCards().length]),
+  });
+  areas.setup(/** @type {any} */ (gamedatas()));
+  await areas.ready;
+  calls.length = 0;
+  await areas.addToHand([{ id: 33, type: 7 }]);
+  assert.deepEqual(calls[0], [4, 3], '動かす前に、加えた後の枚数');
+  calls.length = 0;
+  await areas.removeFromHand([33]);
+  assert.deepEqual(calls, [[3, 3]], '動かし終わってから');
+});

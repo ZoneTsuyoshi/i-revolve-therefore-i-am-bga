@@ -13,12 +13,13 @@
  * - 11: アイコン（鍵・錠前・床アクション・エネルギー・スコア・トークン・パネルの手札）の見かけの高さが 18px 以上（013 §3.1。スプライトの絵の外接矩形で測る）
  * - 12: `.ir-pp-item` の中で、アイコンと値の矩形が交わらない（013 §3.1）
  * - 13: 部屋の扉（裏向きの想い出カード）が床カードの下半分（上端から 50% より下）を覆わない（013 §3.3）
- * - 15: ミープル（`.ir-meeple`。4 人が 1 部屋に集まったときの 4 つのスロットを仮に置いて測る）が、見える部屋の想い出カード（`.ir-room-card-box`）・床の名前と数字（`.ir-fl-name`・`.ir-fl-room`・`.ir-fl-n`）・ほかのミープルと重ならない（015 §8.1）
+ * - 15: ミープル（`.ir-meeple`。大＝左右 1 人ずつと、小＝4 人の組を仮に置いて測る）が、錠前のアイコン・表向きの想い出カード・床の名前と数字（`.ir-fl-name`・`.ir-fl-room`・`.ir-fl-n`）・ほかのミープルと重ならず、面積の 9 割以上が床の面の上にある（018 §A）。裏向きの想い出カードには重なってよい
  * - 16: 部屋の裏向きカードの錠前のアイコン（`.ir-room-lock-icon`。`data-count` が 1 以上のもの）が、印刷の錠前（カードの上から 58.7〜69.7%、レベル 2 はさらに 72.2〜83.2%。横は幅の 40.9〜58.7%）を 0.5px 以上の余裕で覆う。数がレベルと等しい。アイコンが想い出カードの箱の上下に収まり、祖先（`.ir-room` まで）に mask-image を持つ要素がない（015 §8.4）
  * - 17: 選んだ個数の札（`.ir-token-badge`。押すと 1 つ戻す）の押せる範囲が、トークンの絵の上から 65% にかからない（同じ場所を続けて押して足せる。016 B-18）
+ * - 18: `xl`・`wide` で、手札が 6 枚以下（1440×900 以上の画面では 8 枚以下）のとき、手札のカードが全部、スクロールしない画面の高さに収まる（018 §D）
  * （検査 9 は `runBlockedClickCheck`。検査 7 は `locateTipTarget` / `measureTip`）
  * - 14: （名前が 1 行に収まることも見る。015 §5.4）表のカード（`[data-ir-key]` が `M001`・`F01`・`R1A`・`I01`・`E01`・`O001`・`Erev`）に面の層（`.ir-face-layer`。`data-ir-layer-key` がキーと同じ）が 1 つあり、裏向き（`Rev1B`・`Frev1`・不明）のカードには層も `data-ir-layer-key` も無い（012 §10.2）
- * @returns {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[], 14: string[], 15: string[], 16: string[], 17: string[] }}
+ * @returns {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[], 14: string[], 15: string[], 16: string[], 17: string[], 18: string[] }}
  */
 export function runChecks() {
   /** 検査 8 で角丸を許す部品（物理的に丸い部品の画像の要素。仕様書 011 §1.1） */
@@ -35,8 +36,8 @@ export function runChecks() {
     return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden';
   };
   const uniq = (/** @type {string[]} */ list) => [...new Set(list)];
-  /** @type {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[], 14: string[], 15: string[], 16: string[], 17: string[] }} */
-  const out = { 2: [], 3: [], 4: [], 5: [], 6: [], 8: [], 10: [], 11: [], 12: [], 13: [], 14: [], 15: [], 16: [], 17: [] };
+  /** @type {{ 2: string[], 3: string[], 4: string[], 5: string[], 6: string[], 8: string[], 10: string[], 11: string[], 12: string[], 13: string[], 14: string[], 15: string[], 16: string[], 17: string[], 18: string[] }} */
+  const out = { 2: [], 3: [], 4: [], 5: [], 6: [], 8: [], 10: [], 11: [], 12: [], 13: [], 14: [], 15: [], 16: [], 17: [], 18: [] };
 
   // 2: 浮いた要素
   for (const e of document.querySelectorAll(scope)) {
@@ -204,40 +205,75 @@ export function runChecks() {
     }
   }
 
-  // 15: ミープルが見える部屋のカード・床の名前と数字・ほかのミープルに重ならない（4 つのスロットを仮に置いて測る。015 §8.1）
+  // 15: ミープルの置き方（018 §A）。部屋の実際のミープルをいったん外し、大（1 人・左右 1 人ずつ）と小（4 人）の組を仮に置いて測る。
+  // 裏向きの想い出カードには重なってよいが、錠前のアイコン・表向きの想い出カード・床の名前と数字・ほかのミープルには重ならず、面積の 9 割以上が床の面の上にある
+  const PROBE_SETS = [[0, 1], [2, 3], [0, 1, 2, 3]];
+  const hit = (/** @type {DOMRect} */ a, /** @type {DOMRect} */ b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
   for (const room of document.querySelectorAll('#ir-root .ir-room')) {
     const holder = room.querySelector('.ir-room-meeples');
     const door = room.querySelector('.ir-room-card-box');
-    if (holder === null || door === null || !visible(door)) {
+    const floorBox = room.querySelector('.ir-room-floor-box');
+    if (holder === null || door === null || floorBox === null || !visible(floorBox)) {
       continue;
     }
-    const probes = [0, 1, 2, 3].map((slot) => {
-      const m = document.createElement('div');
-      m.className = 'ir-meeple';
-      m.dataset.slot = String(slot);
-      m.style.visibility = 'hidden';
-      m.style.aspectRatio = '62 / 84';
-      holder.append(m);
-      return m;
-    });
-    const hit = (/** @type {DOMRect} */ a, /** @type {DOMRect} */ b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
-    const doorRect = door.getBoundingClientRect();
-    const others = [...room.querySelectorAll('.ir-room-floor-box .ir-fl-name, .ir-room-floor-box .ir-fl-room, .ir-room-floor-box .ir-fl-n')].filter(visible).map((e) => e.getBoundingClientRect());
-    const rects = probes.map((m) => m.getBoundingClientRect());
-    rects.forEach((r, i) => {
-      if (hit(r, doorRect)) {
-        out[15].push(`部屋 ${room.getAttribute('data-pos') ?? ''}: スロット ${i} のミープルが想い出カードに重なる`);
-      }
-      if (others.some((o) => hit(r, o))) {
-        out[15].push(`部屋 ${room.getAttribute('data-pos') ?? ''}: スロット ${i} のミープルが床の名前・数字に重なる`);
-      }
-      for (let j = i + 1; j < rects.length; j++) {
-        if (hit(r, rects[j])) {
-          out[15].push(`部屋 ${room.getAttribute('data-pos') ?? ''}: スロット ${i} と ${j} のミープルが重なる`);
+    const pos = room.getAttribute('data-pos') ?? '';
+    const real = [...holder.children];
+    real.forEach((m) => m.remove());
+    for (const slots of PROBE_SETS) {
+      const probes = slots.map((slot) => {
+        const m = document.createElement('div');
+        m.className = 'ir-meeple';
+        m.dataset.slot = String(slot);
+        m.style.visibility = 'hidden';
+        holder.append(m);
+        return m;
+      });
+      const faceUp = door.querySelector('[data-ir-key^="M"]') !== null;
+      const floor = floorBox.getBoundingClientRect();
+      const blocked = [
+        ...[...room.querySelectorAll('.ir-room-lock-icon')].filter(visible).map((e) => ({ name: '錠前のアイコン', rect: e.getBoundingClientRect() })),
+        ...(faceUp ? [{ name: '表向きの想い出カード', rect: door.getBoundingClientRect() }] : []),
+        ...[...room.querySelectorAll('.ir-room-floor-box .ir-fl-name, .ir-room-floor-box .ir-fl-room, .ir-room-floor-box .ir-fl-n')].filter(visible).map((e) => ({ name: '床の名前・数字', rect: e.getBoundingClientRect() })),
+      ];
+      const rects = probes.map((m) => m.getBoundingClientRect());
+      const who = (/** @type {number} */ i) => `部屋 ${pos}（${slots.length} 人）: スロット ${slots[i]} のミープル`;
+      rects.forEach((r, i) => {
+        if (r.width <= 0 || r.height <= 0) {
+          out[15].push(`${who(i)}の大きさが 0`);
+          return;
         }
+        for (const b of blocked) {
+          if (hit(r, b.rect)) {
+            out[15].push(`${who(i)}が${b.name}に重なる`);
+          }
+        }
+        const inside = Math.max(0, Math.min(r.right, floor.right) - Math.max(r.left, floor.left)) * Math.max(0, Math.min(r.bottom, floor.bottom) - Math.max(r.top, floor.top));
+        if (inside < 0.9 * r.width * r.height) {
+          out[15].push(`${who(i)}の床の面の上の面積が ${Math.round((inside / (r.width * r.height)) * 100)}%`);
+        }
+        for (let j = i + 1; j < rects.length; j++) {
+          if (hit(r, rects[j])) {
+            out[15].push(`${who(i)}がスロット ${slots[j]} のミープルに重なる`);
+          }
+        }
+      });
+      probes.forEach((m) => m.remove());
+    }
+    holder.append(...real);
+  }
+
+  // 18: xl・wide では、手札が 6 枚以下（1440×900 以上の画面では 8 枚以下）なら、手札のカードが全部、スクロールしない画面の高さに収まる（018 §D）
+  const layout = document.getElementById('ir-root')?.dataset.layout;
+  if (layout === 'xl' || layout === 'wide') {
+    const cards = [...document.querySelectorAll('#ir-root .ir-hand .ir-card')].filter(visible);
+    // プレビューの画面の高さは、ブラウザの上部の約 130px を引いた値（900 - 130 = 770）
+    const limit = window.innerWidth >= 1440 && window.innerHeight >= 770 ? 8 : 6;
+    if (cards.length > 0 && cards.length <= limit) {
+      const bottom = Math.max(...cards.map((c) => c.getBoundingClientRect().bottom + window.scrollY));
+      if (bottom > window.innerHeight + 0.5) {
+        out[18].push(`手札 ${cards.length} 枚の下端 ${Math.round(bottom)} が画面の高さ ${window.innerHeight} を超える（${layout}）`);
       }
-    });
-    probes.forEach((m) => m.remove());
+    }
   }
 
   // 16: 部屋の裏向きカードの錠前のアイコンが、印刷の錠前を覆う（015 §8.4）
@@ -284,7 +320,7 @@ export function runChecks() {
     }
   }
 
-  for (const key of /** @type {const} */ ([2, 3, 4, 5, 6, 8, 10, 11, 12, 13, 14, 15, 16])) {
+  for (const key of /** @type {const} */ ([2, 3, 4, 5, 6, 8, 10, 11, 12, 13, 14, 15, 16, 18])) {
     out[key] = uniq(out[key]);
   }
   // 17: 個数の札の押せる範囲が、トークンの絵を覆わない（016 B-18）

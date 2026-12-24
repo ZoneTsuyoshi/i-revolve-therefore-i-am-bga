@@ -111,8 +111,8 @@ body::before {
 
 /*
  * 配置（010 §3）。DOM の並びは ir-main（候補の置き場 ir-pick-panel が先頭に入ることがある。環と山札）、ir-common（精神トラック・強化自我の山・目標）、ir-players。
- * xl: 左に環、中に共通の列、右にプレイヤーの列（grid）。wide: 環と共通の列の下にプレイヤーを内容の幅で折り返す。
- * medium: 環 → 共通 → プレイヤー（1 列）。narrow: flex の order で、環 → 自分 → 共通 → 他プレイヤー（010 §3.7）。
+ * xl: 左に環、中に共通の列、右に自分の列（grid）。wide: 左の列に環と、その下に共通の領域。右の列に自分の領域。下の全幅に他プレイヤー（018 §C-2）。
+ * medium: 環 → 自分 → 共通 → 他プレイヤー（1 列）。narrow: flex の order で同じ順（010 §3.7）。
  * 左右に 8px の余白を取り（padding）、最大幅 2000px で中央寄せ。Layout.js は padding を除いた幅を Wc とする。
  */
 .ir-root {
@@ -172,7 +172,7 @@ body::before {
 }
 
 /*
- * xl（013 §3.5.1 案 B）: 右の列（me）= 自分の名前・自我・獲得した目標・トークン・手札。環・共通の列・右の列の下の全幅（built）= 自分の自己構成済み（JS が付け替える）。
+ * xl（013 §3.5.1 案 B）: 右の列（me）= 自分の名前・トークン・手札・自我・獲得した目標。環・共通の列・右の列の下の全幅（built）= 自分の自己構成済み（JS が付け替える）。
  * その下（others）に他プレイヤーを 2〜3 列。#ir-players は箱を作らず、3 つの子が grid の領域に入る。
  */
 .ir-root[data-layout="xl"] {
@@ -184,20 +184,25 @@ body::before {
 }
 
 
-/* wide: 両端の余白の列（1fr）を足し、プレイヤーの行が環と共通の列より広い root の全幅を使えるようにする */
+/*
+ * wide（018 §C-2）: 左の列 = 環と共通の領域、右の列（me。幅 P は JS が --ir-pm に入れる）= 自分の領域。下の全幅に他プレイヤー。
+ * 右の列は 2 行にまたがる。長いときは伸びる行（1fr）だけが広がり、環と共通の領域の間に隙間ができない。
+ */
 .ir-root[data-layout="wide"] {
-    grid-template-columns: minmax(0, 1fr) max-content max-content minmax(0, 1fr);
-    grid-template-areas:
-        ". main common ."
-        "players players players players";
+    grid-template:
+        "main me" max-content
+        "common me" 1fr
+        "others others" max-content
+        / max-content var(--ir-pm);
 }
 
 .ir-root[data-layout="medium"] {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
         "main"
+        "me"
         "common"
-        "players";
+        "others";
 }
 
 .ir-slot-host:empty {
@@ -393,12 +398,12 @@ body::before {
     flex: none;
 }
 
-/* xl・wide: 共通の列の幅は 2 c + g（目標と強化自我の山の格子）。medium: 精神トラックと目標の格子を横に並べる（入らなければ折り返す）。narrow: 積む */
-.ir-root[data-layout="xl"] .ir-common,
-.ir-root[data-layout="wide"] .ir-common {
+/* xl: 共通の列の幅は 2 c + g（目標と強化自我の山の格子）。wide・medium: 精神トラックと目標の格子を横に並べる（入らなければ折り返す）。narrow: 積む */
+.ir-root[data-layout="xl"] .ir-common {
     width: calc(var(--ir-c) * 2 + var(--ir-gap));
 }
 
+.ir-root[data-layout="wide"] .ir-common,
 .ir-root[data-layout="medium"] .ir-common {
     flex-flow: row wrap;
     align-items: flex-start;
@@ -423,6 +428,7 @@ body::before {
     width: calc(var(--ir-cs) * 2);
 }
 
+.ir-root[data-layout="wide"] .ir-spirit-track,
 .ir-root[data-layout="medium"] .ir-spirit-track {
     align-self: flex-start;
 }
@@ -444,15 +450,9 @@ body::before {
     display: contents !important;
 }
 
-/* 自己構成済みは左詰め（bga-cards の LineStock は中央寄せを直接書く。全幅の行でも他プレイヤーでも同じ） */
-.ir-composed {
-    justify-content: flex-start !important;
-}
-
 /* ---- 6. プレイヤーの領域 ---- */
 
 .ir-players {
-    grid-area: players;
     display: flex;
     flex-direction: column;
     gap: var(--ir-gap);
@@ -466,18 +466,24 @@ body::before {
     gap: var(--ir-gap) calc(var(--ir-gap) * 2);
 }
 
-/* wide・medium: 自分の領域を全幅で先に置き、その下に他プレイヤーを内容の幅 P_o で折り返す（中央寄せ。013 §3.5.1）。xl は grid の領域に入れる */
-.ir-root[data-layout="wide"] .ir-players,
-.ir-root[data-layout="medium"] .ir-players {
-    align-items: center;
-
-    /* 折り返す行の幅を、grid の列の幅（環と共通の列）の計算に入れない（入れると全員が 1 行に並ぶ幅になる） */
-    contain: inline-size;
+/* #ir-players は箱を作らず、自分の領域・自分の自己構成済み（xl）・他プレイヤーが root の grid の領域に入る。他プレイヤーは内容の幅 P_o で折り返す（中央寄せ） */
+.ir-root:not([data-layout="narrow"]) .ir-players {
+    display: contents;
 }
 
-.ir-root[data-layout="wide"] .ir-others,
-.ir-root[data-layout="medium"] .ir-others {
-    width: 100%;
+.ir-root:not([data-layout="narrow"]) .ir-mine {
+    grid-area: me;
+}
+
+.ir-root[data-layout="medium"] .ir-mine {
+    justify-self: center;
+}
+
+.ir-root:not([data-layout="narrow"]) .ir-others {
+    grid-area: others;
+
+    /* 折り返す行の幅を、grid の列の幅の計算に入れない（入れると全員が 1 行に並ぶ幅になる） */
+    contain: inline-size;
 }
 
 /* 自分の領域が 2 か所に分かれる xl の、全幅の行（自己構成済みのレールだけ）。左端の 3px の線は名前の行と同じプレイヤー色。空（xl 以外・観戦者）なら出さない */
@@ -492,23 +498,10 @@ body::before {
     display: none;
 }
 
-.ir-root[data-layout="xl"] .ir-players {
-    display: contents;
-}
-
-.ir-root[data-layout="xl"] .ir-mine {
-    grid-area: me;
-}
-
 .ir-root[data-layout="xl"] .ir-mine-built {
     grid-area: built;
 
     /* 1 行に入るだけ並べるカードの幅を、環・共通の列の幅の計算に入れない */
-    contain: inline-size;
-}
-
-.ir-root[data-layout="xl"] .ir-others {
-    grid-area: others;
     contain: inline-size;
 }
 
@@ -527,7 +520,7 @@ body::before {
     scroll-margin-top: 96px;
 }
 
-/* xl・wide・medium: 他プレイヤーの領域は内容の幅 P_o（narrow は全幅）。自分の領域は xl が P_x、wide が min(Wc, 1240)、medium が Wc（--ir-pm） */
+/* xl・wide・medium: 他プレイヤーの領域は内容の幅 P_o（narrow は全幅）。自分の領域は xl が P_x、wide が右の列の幅 P、medium が Wc（--ir-pm） */
 .ir-root:not([data-layout="narrow"]) .ir-player-area {
     flex: none;
     width: var(--ir-pw);
@@ -568,6 +561,11 @@ body::before {
     display: inline-block;
     flex: none;
     height: 26px;
+
+    /* 細い縁取り（暗い卓で青が沈まないように。018 §A） */
+    filter:
+        drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)
+        drop-shadow(0 0 1px #000);
 }
 
 .ir-player-name {
@@ -606,9 +604,13 @@ body::before {
     gap: var(--ir-gap);
 }
 
-/* 手札・自己構成済みエリア: 折り返す。折りたたみや横スクロールは作らない（003 §6.3）。空なら高さを取らない（010 §5.2） */
+/*
+ * 手札・自己構成済みエリア: 折り返す。折りたたみや横スクロールは作らない（003 §6.3）。空なら高さを取らない（010 §5.2）。
+ * 左詰め（bga-cards の LineStock は中央寄せを直接書くので !important）。手札は、枚数が変わってもカードの位置が左右にずれない（018 §C-4）。
+ */
 .ir-hand,
 .ir-composed {
+    justify-content: flex-start !important;
     display: flex;
     flex-wrap: wrap;
     gap: var(--ir-gap);
@@ -634,6 +636,19 @@ body::before {
     line-height: 16px;
 }
 
+/* 手札のレール（018 §C-1）: 上の余白はいつも 36px（.ir-zone-hand）で、ラベルの行の右端にボタンを置く。ボタンが出入りしても手札は動かない */
+.ir-zone-hand > .ir-rail-title {
+    right: 0;
+}
+
+.ir-rail-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 8px;
+    min-width: 0;
+}
+
 .ir-rail-label {
     color: var(--ir-ink-dim);
     font-size: 12px;
@@ -648,6 +663,7 @@ body::before {
 }
 
 .ir-zone-hand {
+    margin-top: 36px;
     border-top-color: var(--ir-hand-line);
     background: var(--ir-hand-mat);
 }
@@ -665,11 +681,12 @@ body::before {
     color: var(--ir-composed-label);
 }
 
-/* レールの右端の操作（手札を捨てて心光を得る BGA 標準のボタンの destination。ターンプレイヤーだけ。010 §2.4、011 §8） */
+/* レールの右端の操作（手札を捨てて心光を得る BGA 標準のボタンの destination。ターンプレイヤーだけ。010 §2.4、011 §8、018 §C-1） */
 .ir-rail-actions {
     display: flex;
+    flex: none;
     justify-content: flex-end;
-    margin-bottom: 4px;
+    margin-left: auto;
 }
 
 .ir-rail-actions:empty {
@@ -1145,7 +1162,7 @@ body::before {
     --height: var(--ir-ch) !important;
 }
 
-/* 手札のカードは幅 wh（013 §3.5.2。xl 176 の 3 列、wide 最大 190 の 5 列、medium 最大 176 の 4 列、narrow 3 列）。詳細度を上げて .ir-m に勝つ */
+/* 手札のカードは幅 wh（xl・wide は枚数と見える高さで決まる。018 §C-4。medium は最大 176 の 4 列、narrow は 3 列。013 §3.5.2）。詳細度を上げて .ir-m に勝つ */
 .ir-stock-mh,
 .ir-stock-mh .ir-m {
     /* stylelint-disable-next-line custom-property-pattern -- bga-cards の変数名 */
@@ -1379,7 +1396,7 @@ body::before {
     height: var(--ir-csh);
 }
 
-/* 自分の自我・獲得した目標は手札と同じ幅 cm（V-2）。他プレイヤーは cp */
+/* 自分の自我・獲得した目標は幅 cm（018 §C-5）。他プレイヤーは cp */
 .ir-mine .ir-slot-l,
 .ir-mine .ir-stock-l,
 .ir-mine .ir-l {
@@ -1437,36 +1454,94 @@ body::before {
     display: none !important;
 }
 
+/* コマ（ミープル・キューブ）の縁取り: 白 + 細い暗い輪郭 + 弱い影。画像は描き変えない（018 §A・§B） */
+.ir-meeple,
+.ir-cube {
+    filter:
+        drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)
+        drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px rgb(0 0 0 / 70%));
+}
+
 /*
- * 部屋の左右の余白にミープル（009 §3.1、015 §8.1）。余白は台座の左右の外側（幅 --ir-room-card-left = ROOM_SLOT.left × W ≒ 0.143 W）。
- * ミープルの幅は余白から両側の隙間（0.005 W ずつ）を引いた値、高さは画像の縦横比（62 : 84）で決める。見えるカード（裏向き・表向き）と床の名前には重ならない。
- * スロット 0 = 左上、1 = 右上、2 = 左下、3 = 右下（左右に 2 つずつ縦に並べる）。縦の間隔は 0.02 W。大きさの変数は `.ir-room` に持つ。
+ * ミープル（018 §A。009 §3.1、015 §8.1）。どの向きの卓でも、全員を白い床の面の上に置く。スロット 0 = 左上、1 = 右上、2 = 左下、3 = 右下（0・2 は左、1・3 は右）。
+ * 既定は「大」（幅 0.205 W）。裏向きの想い出カードの、錠前の無い余白には少し重なってよい。
+ * 「小」（台座の左右の余白の幅。床の上端と床の名前の間に 2 段）は、次の :has() の条件のとき。大きさの変数は `.ir-room` に持つ。
  */
 .ir-meeple {
     position: absolute;
-    width: var(--ir-meeple-w);
-    height: var(--ir-meeple-h);
+    top: calc(var(--ir-room-w) * 0.25);
+    width: calc(var(--ir-room-w) * 0.205);
+    height: calc(var(--ir-room-w) * 0.205 * 84 / 62);
     pointer-events: auto;
 }
 
 .ir-meeple[data-slot="0"],
 .ir-meeple[data-slot="2"] {
-    left: var(--ir-meeple-gap);
+    left: calc(var(--ir-room-w) * 0.012);
 }
 
 .ir-meeple[data-slot="1"],
 .ir-meeple[data-slot="3"] {
+    right: calc(var(--ir-room-w) * 0.012);
+}
+
+/* 小（部屋の全員）: 床の下のカードの札があるとき */
+.ir-room:has(.ir-under-floor) .ir-meeple {
+    top: calc(var(--ir-room-w) * 0.203);
+    width: var(--ir-meeple-w);
+    height: var(--ir-meeple-h);
+}
+
+.ir-room:has(.ir-under-floor) .ir-meeple:is([data-slot="2"], [data-slot="3"]) {
+    top: calc(var(--ir-room-w) * 0.385);
+}
+
+.ir-room:has(.ir-under-floor) .ir-meeple:is([data-slot="0"], [data-slot="2"]) {
+    left: var(--ir-meeple-gap);
+}
+
+.ir-room:has(.ir-under-floor) .ir-meeple:is([data-slot="1"], [data-slot="3"]) {
     right: var(--ir-meeple-gap);
 }
 
-.ir-meeple[data-slot="0"],
-.ir-meeple[data-slot="1"] {
-    top: calc(var(--ir-room-w) * 0.02);
+/* 小（部屋の全員）: 部屋の想い出カードが表向き（想起中）のとき */
+.ir-room:has(.ir-room-card-box [data-ir-key^="M"]) .ir-meeple {
+    top: calc(var(--ir-room-w) * 0.203);
+    width: var(--ir-meeple-w);
+    height: var(--ir-meeple-h);
 }
 
-.ir-meeple[data-slot="2"],
-.ir-meeple[data-slot="3"] {
-    top: calc(var(--ir-room-w) * 0.02 + var(--ir-meeple-h) + var(--ir-room-w) * 0.02);
+.ir-room:has(.ir-room-card-box [data-ir-key^="M"]) .ir-meeple:is([data-slot="2"], [data-slot="3"]) {
+    top: calc(var(--ir-room-w) * 0.385);
+}
+
+.ir-room:has(.ir-room-card-box [data-ir-key^="M"]) .ir-meeple:is([data-slot="0"], [data-slot="2"]) {
+    left: var(--ir-meeple-gap);
+}
+
+.ir-room:has(.ir-room-card-box [data-ir-key^="M"]) .ir-meeple:is([data-slot="1"], [data-slot="3"]) {
+    right: var(--ir-meeple-gap);
+}
+
+/* 小（同じ側に 2 人いる側の 2 人） */
+.ir-room:has(.ir-meeple[data-slot="0"]):has(.ir-meeple[data-slot="2"]) .ir-meeple:is([data-slot="0"], [data-slot="2"]),
+.ir-room:has(.ir-meeple[data-slot="1"]):has(.ir-meeple[data-slot="3"]) .ir-meeple:is([data-slot="1"], [data-slot="3"]) {
+    top: calc(var(--ir-room-w) * 0.203);
+    width: var(--ir-meeple-w);
+    height: var(--ir-meeple-h);
+}
+
+.ir-room:has(.ir-meeple[data-slot="0"]):has(.ir-meeple[data-slot="2"]) .ir-meeple[data-slot="2"],
+.ir-room:has(.ir-meeple[data-slot="1"]):has(.ir-meeple[data-slot="3"]) .ir-meeple[data-slot="3"] {
+    top: calc(var(--ir-room-w) * 0.385);
+}
+
+.ir-room:has(.ir-meeple[data-slot="0"]):has(.ir-meeple[data-slot="2"]) .ir-meeple:is([data-slot="0"], [data-slot="2"]) {
+    left: var(--ir-meeple-gap);
+}
+
+.ir-room:has(.ir-meeple[data-slot="1"]):has(.ir-meeple[data-slot="3"]) .ir-meeple:is([data-slot="1"], [data-slot="3"]) {
+    right: var(--ir-meeple-gap);
 }
 
 /* 精神トラック: 心光は右上、キューブは下端に横並び（009 §3.4） */
@@ -1494,6 +1569,10 @@ body::before {
     gap: 2px;
 }
 
+.ir-spirit-start > .ir-cubes {
+    gap: 8px;
+}
+
 .ir-spirit-slot > .ir-cubes {
     position: absolute;
     top: 2%;
@@ -1514,7 +1593,7 @@ body::before {
 }
 
 .ir-cube {
-    height: calc(var(--ir-cs) * 0.1);
+    height: calc(var(--ir-cs) * 0.14);
 }
 
 /* 階層 0 の帯（第一階層の下） */
@@ -1523,11 +1602,17 @@ body::before {
     align-items: center;
     justify-content: center;
     gap: var(--ir-gap);
-    min-height: calc(var(--ir-cs) * 0.16);
+    min-height: calc(var(--ir-cs) * 0.2);
     margin-top: 4px;
     border: 1px dashed var(--ir-line-strong);
     border-radius: var(--ir-r);
     background: rgb(255 255 255 / 6%);
+}
+
+/* キューブがある間は、カードの紙に近い明るい色にする（赤・青が暗い卓に沈まない）。0 段へは戻らないので、空になったら破線の暗い帯に戻る（018 §B） */
+.ir-spirit-start:has(.ir-cube) {
+    border-style: solid;
+    background: #efeadd;
 }
 
 /*
@@ -2301,9 +2386,13 @@ body::before {
     height: calc(var(--ir-wd) * 390 / 280);
 }
 
-/* 観戦者（自分の領域がない）: 他プレイヤーを右の列に縦に積む */
-.ir-root[data-layout="xl"]:not(:has(.ir-mine)) .ir-others {
+/* 観戦者（自分の領域がない）の xl・wide: 他プレイヤーを右の列（幅 P）に縦に積む（018 §C-2） */
+.ir-root:is([data-layout="xl"], [data-layout="wide"]):not(:has(.ir-mine)) .ir-others {
     grid-area: me;
     flex-flow: column nowrap;
     align-items: stretch;
+}
+
+.ir-root:is([data-layout="xl"], [data-layout="wide"]):not(:has(.ir-mine)) .ir-player-area {
+    width: var(--ir-pm);
 }

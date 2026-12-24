@@ -116,6 +116,8 @@ export class Game {
             animationsActive: () => this.bga.gameui.bgaAnimationsActive(),
             me: spectator ? null : int(this.bga.players.getCurrentPlayerId()),
             players: gamedatas?.players ?? {},
+            // Layout はこの後で作る。setup の間の呼び出しは何もせず、作るときに枚数を渡す
+            onHandCount: (count) => this.layout?.setHandCount(count),
         });
         this.playerAreas = playerAreas;
         // 共通の領域（回廊・場札・山札・精神トラック・強化自我・目標。U-4）。中身は gamedatas から描く
@@ -157,7 +159,7 @@ export class Game {
         // 選べないもの（ir-off）を押したら理由を出す（011 §5.7）
         this.watchBlockedClicks(board.root);
         // 幅を測って data-layout と CSS 変数を入れ、以後は ResizeObserver で追従する。layout が変わるたびに piles と open の置き場所を替える
-        this.layout = new Layout(board.root, (layout) => placeFloating(board, layout));
+        this.layout = new Layout(board.root, (layout) => placeFloating(board, layout), { handCount: playerAreas.handData.size, spectator });
 
         // ログの引数の整形（カード名・部屋名・トークン名。009 §9）。ログ・リプレイは setup の後に描かれる
         this.hookLogFormat();

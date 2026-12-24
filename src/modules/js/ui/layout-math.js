@@ -20,14 +20,26 @@ export const ROOM_W_MIN_BY_HEIGHT = 160;
 export const CARD_W_MAX = 128;
 /** プレイヤーの領域のカード幅 wp の下限（px。wide・medium） */
 export const PLAYER_CARD_W_MIN = 104;
-/** 手札のカード幅 wh（013 §3.5.2）: xl は 176 の 3 列、wide は最大 190 の 5 列、medium は最大 176 の 4 列、narrow は 3 列 */
-export const HAND_W_XL = 176;
-export const HAND_W_WIDE_MAX = 190;
-export const HAND_W_MEDIUM_MAX = 176;
+/** 手札のカード幅 wh の上限（px。全配置） */
+export const HAND_W_MAX = 176;
+/** xl・wide の手札: 高さに収める列を選ぶときの幅の下限（px。018 §C-4） */
+export const HAND_W_MIN = 90;
+/** xl・wide の手札の大きさを決める枚数の下限（これより少なくても、この枚数の大きさにする。018 §C-4） */
+export const HAND_COUNT_MIN = 6;
+/** xl・wide の右の列で、手札より上にあるもの（名前の行・トークンの行・レール）の高さ（px。プレビューで実測。018 §C-4） */
+export const HAND_FIXED_H = 134;
+/** 右の列の幅 P がこれ未満だと、トークンの行が 2 段に折り返す（px。プレビューで実測した 1 段の幅は約 352） */
+export const TOKENS_WRAP_BELOW = 356;
+/** トークンの行が折り返して増える 1 段の高さ（px。実測: トークン 40 + 行の隙間 4） */
+export const TOKENS_ROW_H = 44;
 /** xl の右の列（自分の領域）の幅 P_x = 3 × 176 + 2g + AREA_CHROME（013 §3.5.3。旧 548） */
-export const XL_PLAYER_COL = 3 * HAND_W_XL + 2 * 8 + 12;
-/** wide の自分の領域の最大幅（px） */
-export const WIDE_MINE_MAX = 1240;
+export const XL_PLAYER_COL = 3 * HAND_W_MAX + 2 * 8 + 12;
+/** wide の右の列の幅 P の下限（px）= 3 × 86 + 2g + 12。`wide` の下限（Wc ≥ 958）を決める（018 §C-3） */
+export const WIDE_SIDE_MIN = 286;
+/** wide の環は、右の列の幅 P がこれに届くまで W = 160 のまま（px。018 §C-3） */
+export const WIDE_SIDE_TARGET = 460;
+/** 横長のカードのアイコンが 18px に届く幅（px。014 §6） */
+export const LAND_W_MIN = 137;
 /** 目標カード・強化自我の山（共通の格子。2 列）の幅 c（V-2。新しい面でアイコンが 18px に届く幅 137px 以上） */
 export const GOAL_W_XL = 160;
 export const GOAL_W_XL_LARGE = 176;
@@ -98,8 +110,8 @@ function commonGoalWidth(layout, rootW) {
 }
 
 /**
- * 幅から求める W。xl は右の列（幅 P_x = 556）と共通の列（2c + g）を除いた幅に環（4 W + 3g）が収まる W、
- * wide は共通の列の左右に 16 の余白を取って収まる W、medium・narrow は 4 W + 3g（013 §3.5.3。V-2 で共通の列の幅を c から求める式に変えた）。
+ * 幅から求める W。xl は右の列（幅 P_x = 556）と共通の列（2c + g）を除いた幅に環（4 W + 3g）が収まる W（013 §3.5.3。V-2 で共通の列の幅を c から求める式に変えた）、
+ * wide は右の列に 460 を残して環が収まる W（下限 160。018 §C-3）、medium・narrow は 4 W + 3g。
  * @param {LayoutName} layout
  * @param {number} rootW
  * @param {number} gap
@@ -111,8 +123,8 @@ function roomWidthByWidth(layout, rootW, gap) {
     return Math.min(ROOM_W_MAX, Math.floor((rootW - XL_PLAYER_COL - 2 * gap - 3 * gap - common) / 4));
   }
   if (layout === 'wide') {
-    const common = 2 * commonGoalWidth('wide', rootW) + gap;
-    return Math.min(ROOM_W_MAX, Math.floor((rootW - 16 - 4 * gap - common) / 4));
+    const w = Math.floor((rootW - gap - WIDE_SIDE_TARGET - 3 * gap) / 4);
+    return Math.min(ROOM_W_MAX, Math.max(ROOM_W_MIN_BY_HEIGHT, w));
   }
   if (layout === 'medium') {
     return Math.min(ROOM_W_MAX, Math.floor((rootW - 3 * gap) / 4));
@@ -141,11 +153,74 @@ export function layoutOf(rootW, _viewHeight = Infinity) {
   if (roomWidthByWidth('xl', w, 8) >= ROOM_W_MIN_BY_HEIGHT) {
     return 'xl';
   }
-  if (roomWidthByWidth('wide', w, 8) >= ROOM_W_MIN_BY_HEIGHT) {
+  // wide: W = 160 の環（4 W + 3g）と隙間 g の右に、幅 286 以上の列が残る（Wc ≥ 958）
+  if (w >= 4 * ROOM_W_MIN_BY_HEIGHT + 4 * 8 + WIDE_SIDE_MIN) {
     return 'wide';
   }
   return w >= MEDIUM_MIN ? 'medium' : 'narrow';
 }
+
+/**
+ * xl・wide の手札のカード幅 wh（018 §C-4）。見える高さに収まる列数のうちカードが最も大きいもの（同じなら列数が多いほう）。
+ * 収まる列数が無ければ、幅 90 以上の最大の列数（3 列以上）でスクロールする。
+ * @param {number} areaW 自分の領域の幅 P
+ * @param {number} viewHeight 見える高さ Hv
+ * @param {number} gap
+ * @param {number} count 手札の枚数
+ * @returns {number}
+ */
+export function handCardWidth(areaW, viewHeight, gap, count) {
+  const cards = Math.max(Number.isFinite(count) ? count : 0, HAND_COUNT_MIN);
+  const usable = viewHeight - HAND_FIXED_H - (areaW < TOKENS_WRAP_BELOW ? TOKENS_ROW_H : 0);
+  const widthOf = (/** @type {number} */ columns) => Math.min(HAND_W_MAX, Math.floor((areaW - AREA_CHROME - (columns - 1) * gap) / columns));
+  let best = 0;
+  let columns = 3;
+  for (let n = 2; n === 2 || widthOf(n) >= HAND_W_MIN; n++) {
+    const w = widthOf(n);
+    if (w < HAND_W_MIN) {
+      break;
+    }
+    columns = Math.max(columns, n);
+    const rows = Math.ceil(cards / n);
+    if (rows * w * MEM_RATIO + (rows - 1) * gap <= usable && w >= best) {
+      best = w;
+    }
+  }
+  return best > 0 ? best : widthOf(columns);
+}
+
+/**
+ * wide の自己構成済みのカード幅 wp（018 §C-6）。幅 104 以上になる最大の列数（3 列以上）の幅。どれも届かなければ 3 列。上限 128。
+ * @param {number} areaW 右の列の幅 P
+ * @param {number} gap
+ * @returns {number}
+ */
+function composedCardWidth(areaW, gap) {
+  const widthOf = (/** @type {number} */ columns) => Math.floor((areaW - AREA_CHROME - (columns - 1) * gap) / columns);
+  let columns = 3;
+  while (widthOf(columns + 1) >= PLAYER_CARD_W_MIN) {
+    columns++;
+  }
+  return Math.min(CARD_W_MAX, widthOf(columns));
+}
+
+/**
+ * wide の自我・獲得した目標の幅（018 §C-5）。1 段 3 枚で 137 以上なら 3 枚、足りなければ 2 枚。
+ * @param {number} areaW 領域の幅
+ * @param {number} gap
+ * @param {number} max 上限
+ * @returns {number}
+ */
+function egoWidth(areaW, gap, max) {
+  const three = Math.floor((areaW - 2 * gap) / 3);
+  return Math.min(max, three >= LAND_W_MIN ? three : Math.floor((areaW - gap) / 2));
+}
+
+/**
+ * @typedef {object} SizeOptions
+ * @property {number} [handCount] 手札の枚数（xl・wide の手札の大きさに使う）
+ * @property {boolean} [spectator] 観戦者（wide の他プレイヤーの領域が右の列に入る）
+ */
 
 /**
  * @typedef {object} LayoutSizes
@@ -158,10 +233,10 @@ export function layoutOf(rootW, _viewHeight = Infinity) {
  * @property {number} playerCardW プレイヤーの領域のカード幅 wp（手札・自己構成済み）
  * @property {number} landW 横長カード幅 c（共通の列の目標と強化自我の山）
  * @property {number} spiritW 精神トラック 1 枚の幅 cs
- * @property {number} myLandW 自分の自我・獲得した目標の幅 cm（narrow は 1 段 2 枚の幅。それ以外は手札の幅 wh と同じ）
+ * @property {number} myLandW 自分の自我・獲得した目標の幅 cm（narrow は 1 段 2 枚の幅。wide は 018 §C-5、xl・medium は 176）
  * @property {number} otherLandW 他プレイヤーの自我・獲得した目標の幅 cp
  * @property {number} handCardW 手札のカード幅 wh
- * @property {number} mineW 自分の領域の幅（xl は P_x、wide は min(Wc, 1240)、それ以外は Wc）
+ * @property {number} mineW 自分の領域の幅（xl は P_x、wide は右の列の幅 P = Wc − (4W + 3g) − g、それ以外は Wc）
  * @property {number} roomCardW 部屋の裏向き想い出カードの幅（実物どおり。ROOM_CARD_RATIO × W）
  * @property {number} roomCardVis 部屋の想い出カードの箱の高さ（見える部分。ROOM_CARD_VISIBLE × W）
  * @property {number} roomCardLeft 箱の左端（部屋の左から。ROOM_SLOT.left × W）
@@ -172,9 +247,10 @@ export function layoutOf(rootW, _viewHeight = Infinity) {
  * @param {number} rootWidth `#ir-root` の幅（px）
  * @param {number} [viewHeight] 見える高さ Hv（px）。省略・非有限なら高さで抑えない
  * @param {LayoutName} [forceLayout] 配置を指定する（ヒステリシスで現在の配置を保つとき）
+ * @param {SizeOptions} [options]
  * @returns {LayoutSizes}
  */
-export function computeSizes(rootWidth, viewHeight = Infinity, forceLayout) {
+export function computeSizes(rootWidth, viewHeight = Infinity, forceLayout, { handCount = 0, spectator = false } = {}) {
   const rootW = Math.max(ROOT_WIDTH_FLOOR, Math.round(Number.isFinite(rootWidth) ? rootWidth : 0));
   const hv = Number.isFinite(viewHeight) && viewHeight > 0 ? viewHeight : Infinity;
   const layout = forceLayout ?? layoutOf(rootW, hv);
@@ -184,22 +260,22 @@ export function computeSizes(rootWidth, viewHeight = Infinity, forceLayout) {
     roomW = Math.min(roomW, Math.max(roomWidthByHeight(hv, gap), ROOM_W_MIN_BY_HEIGHT));
   }
   const cardW = layout === 'narrow' ? Math.min(CARD_W_MAX, roomW) : Math.min(CARD_W_MAX, Math.floor(0.6 * roomW));
+  const mineW = layout === 'xl' ? XL_PLAYER_COL : layout === 'wide' ? rootW - 4 * roomW - 4 * gap : rootW;
   let playerCardW;
   if (layout === 'xl') {
     playerCardW = CARD_W_MAX;
+  } else if (layout === 'wide') {
+    playerCardW = composedCardWidth(mineW, gap);
   } else if (layout === 'narrow') {
     playerCardW = cardW;
   } else {
     playerCardW = Math.min(CARD_W_MAX, Math.max(Math.floor(0.6 * roomW), PLAYER_CARD_W_MIN));
   }
-  const mineW = layout === 'xl' ? XL_PLAYER_COL : layout === 'wide' ? Math.min(rootW, WIDE_MINE_MAX) : rootW;
   let handCardW;
-  if (layout === 'xl') {
-    handCardW = HAND_W_XL;
-  } else if (layout === 'wide') {
-    handCardW = Math.min(HAND_W_WIDE_MAX, Math.floor((mineW - AREA_CHROME - 4 * gap) / 5));
+  if (layout === 'xl' || layout === 'wide') {
+    handCardW = handCardWidth(mineW, hv, gap, handCount);
   } else if (layout === 'medium') {
-    handCardW = Math.min(HAND_W_MEDIUM_MAX, Math.floor((mineW - AREA_CHROME - 3 * gap) / 4));
+    handCardW = Math.min(HAND_W_MAX, Math.floor((mineW - AREA_CHROME - 3 * gap) / 4));
   } else {
     handCardW = Math.floor((mineW - AREA_CHROME - 2 * gap) / 3);
   }
@@ -217,8 +293,15 @@ export function computeSizes(rootWidth, viewHeight = Infinity, forceLayout) {
   }
   // narrow の自我・獲得した目標は 1 段 2 枚（幅 390px で約 180px。016 C-3）。自分・他プレイヤーとも
   const narrowEgoW = Math.min(EGO_W_NARROW_MAX, Math.floor((rootW - gap) / 2));
-  const myLandW = layout === 'narrow' ? narrowEgoW : handCardW;
-  const otherLandW = layout === 'narrow' ? narrowEgoW : Math.min(landW, Math.floor((playerColumnWidth(playerCardW, gap) - 2 * gap) / 3));
+  const myLandW = layout === 'narrow' ? narrowEgoW : layout === 'wide' ? egoWidth(mineW, gap, HAND_W_MAX) : HAND_W_MAX;
+  let otherLandW;
+  if (layout === 'narrow') {
+    otherLandW = narrowEgoW;
+  } else if (layout === 'wide') {
+    otherLandW = egoWidth(spectator ? mineW : playerColumnWidth(playerCardW, gap), gap, landW);
+  } else {
+    otherLandW = Math.min(landW, Math.floor((playerColumnWidth(playerCardW, gap) - 2 * gap) / 3));
+  }
   return {
     layout, rootW, viewHeight: hv, gap, roomW, cardW, playerCardW, landW, spiritW, myLandW, otherLandW, handCardW, mineW,
     roomCardW: Math.round(roomW * ROOM_CARD_RATIO * 10) / 10,
@@ -233,20 +316,21 @@ export function computeSizes(rootWidth, viewHeight = Infinity, forceLayout) {
  * @param {number} rootWidth
  * @param {number} viewHeight
  * @param {LayoutName | null} previous 前回の配置。初回は null
+ * @param {SizeOptions} [options]
  * @returns {LayoutSizes}
  */
-export function resolveSizes(rootWidth, viewHeight, previous) {
-  const now = computeSizes(rootWidth, viewHeight);
+export function resolveSizes(rootWidth, viewHeight, previous, options) {
+  const now = computeSizes(rootWidth, viewHeight, undefined, options);
   if (previous === null || LAYOUT_RANK[now.layout] <= LAYOUT_RANK[previous]) {
     return now;
   }
-  const safe = computeSizes(rootWidth - HYSTERESIS, viewHeight);
+  const safe = computeSizes(rootWidth - HYSTERESIS, viewHeight, undefined, options);
   if (safe.layout === now.layout) {
     return now;
   }
   // 今の幅で大きい配置になっても、幅が狭いときは別の配置になる: 前回と安全な配置のうち大きい方を使う
   const keep = LAYOUT_RANK[safe.layout] > LAYOUT_RANK[previous] ? safe.layout : previous;
-  return computeSizes(rootWidth, viewHeight, keep);
+  return computeSizes(rootWidth, viewHeight, keep, options);
 }
 
 /**
