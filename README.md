@@ -25,7 +25,7 @@
   - **心理の極致**: 精神トラックの第五階層に到達する
 - 想い出の山札が切れた場合は全員の敗北
 
-正式なルールはルールブック（ローカルの `data/rulebook/rulebook_web.pdf`）と公式サイトの [FAQ](https://danjiri-concerto.github.io/i-revolve-therefore-i-am/faq.html) を参照してください。FAQ とカードデータの原本はサイト側のリポジトリ（`danjiri-concerto.github.io` の `i-revolve-therefore-i-am/data/`）にあり、新しい裁定はそちらに追加します。
+正式なルールはルールブック（ローカルの `data/rulebook/rulebook_web.pdf`）と専用サイトの [FAQ](https://i-revolve-therefore-i-am.pages.dev/faq/) を参照してください。原本は、FAQ が専用サイトのリポジトリ（`i-revolve-threfore-i-am-homepage` の `data/faq.csv`）、カードデータが公式サイトのリポジトリ（`danjiri-concerto.github.io` の `i-revolve-therefore-i-am/data/card.csv`）にあり、新しい裁定はそちらに追加します。
 
 ## リポジトリ構成
 

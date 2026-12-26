@@ -15,7 +15,7 @@
 6. **`data/` は原本。編集・移動・削除しない。Git にも上げない（`.gitignore` 済み）。** 加工が必要なら `src/` 側に生成物を作り、生成物のほうをコミットする。
 7. **認証情報をコミットしない。** BGA Studio の認証情報（SSH 秘密鍵とユーザー名）は GitHub Secrets のみに置く。ホスト・ポート・リモートパス・known_hosts のような公開情報は GitHub Variables に置いてよい。
 8. **ルールの不明点は推測で埋めない。** ルールブック・FAQ で決められない点（効果の処理順、同時処理、アナログ特有の意思表示の BGA での表現など）は作者に質問して決める（[docs/development/rule-questions.md](docs/development/rule-questions.md)）。
-9. **FAQ とカードデータの原本はサイト側。** 新しい裁定やカードデータの訂正は、このリポジトリではなく `../danjiri-concerto.github.io/i-revolve-therefore-i-am/data/` の `faq.csv` / `card.csv` に追加・改修し、BGA 実装を追従させる（[docs/development/faq-workflow.md](docs/development/faq-workflow.md)）。
+9. **FAQ とカードデータの原本はサイト側。** 新しい裁定は専用サイトの `../i-revolve-threfore-i-am-homepage/data/faq.csv`、カードデータの訂正は公式サイトの `../danjiri-concerto.github.io/i-revolve-therefore-i-am/data/card.csv` に追加・改修し、BGA 実装を追従させる（[docs/development/faq-workflow.md](docs/development/faq-workflow.md)）。
 
 ## タスクの進め方（要約）
 
@@ -57,7 +57,7 @@ git fetch --prune && git pull --ff-only origin main
 - タスク一覧は [docs/tasks.md](docs/tasks.md)。タスクの着手・完了時に更新する。
 - ルールの一次情報（上ほど優先）:
   1. 印刷物（ルールブック `data/rulebook/rulebook_web.pdf`、カード画像 `data/cards/`）
-  2. FAQ: `../danjiri-concerto.github.io/i-revolve-therefore-i-am/data/faq.csv`（公開版 <https://danjiri-concerto.github.io/i-revolve-therefore-i-am/faq.html>）
+  2. FAQ: `../i-revolve-threfore-i-am-homepage/data/faq.csv`（公開版 <https://i-revolve-therefore-i-am.pages.dev/faq/>）
   3. カードデータ: `../danjiri-concerto.github.io/i-revolve-therefore-i-am/data/card.csv`（全カードの枚数・レベル・鍵・コスト・スコア・効果文。印刷物と突き合わせて使う）
   4. 仕様書 `docs/specs/`
 - 仕様書と印刷物・FAQ が食い違う場合は印刷物・FAQ を正とする。どれにも書かれていない点は推測で埋めず作者に確認する。
