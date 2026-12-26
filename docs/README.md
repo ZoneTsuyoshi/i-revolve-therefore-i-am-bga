@@ -29,7 +29,7 @@
 
 - ルールブック: `data/rulebook/rulebook_web.pdf`
 - カード画像: `data/cards/`
-- FAQ: <https://danjiri-concerto.github.io/i-revolve-therefore-i-am/faq.html>（原本は `../danjiri-concerto.github.io/i-revolve-therefore-i-am/data/faq.csv`）
+- FAQ: <https://i-revolve-therefore-i-am.pages.dev/faq/>（原本は `../i-revolve-threfore-i-am-homepage/data/faq.csv`）
 - カードデータ: `../danjiri-concerto.github.io/i-revolve-therefore-i-am/data/card.csv`
 - 公式サイト: <https://danjiri-concerto.github.io/i-revolve-therefore-i-am/index.html>
 - BGA Studio 公式ドキュメント: <https://en.doc.boardgamearena.com/Studio>
